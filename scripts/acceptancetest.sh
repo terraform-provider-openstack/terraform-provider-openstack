@@ -16,6 +16,7 @@ failed=
 LOG_DIR=/tmp/devstack-logs
 mkdir -p "${LOG_DIR}"
 
+
 if [[ -n ${ACCEPTANCE_TESTS_FILTER} ]]; then
     ACCEPTANCE_TESTS="(?i)(?:${ACCEPTANCE_TESTS_FILTER})"
 fi
