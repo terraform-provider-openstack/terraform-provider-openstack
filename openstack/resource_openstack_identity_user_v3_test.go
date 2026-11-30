@@ -99,6 +99,22 @@ func TestAccIdentityV3User_basic(t *testing.T) {
 						"openstack_identity_user_v3.user_2", "password_wo_version", "1"),
 				),
 			},
+			{
+				Config: testAccIdentityV3UserWriteOnlyUpdate(writeOnlyProjectName, writeOnlyUsername),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckIdentityV3UserExists(t.Context(), "openstack_identity_user_v3.user_2", &user),
+					testAccCheckIdentityV3ProjectExists(t.Context(), "openstack_identity_project_v3.project_2", &project),
+					resource.TestCheckResourceAttrPtr(
+						"openstack_identity_user_v3.user_2", "name", &user.Name),
+					resource.TestCheckResourceAttrPtr(
+						"openstack_identity_user_v3.user_2", "description", &user.Description),
+					resource.TestCheckNoResourceAttr(
+						"openstack_identity_user_v3.user_2", "password"),
+					resource.TestCheckNoResourceAttr("openstack_identity_user_v3.user_2", "password_wo"),
+					resource.TestCheckResourceAttr(
+						"openstack_identity_user_v3.user_2", "password_wo_version", "2"),
+				),
+			},
 		},
 	})
 }
@@ -240,6 +256,36 @@ func testAccIdentityV3UserUpdate(projectName, userName string) string {
 
       extra = {
         email = "jdoe@foobar.com"
+      }
+    }
+  `, projectName, userName)
+}
+
+func testAccIdentityV3UserWriteOnlyUpdate(projectName, userName string) string {
+	return fmt.Sprintf(`
+    resource "openstack_identity_project_v3" "project_2" {
+      name = "%s"
+    }
+
+    resource "openstack_identity_user_v3" "user_2" {
+      default_project_id = openstack_identity_project_v3.project_2.id
+      name = "%s"
+      description = "A user"
+      password_wo = "password1234"
+	  password_wo_version = 2
+      ignore_change_password_upon_first_use = true
+      multi_factor_auth_enabled = true
+
+      multi_factor_auth_rule {
+        rule = ["password", "totp"]
+      }
+
+      multi_factor_auth_rule {
+        rule = ["password", "custom-auth-method"]
+      }
+
+      extra = {
+        email = "jdoe@example.com"
       }
     }
   `, projectName, userName)
