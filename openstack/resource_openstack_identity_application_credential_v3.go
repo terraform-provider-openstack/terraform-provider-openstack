@@ -72,6 +72,7 @@ func resourceIdentityApplicationCredentialV3() *schema.Resource {
 				Optional:      true,
 				ForceNew:      true,
 				ConflictsWith: []string{"secret"},
+				RequiredWith:  []string{"secret_wo"},
 			},
 
 			"project_id": {

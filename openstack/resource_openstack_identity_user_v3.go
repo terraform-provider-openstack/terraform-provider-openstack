@@ -77,6 +77,7 @@ func resourceIdentityUserV3() *schema.Resource {
 				Type:          schema.TypeInt,
 				Optional:      true,
 				ConflictsWith: []string{"password"},
+				RequiredWith:  []string{"password_wo"},
 			},
 
 			// The following are all specific options that must
@@ -282,18 +283,22 @@ func resourceIdentityUserV3Update(ctx context.Context, d *schema.ResourceData, m
 	}
 
 	if d.HasChange("password_wo_version") {
-		passwordWO, ok := getWriteOnlyString(d, "password_wo")
-		if !ok {
-			return diag.Errorf("password_wo must be set when password_wo_version is changed")
-		}
+		if version, ok := d.GetOk("password_wo_version"); ok && version.(int) > 0 {
+			passwordWO, ok := getWriteOnlyString(d, "password_wo")
+			if !ok {
+				return diag.Errorf("password_wo must be set when password_wo_version is changed")
+			}
 
-		hasChange = true
-		updateOpts.Password = passwordWO
+			hasChange = true
+			updateOpts.Password = passwordWO
+		}
 	}
 
 	if d.HasChange("password") {
-		hasChange = true
-		updateOpts.Password = d.Get("password").(string)
+		if password, ok := d.GetOk("password"); ok && password.(string) != "" {
+			hasChange = true
+			updateOpts.Password = password.(string)
+		}
 	}
 
 	if hasChange {

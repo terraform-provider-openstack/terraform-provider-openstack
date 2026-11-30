@@ -51,7 +51,7 @@ ephemeral "random_password" "secret" {
 resource "openstack_identity_application_credential_v3" "swift" {
   name        = "swift"
   description = "Swift technical application credential"
-  secret_wo      = "${ephemeral.random_password.secret.result}$"
+  secret_wo      = "${ephemeral.random_password.secret.result}"
   secret_wo_version = 1
   roles       = ["swiftoperator"]
   expires_at  = "2019-02-13T12:12:12Z"
