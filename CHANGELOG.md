@@ -1,4 +1,4 @@
-## 3.5.0 (1 December 2026)
+## 3.5.1 (1 December 2026)
 
 NOTES
 
@@ -12,6 +12,7 @@ NOTES
 * CI: Add `gazpacho` jobs and remove `dalmatian` ([#2027](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2027))
 * CI: Add `hibiscus` jobs and remove `epoxy` ([#2089](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2089))
 * CI: Fix failing jobs and harden workflow permissions ([#2097](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2097))
+* CI: Grant `contents: write` to the release job ([#2113](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2113))
 
 IMPROVEMENTS
 
@@ -40,6 +41,9 @@ BUG FIXES
 * Fix zero-value handling in `openstack_compute_flavor_v2` data source ([#2051](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2051))
 * Fix read-only image properties check ([#1998](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/1998))
 
+## 3.5.0 (1 December 2026)
+
+`3.5.0` was tagged but not released due to a release workflow failure.
 
 ## 3.4.0 (11 November, 2025)
 
