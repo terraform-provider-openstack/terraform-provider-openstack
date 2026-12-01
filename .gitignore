@@ -6,6 +6,7 @@ terraform.tfplan
 terraform.tfstate
 .terraform.lock.hcl
 bin/
+/terraform-provider-openstack
 modules-dev/
 /pkg/
 website/.vagrant
