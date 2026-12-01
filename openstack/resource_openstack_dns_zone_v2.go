@@ -140,40 +140,37 @@ func resourceDNSZoneV2Create(ctx context.Context, d *schema.ResourceData, meta a
 		return diag.Errorf("Error creating openstack_dns_zone_v2: %s", err)
 	}
 
-	if d.Get("disable_status_check").(bool) {
-		d.SetId(n.ID)
+	// Store the ID before waiting, so that a zone which fails to become
+	// active is kept in the state (and tainted) instead of being orphaned.
+	d.SetId(n.ID)
 
-		log.Printf("[DEBUG] Created OpenStack DNS Zone %s: %#v", n.ID, n)
+	if !d.Get("disable_status_check").(bool) {
+		log.Printf("[DEBUG] Waiting for openstack_dns_zone_v2 %s to become available", n.ID)
 
-		return resourceDNSZoneV2Read(ctx, d, meta)
-	}
-
-	log.Printf("[DEBUG] Waiting for openstack_dns_zone_v2 %s to become available", n.ID)
-	stateConf := &retry.StateChangeConf{
-		Target:     []string{"ACTIVE"},
-		Pending:    []string{"PENDING"},
-		Refresh:    dnsZoneV2RefreshFunc(ctx, dnsClient, n.ID),
-		Timeout:    d.Timeout(schema.TimeoutCreate),
-		Delay:      0,
-		MinTimeout: 3 * time.Second,
-	}
-
-	err = retry.RetryContext(ctx, stateConf.Timeout, func() *retry.RetryError {
-		_, err = stateConf.WaitForStateContext(ctx)
-		if err != nil {
-			log.Printf("[DEBUG] Retrying after error: %s", err)
-
-			return checkForRetryableError(err)
+		stateConf := &retry.StateChangeConf{
+			Target:     []string{"ACTIVE"},
+			Pending:    []string{"PENDING"},
+			Refresh:    dnsZoneV2RefreshFunc(ctx, dnsClient, n.ID),
+			Timeout:    d.Timeout(schema.TimeoutCreate),
+			Delay:      0,
+			MinTimeout: 3 * time.Second,
 		}
 
-		return nil
-	})
-	if err != nil {
-		return diag.Errorf(
-			"Error waiting for openstack_dns_zone_v2 %s to become active: %s", d.Id(), err)
-	}
+		err = retry.RetryContext(ctx, stateConf.Timeout, func() *retry.RetryError {
+			_, err = stateConf.WaitForStateContext(ctx)
+			if err != nil {
+				log.Printf("[DEBUG] Retrying after error: %s", err)
 
-	d.SetId(n.ID)
+				return checkForRetryableError(err)
+			}
+
+			return nil
+		})
+		if err != nil {
+			return diag.Errorf(
+				"Error waiting for openstack_dns_zone_v2 %s to become active: %s", d.Id(), err)
+		}
+	}
 
 	log.Printf("[DEBUG] Created OpenStack DNS Zone %s: %#v", n.ID, n)
 
