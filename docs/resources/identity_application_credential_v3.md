@@ -36,7 +36,6 @@ resource "openstack_identity_application_credential_v3" "swift" {
 }
 ```
 
-
 ### Predefined secret with secret_wo
 
 Application credential below will have only one `swiftoperator` role using `secret_wo`
@@ -125,7 +124,7 @@ The following arguments are supported:
     credential.
 
 * `secret_wo` - (Optional) The secret for the application credential using the
-    write only semantics in combination with `ephemeral` resources. 
+    write only semantics in combination with `ephemeral` resources.
     Changing this creates a new application credential.
 
 * `secret_wo_version` - (Optional) The version of the write only secret, update it only if
