@@ -434,6 +434,28 @@ func TestDeleteContainerObjectsV1VersionedPropagatesVersionDeleteFailure(t *test
 	assert.False(t, strings.Contains(err.Error(), "'latest'"))
 }
 
+func TestDeleteContainerObjectsV1VersionedTolerates404(t *testing.T) {
+	container := "my-container"
+	fs := newFakeSwift(container)
+	fs.versionedList = []map[string]any{
+		versionedObject("versioned-object", "111", true),
+	}
+	// Simulates a version that is already gone: the delete request for it
+	// returns 404, e.g. because an overlapping request deleted it first.
+	fs.failures = map[string]string{"versioned-object": "404"}
+
+	srv := httptest.NewServer(fs.handler())
+	defer srv.Close()
+
+	client := newObjectStorageTestClient(srv.URL + "/")
+	err := deleteContainerObjectsV1(context.Background(), client, container, true)
+	require.NoError(t, err)
+
+	fs.mu.Lock()
+	defer fs.mu.Unlock()
+	assert.NotContains(t, fs.deleted, "versioned-object@111")
+}
+
 func TestDeleteContainerObjectsV1SequentialWithoutBulk(t *testing.T) {
 	container := "my-container"
 	fs := newFakeSwift(container, "obj-a", "obj-b", "obj-c")

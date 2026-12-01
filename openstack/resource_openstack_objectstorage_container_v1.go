@@ -470,6 +470,12 @@ func deleteContainerObjectVersionsV1(ctx context.Context, objectStorageClient *g
 
 				_, err := objects.Delete(ctx, objectStorageClient, container, object.Name, opts).Extract()
 				if err != nil {
+					if gophercloud.ResponseCodeIs(err, http.StatusNotFound) {
+						// The version has already been deleted, e.g. by an
+						// overlapping request. Treat it as already gone.
+						continue
+					}
+
 					latest := "latest"
 					if !object.IsLatest && object.VersionID != "" {
 						latest = object.VersionID
