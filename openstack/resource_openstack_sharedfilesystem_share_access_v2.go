@@ -207,7 +207,7 @@ func resourceSharedFilesystemShareAccessV2Update(ctx context.Context, d *schema.
 			log.Printf("[DEBUG] Deleting openstack_sharedfilesystem_share_access_v2 %s metadata %s", d.Id(), oldKey)
 
 			err := deleteShareAccessV2Metadatum(ctx, sfsClient, d.Id(), oldKey)
-			if err != nil && CheckDeleted(d, err, "") != nil {
+			if err != nil && !gophercloud.ResponseCodeIs(err, http.StatusNotFound) {
 				return diag.Errorf("Error deleting openstack_sharedfilesystem_share_access_v2 %s metadata %s: %s", d.Id(), oldKey, err)
 			}
 		}

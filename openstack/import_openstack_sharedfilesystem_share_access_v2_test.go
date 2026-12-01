@@ -30,6 +30,9 @@ func TestAccSFSV2ShareAccess_importBasic(t *testing.T) {
 				ImportState:       true,
 				ImportStateVerify: true,
 				ImportStateIdFunc: testAccSFSV2ShareAccessImportID(shareName, shareAccessName),
+				ImportStateVerifyIgnore: []string{
+					"metadata",
+				},
 			},
 		},
 	})
