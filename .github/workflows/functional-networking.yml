@@ -52,7 +52,7 @@ jobs:
       with:
         branch: ${{ matrix.openstack_version }}
         conf_overrides: |
-          Q_ML2_PLUGIN_EXT_DRIVERS=qos,port_security,dns_domain_keywords
+          enable_plugin neutron https://opendev.org/openstack/neutron ${{ matrix.openstack_version }}
           enable_plugin neutron-dynamic-routing https://github.com/openstack/neutron-dynamic-routing ${{ matrix.openstack_version }}
 
           [[post-config|\$NEUTRON_CONF]]
@@ -78,6 +78,7 @@ jobs:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
         ACCEPTANCE_TESTS_FILTER: "networking"
         OS_BRANCH: ${{ matrix.openstack_version }}
+        OS_PORT_FORWARDING_ENVIRONMENT: "true"
     - name: Generate logs on failure
       run: ./scripts/collectlogs.sh
       if: failure()
