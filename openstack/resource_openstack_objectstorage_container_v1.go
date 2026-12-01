@@ -400,10 +400,11 @@ const (
 )
 
 // deleteContainerObjectsV1 deletes all objects of the given container. For
-// versioned containers all object versions are deleted as well, one by one.
-// When bulkDelete is true the Swift bulk-delete middleware is used, which
-// deletes up to objectStorageBulkDeleteBatchSize objects per request using
-// objectStorageDeleteConcurrency concurrent requests.
+// versioned containers all object versions are deleted as well. When
+// bulkDelete is true the Swift bulk-delete middleware is used, which deletes
+// up to objectStorageBulkDeleteBatchSize objects per request using
+// objectStorageDeleteConcurrency concurrent requests. Individual deletes are
+// performed concurrently as well.
 func deleteContainerObjectsV1(ctx context.Context, objectStorageClient *gophercloud.ServiceClient, container string, bulkDelete bool) error {
 	headers, err := containers.Get(ctx, objectStorageClient, container, nil).Extract()
 	if err != nil {
@@ -411,7 +412,21 @@ func deleteContainerObjectsV1(ctx context.Context, objectStorageClient *gophercl
 	}
 
 	if headers.VersionsEnabled || headers.VersionsLocation != "" || headers.HistoryLocation != "" {
-		return deleteContainerObjectVersionsV1(ctx, objectStorageClient, container)
+		// Object versions can only be addressed by their version ID, which
+		// the bulk-delete middleware does not support. Objects without any
+		// versions can still be deleted in bulk. With legacy versioning,
+		// deleting an object restores ("pops back") its previous version, so
+		// list and delete again until a pass no longer deletes anything.
+		for {
+			deleted, err := deleteContainerObjectVersionsV1(ctx, objectStorageClient, container, bulkDelete)
+			if err != nil {
+				return err
+			}
+
+			if deleted == 0 {
+				return nil
+			}
+		}
 	}
 
 	if bulkDelete {
@@ -421,39 +436,111 @@ func deleteContainerObjectsV1(ctx context.Context, objectStorageClient *gophercl
 	return deleteContainerObjectsSequentialV1(ctx, objectStorageClient, container)
 }
 
-// deleteContainerObjectVersionsV1 deletes all objects and their versions of
-// a versioned container with individual delete requests, one by one.
-func deleteContainerObjectVersionsV1(ctx context.Context, objectStorageClient *gophercloud.ServiceClient, container string) error {
+// deleteContainerObjectVersionsV1 performs a single list and delete pass over
+// a versioned container and returns the number of deleted objects. Object
+// versions are deleted by their version ID with individual, concurrent delete
+// requests, since the bulk-delete middleware cannot address object versions.
+// Objects without any versions are deleted by name, in bulk when bulkDelete is
+// true.
+func deleteContainerObjectVersionsV1(ctx context.Context, objectStorageClient *gophercloud.ServiceClient, container string, bulkDelete bool) (int, error) {
+	// Cancellation is used to stop all workers as soon as one of them fails.
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	versionedJobs := make(chan objects.Object, objectStorageDeleteConcurrency)
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	var firstErr error
+	var deleted int
+
+	for i := 0; i < objectStorageDeleteConcurrency; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for object := range versionedJobs {
+				if ctx.Err() != nil {
+					// Keep draining the jobs channel so the pager does not
+					// block, but don't perform any more work.
+					continue
+				}
+
+				opts := objects.DeleteOpts{
+					ObjectVersionID: object.VersionID,
+				}
+
+				_, err := objects.Delete(ctx, objectStorageClient, container, object.Name, opts).Extract()
+				if err != nil {
+					latest := "latest"
+					if !object.IsLatest && object.VersionID != "" {
+						latest = object.VersionID
+					}
+
+					mu.Lock()
+					if firstErr == nil {
+						firstErr = fmt.Errorf("error deleting object '%s@%s' from objectstorage_container_v1 '%s': %+w", object.Name, latest, container, err)
+					}
+					mu.Unlock()
+					cancel()
+					continue
+				}
+
+				mu.Lock()
+				deleted++
+				mu.Unlock()
+			}
+		}()
+	}
+
+	var plainNames []string
 	opts := &objects.ListOpts{
 		Versions: true,
 	}
 	// Retrieve a pager (i.e. a paginated collection)
 	pager := objects.List(objectStorageClient, container, opts)
 	// Define an anonymous function to be executed on each page's iteration
-	return pager.EachPage(ctx, func(_ context.Context, page pagination.Page) (bool, error) {
+	pagerErr := pager.EachPage(ctx, func(_ context.Context, page pagination.Page) (bool, error) {
 		objectList, err := objects.ExtractInfo(page)
 		if err != nil {
 			return false, fmt.Errorf("error extracting names from objects from page for objectstorage_container_v1 '%s': %+w", container, err)
 		}
 
 		for _, object := range objectList {
-			opts := objects.DeleteOpts{
-				ObjectVersionID: object.VersionID,
+			if object.VersionID == "" {
+				plainNames = append(plainNames, object.Name)
+				continue
 			}
 
-			_, err := objects.Delete(ctx, objectStorageClient, container, object.Name, opts).Extract()
-			if err != nil {
-				latest := "latest"
-				if !object.IsLatest && object.VersionID != "" {
-					latest = object.VersionID
-				}
-
-				return false, fmt.Errorf("error deleting object '%s@%s' from objectstorage_container_v1 '%s': %+w", object.Name, latest, container, err)
+			select {
+			case versionedJobs <- object:
+			case <-ctx.Done():
+				return false, ctx.Err()
 			}
 		}
 
 		return true, nil
 	})
+	close(versionedJobs)
+	wg.Wait()
+
+	if firstErr != nil {
+		return deleted, firstErr
+	}
+
+	if pagerErr != nil {
+		return deleted, pagerErr
+	}
+
+	if len(plainNames) == 0 {
+		return deleted, nil
+	}
+
+	if bulkDelete {
+		n, err := bulkDeleteObjectsV1(ctx, objectStorageClient, container, plainNames)
+		return deleted + n, err
+	}
+
+	n, err := deleteContainerObjectsIndividuallyV1(ctx, objectStorageClient, container, plainNames)
+	return deleted + n, err
 }
 
 // deleteContainerObjectsSequentialV1 deletes all objects of a container with

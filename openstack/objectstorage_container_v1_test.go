@@ -55,7 +55,8 @@ type fakeSwift struct {
 	bulkStatusCode int               // status code to fail all bulk requests with
 	bulkBatches    [][]string        // object names per bulk request
 	bulkCalls      int               // number of bulk requests, even if failed
-	deleted        map[string]int    // object name -> individual deletes
+	deleted        map[string]int    // object name/version -> individual deletes
+	versionedList  []map[string]any  // listing with versions, overrides objects
 }
 
 func newFakeSwift(container string, names ...string) *fakeSwift {
@@ -76,10 +77,35 @@ func (fs *fakeSwift) handler() http.Handler {
 	prefix := "/" + fs.container
 
 	mux.HandleFunc(prefix, func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodHead {
+			// Used to detect versioning on the container.
+			if fs.versionedList != nil {
+				w.Header().Set("X-Versions-Location", "versions")
+			}
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+
 		fs.mu.Lock()
 		defer fs.mu.Unlock()
 
 		marker := r.URL.Query().Get("marker")
+		if fs.versionedList != nil {
+			// Versioned listing: return the versions after the marker. Swift
+			// lists objects in name order, so keep the list name-sorted.
+			list := []map[string]any{}
+			for _, o := range fs.versionedList {
+				if o["name"].(string) > marker {
+					list = append(list, o)
+				}
+			}
+			sort.SliceStable(list, func(i, j int) bool {
+				return list[i]["name"].(string) < list[j]["name"].(string)
+			})
+			writeSwiftJSON(w, list)
+			return
+		}
+
 		names := make([]string, 0, len(fs.objects))
 		for name := range fs.objects {
 			if name > marker {
@@ -119,8 +145,21 @@ func (fs *fakeSwift) handler() http.Handler {
 			return
 		}
 
-		fs.deleted[name]++
-		delete(fs.objects, name)
+		key := name
+		versionID := r.URL.Query().Get("version-id")
+		if versionID != "" {
+			key += "@" + versionID
+		}
+		if fs.versionedList != nil && !fs.hasVersionedObject(name, versionID) {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
+		fs.deleted[key]++
+		if fs.versionedList != nil {
+			fs.removeVersionedObject(name, versionID)
+		} else if versionID == "" {
+			delete(fs.objects, name)
+		}
 		w.WriteHeader(http.StatusNoContent)
 	})
 
@@ -175,7 +214,11 @@ func (fs *fakeSwift) handler() http.Handler {
 			case "404":
 				notFound++
 			default:
-				delete(fs.objects, name)
+				if fs.versionedList != nil {
+					fs.removeVersionedObject(name, "")
+				} else {
+					delete(fs.objects, name)
+				}
 				deleted++
 			}
 		}
@@ -190,6 +233,44 @@ func (fs *fakeSwift) handler() http.Handler {
 	})
 
 	return mux
+}
+
+// hasVersionedObject checks whether an object exists in the versioned
+// listing under the given version. An empty versionID matches plain objects
+// only.
+func (fs *fakeSwift) hasVersionedObject(name, versionID string) bool {
+	for _, o := range fs.versionedList {
+		if o["name"].(string) != name {
+			continue
+		}
+		oVersion, hasVersion := o["version_id"]
+		if versionID == "" && !hasVersion {
+			return true
+		}
+		if versionID != "" && hasVersion && oVersion.(string) == versionID {
+			return true
+		}
+	}
+	return false
+}
+
+// removeVersionedObject removes an entry from the versioned listing. An empty
+// versionID removes only entries without a version, i.e. plain objects.
+func (fs *fakeSwift) removeVersionedObject(name, versionID string) {
+	remaining := fs.versionedList[:0]
+	for _, o := range fs.versionedList {
+		if o["name"].(string) == name {
+			if versionID != "" {
+				if o["version_id"] == versionID {
+					continue
+				}
+			} else if _, hasVersion := o["version_id"]; !hasVersion {
+				continue
+			}
+		}
+		remaining = append(remaining, o)
+	}
+	fs.versionedList = remaining
 }
 
 func TestDeleteContainerObjectsBulkV1SplitsBatches(t *testing.T) {
@@ -274,4 +355,101 @@ func TestDeleteContainerObjectsBulkV1PropagatesDeleteFailure(t *testing.T) {
 	err := deleteContainerObjectsBulkV1(context.Background(), client, container)
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "'obj-a'")
+}
+
+// versionedObject is a minimal entry of a Swift JSON listing of a versioned
+// container (?versions).
+func versionedObject(name, versionID string, isLatest bool) map[string]any {
+	o := swiftObject(name)
+	o["version_id"] = versionID
+	o["is_latest"] = isLatest
+
+	return o
+}
+
+func TestDeleteContainerObjectsV1Versioned(t *testing.T) {
+	container := "my-container"
+	fs := newFakeSwift(container)
+	fs.versionedList = []map[string]any{
+		versionedObject("versioned-object", "111", false),
+		versionedObject("versioned-object", "222", true),
+		swiftObject("plain-object"),
+	}
+
+	srv := httptest.NewServer(fs.handler())
+	defer srv.Close()
+
+	client := newObjectStorageTestClient(srv.URL + "/")
+	err := deleteContainerObjectsV1(context.Background(), client, container, true)
+	require.NoError(t, err)
+
+	fs.mu.Lock()
+	defer fs.mu.Unlock()
+	assert.Equal(t, 1, fs.deleted["versioned-object@111"])
+	assert.Equal(t, 1, fs.deleted["versioned-object@222"])
+	assert.Empty(t, fs.versionedList)
+	assert.NotContains(t, fs.deleted, "plain-object")
+	require.Len(t, fs.bulkBatches, 1)
+	assert.Equal(t, []string{"plain-object"}, fs.bulkBatches[0])
+}
+
+func TestDeleteContainerObjectsV1VersionedWithoutBulk(t *testing.T) {
+	container := "my-container"
+	fs := newFakeSwift(container)
+	fs.versionedList = []map[string]any{
+		versionedObject("versioned-object", "111", false),
+		swiftObject("plain-object"),
+	}
+
+	srv := httptest.NewServer(fs.handler())
+	defer srv.Close()
+
+	client := newObjectStorageTestClient(srv.URL + "/")
+	err := deleteContainerObjectsV1(context.Background(), client, container, false)
+	require.NoError(t, err)
+
+	fs.mu.Lock()
+	defer fs.mu.Unlock()
+	assert.Equal(t, 1, fs.deleted["versioned-object@111"])
+	assert.Equal(t, 1, fs.deleted["plain-object"])
+	assert.Zero(t, fs.bulkCalls)
+	assert.Empty(t, fs.versionedList)
+}
+
+func TestDeleteContainerObjectsV1VersionedPropagatesVersionDeleteFailure(t *testing.T) {
+	container := "my-container"
+	fs := newFakeSwift(container)
+	fs.versionedList = []map[string]any{
+		versionedObject("versioned-object", "111", false),
+	}
+	fs.failures = map[string]string{"versioned-object": "error"}
+
+	srv := httptest.NewServer(fs.handler())
+	defer srv.Close()
+
+	client := newObjectStorageTestClient(srv.URL + "/")
+	err := deleteContainerObjectsV1(context.Background(), client, container, true)
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "versioned-object@111")
+	assert.False(t, strings.Contains(err.Error(), "'latest'"))
+}
+
+func TestDeleteContainerObjectsV1SequentialWithoutBulk(t *testing.T) {
+	container := "my-container"
+	fs := newFakeSwift(container, "obj-a", "obj-b", "obj-c")
+
+	srv := httptest.NewServer(fs.handler())
+	defer srv.Close()
+
+	client := newObjectStorageTestClient(srv.URL + "/")
+	err := deleteContainerObjectsV1(context.Background(), client, container, false)
+	require.NoError(t, err)
+
+	fs.mu.Lock()
+	defer fs.mu.Unlock()
+	assert.Zero(t, fs.bulkCalls)
+	for _, name := range []string{"obj-a", "obj-b", "obj-c"} {
+		assert.Equal(t, 1, fs.deleted[name])
+	}
+	assert.Empty(t, fs.objects)
 }
