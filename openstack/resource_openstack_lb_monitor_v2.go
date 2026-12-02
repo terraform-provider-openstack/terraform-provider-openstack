@@ -192,13 +192,14 @@ func resourceMonitorV2Create(ctx context.Context, d *schema.ResourceData, meta a
 		return diag.Errorf("Unable to create openstack_lb_monitor_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(monitor.ID)
+
 	// Wait for monitor to become active before continuing
 	err = waitForLBV2Monitor(ctx, lbClient, parentPool, monitor, "ACTIVE", getLbPendingStatuses(), timeout)
 	if err != nil {
 		return diag.FromErr(err)
 	}
-
-	d.SetId(monitor.ID)
 
 	return resourceMonitorV2Read(ctx, d, meta)
 }
