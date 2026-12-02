@@ -51,6 +51,14 @@ jobs:
           enable_plugin barbican https://github.com/openstack/barbican ${{ matrix.openstack_version }}
 
           OCTAVIA_AMP_IMAGE_FILE="${{ github.workspace }}/amphora-x64-haproxy.qcow2"
+
+          # Older devstack branches default to Barbican's legacy policy, where
+          # only admin or "creator" can create secrets. Use the new defaults
+          # (project member) on all branches, like master does.
+          [[post-config|/etc/barbican/barbican.conf]]
+          [oslo_policy]
+          enforce_new_defaults = True
+          enforce_scope = True
         enabled_services: 'octavia,o-api,o-cw,o-hk,o-hm,o-da,barbican-svc,barbican-retry,barbican-keystone-listener'
     - name: Checkout go
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0

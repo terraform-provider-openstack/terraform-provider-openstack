@@ -172,7 +172,6 @@ func TestAccLBV2Listener_hsts(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
-			t.Skip("Secret creation attempt not allowed - please review your user/project privileges")
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
 			testAccPreCheckLB(t)
@@ -195,7 +194,7 @@ func TestAccLBV2Listener_hsts(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_lb_listener_v2.listener_1", "tls_versions.#", "1"),
 					resource.TestCheckResourceAttr(
-						"openstack_lb_listener_v2.listener_1", "tls_ciphers", "TLS13-CHACHA20-POLY1305-SHA256"),
+						"openstack_lb_listener_v2.listener_1", "tls_ciphers", "ECDHE-RSA-AES256-GCM-SHA384"),
 					resource.TestCheckResourceAttr(
 						"openstack_lb_listener_v2.listener_1", "hsts_preload", "true"),
 					resource.TestCheckResourceAttr(
@@ -711,7 +710,7 @@ resource "openstack_lb_listener_v2" "listener_1" {
 
   tls_versions   = ["TLSv1.2"]
   alpn_protocols = ["http/1.1"]
-  tls_ciphers    = "TLS13-CHACHA20-POLY1305-SHA256"
+  tls_ciphers    = "ECDHE-RSA-AES256-GCM-SHA384"
 
   hsts_preload            = true
   hsts_max_age            = 31536000
