@@ -149,7 +149,6 @@ The following attributes are exported:
     For example, 2015-08-27T09:49:58-05:00.
     The ±hh:mm value, if included, is the time zone as an offset from UTC. In the previous
     example, the offset value is -05:00.
-* `static_large_object` - True if object is a multipart_manifest.
 * `trans_id` - A unique transaction ID for this request. Your service provider might
     need this value if you report a problem.
 

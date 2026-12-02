@@ -75,8 +75,6 @@ The following arguments are supported:
     the L7 Rule.  Only administrative users can specify a tenant UUID
     other than their own. Changing this creates a new L7 Rule.
 
-* `description` - (Optional) Human-readable description for the L7 Rule.
-
 * `type` - (Required) The L7 Rule type - can either be COOKIE, FILE\_TYPE, HEADER,
     HOST\_NAME, PATH, SSL\_CONN\_HAS\_CERT, SSL\_VERIFY\_RESULT or SSL\_DN\_FIELD.
 

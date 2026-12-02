@@ -80,7 +80,6 @@ The following attributes are exported:
 * `tenant_id` - See Argument Reference above.
 * `port_id` - See Argument Reference above.
 * `mirror_type` - See Argument Reference above.
-* `tenant_id` - See Argument Reference above.
 * `directions` - See Argument Reference above.
 
 ## Import

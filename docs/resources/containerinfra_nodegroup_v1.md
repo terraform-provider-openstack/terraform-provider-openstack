@@ -88,7 +88,6 @@ The following attributes are exported:
 * `node_count` - See Argument Reference above.
 * `min_node_count` - See Argument Reference above.
 * `max_node_count` - See Argument Reference above.
-* `role` - See Argument Reference above.
 
 ## Import
 

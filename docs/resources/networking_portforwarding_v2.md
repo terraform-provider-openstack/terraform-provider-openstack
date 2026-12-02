@@ -74,9 +74,6 @@ The following arguments are supported:
 * `protocol` - The IP protocol used in the port forwarding. Changing this updates the `protocol`
     of an existing port forwarding.
 
-* `tenant_id` - (Optional) The owner of the port forwarding. Required if admin wants
-    to create a port forwarding for another tenant. Changing this creates a new port forwarding.
-
 * `description` - (Optional) A text describing the port forwarding. Changing this
     updates the `description` of an existing port forwarding.
 

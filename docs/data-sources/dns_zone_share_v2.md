@@ -59,4 +59,3 @@ attributes are exported:
 * `all_projects` - See Argument Reference above.
 * `target_project_id` - See Argument Reference above.
 * `project_id` - See Argument Reference above.
-* `share_id` - The ID of the zone share.
