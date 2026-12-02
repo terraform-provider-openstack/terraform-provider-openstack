@@ -75,6 +75,13 @@ The following attributes are exported:
 
 ## Notes
 
+~> **Note:** Neutron automatically makes a network external when an
+`access_as_external` policy is created for it, and setting `external = false`
+on the network deletes all of its `access_as_external` policies. When using
+this action, don't set `external` on the `openstack_networking_network_v2`
+resource: `external = false` removes the policy again on the next apply, and
+`external = true` also makes the network external for all projects.
+
 ## Import
 
 RBAC policies can be imported using the `id`, e.g.
