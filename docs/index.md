@@ -160,6 +160,14 @@ The following arguments are supported:
   Finally, set `auth_url` as the location of the Swift service. Note that this
   will only work when used with the OpenStack Object Storage resources.
 
+* `objectstorage_bulk_delete` - (Optional) Set to `false` to disable the use of
+  the Swift [bulk-delete middleware](https://docs.openstack.org/swift/latest/middleware.html#bulk-delete)
+  when purging objects of containers with `force_destroy` enabled. When
+  enabled (the default), objects are deleted in batches of up to 10,000 using
+  concurrent requests, which is considerably faster for containers with many
+  objects. If omitted, the `OS_OBJECTSTORAGE_BULK_DELETE` environment variable
+  is used.
+
 * `disable_no_cache_header` - (Optional) If set to `true`, the HTTP
   `Cache-Control: no-cache` header will not be added by default to all API requests.
   If omitted this header is added to all API requests to force HTTP caches (if any)
