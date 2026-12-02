@@ -8,7 +8,7 @@
     "**/*.md"
   ],
   "ignores": [
-    ".github/ISSUE_TEMPLATE/*.md",
+    ".github/pull_request_template.md",
     "CHANGELOG.md"
   ]
 }

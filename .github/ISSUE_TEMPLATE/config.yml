@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Provider documentation
+    url: https://registry.terraform.io/providers/terraform-provider-openstack/openstack/latest/docs
+    about: Resource reference, provider configuration and guides.
+  - name: Missing OpenStack API in gophercloud
+    url: https://github.com/gophercloud/gophercloud/issues
+    about: Request API support in gophercloud, the SDK this provider uses.
