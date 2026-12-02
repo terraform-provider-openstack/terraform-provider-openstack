@@ -110,6 +110,11 @@ func resourceComputeInterfaceAttachV2Create(ctx context.Context, d *schema.Resou
 		return diag.FromErr(err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	// Use the instance ID and attachment ID as the resource ID.
+	id := fmt.Sprintf("%s/%s", instanceID, attachment.PortID)
+	d.SetId(id)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"ATTACHING"},
 		Target:     []string{"ATTACHED"},
@@ -123,12 +128,7 @@ func resourceComputeInterfaceAttachV2Create(ctx context.Context, d *schema.Resou
 		return diag.Errorf("Error creating openstack_compute_interface_attach_v2 %s: %s", instanceID, err)
 	}
 
-	// Use the instance ID and attachment ID as the resource ID.
-	id := fmt.Sprintf("%s/%s", instanceID, attachment.PortID)
-
 	log.Printf("[DEBUG] Created openstack_compute_interface_attach_v2 %s: %#v", id, attachment)
-
-	d.SetId(id)
 
 	return resourceComputeInterfaceAttachV2Read(ctx, d, meta)
 }
