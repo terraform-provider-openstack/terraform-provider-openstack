@@ -45,6 +45,7 @@ var (
 	osTransparentVlanEnvironment = os.Getenv("OS_TRANSPARENT_VLAN_ENVIRONMENT")
 	osKeymanagerEnvironment      = os.Getenv("OS_KEYMANAGER_ENVIRONMENT")
 	osHypervisorEnvironment      = os.Getenv("OS_HYPERVISOR_HOSTNAME")
+	osComputeHostEnvironment     = os.Getenv("OS_COMPUTE_HOST")
 	osPortForwardingEnvironment  = os.Getenv("OS_PORT_FORWARDING_ENVIRONMENT")
 	osTaaSEnvironment            = os.Getenv("OS_TAAS_ENVIRONMENT")
 	osWorkflowEnvironment        = os.Getenv("OS_WORKFLOW_ENVIRONMENT")
@@ -281,6 +282,12 @@ func testAccPreCheckNonAdminOnly(t *testing.T) {
 func testAccPreCheckHypervisor(t *testing.T) {
 	if osHypervisorEnvironment == "" {
 		t.Skip("This environment does not support Hypervisor data source tests")
+	}
+}
+
+func testAccPreCheckComputeHost(t *testing.T) {
+	if osComputeHostEnvironment == "" {
+		t.Skip("OS_COMPUTE_HOST must be set for aggregate host tests")
 	}
 }
 
