@@ -41,6 +41,7 @@ var (
 	osVpnEnvironment             = os.Getenv("OS_VPN_ENVIRONMENT")
 	osBgpVpnEnvironment          = os.Getenv("OS_BGPVPN_ENVIRONMENT")
 	osContainerInfraEnvironment  = os.Getenv("OS_CONTAINER_INFRA_ENVIRONMENT")
+	osMagnumClusterEnvironment   = os.Getenv("OS_MAGNUM_CLUSTER_ENVIRONMENT")
 	osSfsEnvironment             = os.Getenv("OS_SFS_ENVIRONMENT")
 	osTransparentVlanEnvironment = os.Getenv("OS_TRANSPARENT_VLAN_ENVIRONMENT")
 	osKeymanagerEnvironment      = os.Getenv("OS_KEYMANAGER_ENVIRONMENT")
@@ -208,6 +209,14 @@ func testAccPreCheckContainerInfra(t *testing.T) {
 
 	if osMagnumFlavor == "" {
 		t.Fatal("OS_MAGNUM_FLAVOR must be set for acceptance tests")
+	}
+}
+
+// testAccPreCheckContainerInfraCluster skips tests that deploy a Magnum
+// cluster, which does not work on the GitHub Actions devstack yet.
+func testAccPreCheckContainerInfraCluster(t *testing.T) {
+	if osMagnumClusterEnvironment == "" {
+		t.Skip("OS_MAGNUM_CLUSTER_ENVIRONMENT is not set; skipping tests that deploy a Magnum cluster")
 	}
 }
 
