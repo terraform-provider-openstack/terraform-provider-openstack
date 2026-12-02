@@ -82,6 +82,7 @@ The following attributes are exported:
 * `id` - The unique ID for the members.
 * `pool_id` - See Argument Reference above.
 * `member` - See Argument Reference above.
+  * `id` - The ID of the member.
 
 ## Import
 

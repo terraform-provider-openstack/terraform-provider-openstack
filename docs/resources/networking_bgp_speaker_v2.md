@@ -94,10 +94,11 @@ The following attributes are exported:
 * `local_as` – See Argument Reference above.
 * `networks` – See Argument Reference above.
 * `peers` – See Argument Reference above.
-* `advertised_routes` – A list of dictionaries containing the `destination` and
-  `next_hop` for each route advertised by the BGP speaker. This attribute is
+* `advertised_routes` – The routes advertised by the BGP speaker. This attribute is
   only populated after the BGP speaker has been created and has established BGP
   sessions with its peers.
+  * `destination` - The destination CIDR of the route.
+  * `next_hop` - The next hop IP address of the route.
 * `dragents` - See Argument Reference above.
 
 ## Import

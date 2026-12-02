@@ -98,6 +98,9 @@ The following arguments are supported:
 * `admin_state_up` - (Optional) The administrative state of the pool. A valid
   value is true (UP) or false (DOWN).
 
+* `tags` - (Optional) A list of simple strings assigned to the pool. Available
+  for Octavia **minor version 2.5 or later**.
+
 The `persistence` argument supports:
 
 * `type` - (Required) The type of persistence mode. The current specification
@@ -127,6 +130,7 @@ The following attributes are exported:
 * `tls_ciphers` - See Argument Reference above.
 * `tls_versions` - See Argument Reference above.
 * `admin_state_up` - See Argument Reference above.
+* `tags` - See Argument Reference above.
 
 ## Import
 

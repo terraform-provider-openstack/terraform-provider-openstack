@@ -43,7 +43,7 @@ The following arguments are supported:
 
 * `target_project_id` - (Optional) The target Project ID to transfer to.
 
-* `description` - (Optional) A description of the zone tranfer request.
+* `description` - (Optional) A description of the zone transfer request.
 
 * `value_specs` - (Optional) Map of additional options. Changing this creates a
   new transfer request.
@@ -59,6 +59,8 @@ The following attributes are exported:
 * `region` - See Argument Reference above.
 * `zone_id` - See Argument Reference above.
 * `target_project_id` - See Argument Reference above.
+* `key` - The key the target project uses to accept the transfer (see
+  `openstack_dns_transfer_accept_v2`).
 * `description` - See Argument Reference above.
 * `value_specs` - See Argument Reference above.
 

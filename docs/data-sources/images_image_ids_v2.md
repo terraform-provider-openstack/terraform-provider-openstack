@@ -74,4 +74,6 @@ data "openstack_images_image_ids_v2" "images" {
 
 ## Attributes Reference
 
-`ids` is set to the list of Openstack Image IDs.
+The following attributes are exported:
+
+* `ids` - The list of OpenStack image IDs.

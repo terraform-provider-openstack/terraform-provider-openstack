@@ -64,6 +64,9 @@ are exported:
 * `availability_zone_hints` - The availability zone candidates for the network.
 * `transparent_vlan` - See Argument Reference above.
 * `segments` - An array of one or more provider segment objects.
+  * `physical_network` - The physical network where this network is implemented.
+  * `segmentation_id` - An isolated segment on the physical network.
+  * `network_type` - The type of physical network.
 * `mtu` - See Argument Reference above.
 * `dns_domain` - The network DNS domain. Available, when Neutron DNS extension
   is enabled
