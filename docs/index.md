@@ -549,7 +549,7 @@ We recommend only running the acceptance tests related to the feature or bug
 you're working on. To do this, run:
 
 ```shell
-cd $GOPATH/src/github.com/terraform-providers/terraform-provider-openstack
+cd terraform-provider-openstack
 make testacc TEST=./openstack TESTARGS="-run=<keyword> -count=1"
 ```
 

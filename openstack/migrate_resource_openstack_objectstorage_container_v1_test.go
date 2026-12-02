@@ -27,7 +27,7 @@ func testResourceObjectStorageV1ContainerStateDataV1() map[string]any {
 	}
 }
 
-func TestAccObjectStorageV1ContainerStateUpgradeV0(t *testing.T) {
+func TestUnitObjectStorageV1ContainerStateUpgradeV0(t *testing.T) {
 	expected := testResourceObjectStorageV1ContainerStateDataV1()
 
 	actual, err := resourceObjectStorageContainerStateUpgradeV0(t.Context(), testResourceObjectStorageV1ContainerStateDataV0(), nil)
