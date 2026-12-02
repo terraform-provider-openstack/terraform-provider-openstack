@@ -222,6 +222,9 @@ func resourceOrchestrationStackV1Create(ctx context.Context, d *schema.ResourceD
 		return diag.Errorf("Error creating openstack_orchestration_stack_v1: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(stack.ID)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"CREATE_IN_PROGRESS", "INIT_COMPLETE"},
 		Target:     []string{"CREATE_COMPLETE", "UPDATE_COMPLETE", "UPDATE_IN_PROGRESS"},
@@ -237,8 +240,6 @@ func resourceOrchestrationStackV1Create(ctx context.Context, d *schema.ResourceD
 			"Error waiting for openstack_orchestration_stack_v1 %s to become ready: %s", stack.ID, err)
 	}
 
-	// Store the ID now
-	d.SetId(stack.ID)
 	log.Printf("[INFO] openstack_orchestration_stack_v1 %s create complete", stack.ID)
 
 	return resourceOrchestrationStackV1Read(ctx, d, meta)
