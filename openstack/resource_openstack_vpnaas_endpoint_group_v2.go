@@ -104,6 +104,9 @@ func resourceEndpointGroupV2Create(ctx context.Context, d *schema.ResourceData, 
 		return diag.FromErr(err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(group.ID)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"PENDING_CREATE"},
 		Target:     []string{"ACTIVE"},
@@ -119,8 +122,6 @@ func resourceEndpointGroupV2Create(ctx context.Context, d *schema.ResourceData, 
 	}
 
 	log.Printf("[DEBUG] EndpointGroup created: %#v", group)
-
-	d.SetId(group.ID)
 
 	return resourceEndpointGroupV2Read(ctx, d, meta)
 }
