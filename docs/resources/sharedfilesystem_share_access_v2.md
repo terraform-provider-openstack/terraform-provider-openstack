@@ -154,8 +154,6 @@ The following arguments are supported:
 * `access_key` - The access credential of the entity granted access.
 * `state` - The share access state.
 * `metadata` - See Argument Reference above.
-* `all_metadata` - The map of metadata, assigned on the share access rule, which
-  has been explicitly and implicitly added.
 
 ## Import
 

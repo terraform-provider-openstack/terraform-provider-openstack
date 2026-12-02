@@ -88,11 +88,6 @@ func resourceSharedFilesystemShareAccessV2() *schema.Resource {
 				Type:     schema.TypeMap,
 				Optional: true,
 			},
-
-			"all_metadata": {
-				Type:     schema.TypeMap,
-				Computed: true,
-			},
 		},
 	}
 }
@@ -261,7 +256,7 @@ func resourceSharedFilesystemShareAccessV2Read(ctx context.Context, d *schema.Re
 
 		// This will only be set if the Shared Filesystem environment supports
 		// microversion 2.45.
-		d.Set("all_metadata", access.Metadata)
+		d.Set("metadata", access.Metadata)
 
 		return nil
 	case shares.AccessRight:
