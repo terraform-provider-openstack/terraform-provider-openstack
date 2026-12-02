@@ -399,6 +399,9 @@ func resourceNetworkingPortV2Create(ctx context.Context, d *schema.ResourceData,
 		return diag.Errorf("Error creating openstack_networking_port_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(port.ID)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_port_v2 %s to become available.", port.ID)
 
 	stateConf := &retry.StateChangeConf{
@@ -413,8 +416,6 @@ func resourceNetworkingPortV2Create(ctx context.Context, d *schema.ResourceData,
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_port_v2 %s to become available: %s", port.ID, err)
 	}
-
-	d.SetId(port.ID)
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {

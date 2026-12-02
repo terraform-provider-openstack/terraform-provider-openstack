@@ -91,6 +91,9 @@ func resourceNetworkingRouterInterfaceV2Create(ctx context.Context, d *schema.Re
 		return diag.Errorf("Error creating openstack_networking_router_interface_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(r.PortID)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_router_interface_v2 %s to become available", r.PortID)
 
 	stateConf := &retry.StateChangeConf{
@@ -106,8 +109,6 @@ func resourceNetworkingRouterInterfaceV2Create(ctx context.Context, d *schema.Re
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_router_interface_v2 %s to become available: %s", r.ID, err)
 	}
-
-	d.SetId(r.PortID)
 
 	log.Printf("[DEBUG] Created openstack_networking_router_interface_v2 %s: %#v", r.ID, r)
 
