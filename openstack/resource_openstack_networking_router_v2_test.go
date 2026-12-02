@@ -124,9 +124,8 @@ func TestAccNetworkingV2Router_vendor_opts_no_snat(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
-			// (rule:create_router and rule:create_router:distributed) is disallowed by policy
+			// setting enable_snat is admin-only by default policy
 			testAccPreCheckAdminOnly(t)
-			t.Skip("Currently failing in GH-A: Cannot enable DVR + OVN on devstack")
 		},
 		ProviderFactories: testAccProviders,
 		CheckDestroy:      testAccCheckNetworkingV2RouterDestroy(t.Context()),
@@ -353,7 +352,6 @@ func testAccNetworkingV2RouterVendorOptsNoSnat() string {
 resource "openstack_networking_router_v2" "router_1" {
   name = "router_1"
   admin_state_up = "true"
-  distributed = "false"
   external_network_id = "%s"
   enable_snat = "false"
   vendor_options {
