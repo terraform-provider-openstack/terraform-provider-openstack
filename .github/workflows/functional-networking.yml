@@ -52,7 +52,7 @@ jobs:
       with:
         branch: ${{ matrix.openstack_version }}
         conf_overrides: |
-          enable_plugin neutron https://opendev.org/openstack/neutron ${{ matrix.openstack_version }}
+          enable_plugin neutron https://github.com/openstack/neutron ${{ matrix.openstack_version }}
           enable_plugin neutron-dynamic-routing https://github.com/openstack/neutron-dynamic-routing ${{ matrix.openstack_version }}
 
           [[post-config|\$NEUTRON_CONF]]
