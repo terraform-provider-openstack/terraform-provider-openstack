@@ -47,7 +47,7 @@ jobs:
         branch: ${{ matrix.openstack_version }}
         conf_overrides: |
           CINDER_ISCSI_HELPER=lioadm
-        enabled_services: 's-account,s-container,s-object,s-proxy'
+        enabled_services: 's-account,s-container,s-object,s-proxy,c-bak'
     - name: Checkout go
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
