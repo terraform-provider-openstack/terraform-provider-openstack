@@ -112,3 +112,61 @@ data "openstack_lb_loadbalancer_v2" "lb_ds" {
   ]
 }
 `
+
+func TestAccDataSourceLBV2LoadBalancer_vipSgIDs(t *testing.T) {
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			testAccPreCheck(t)
+			testAccPreCheckNonAdminOnly(t)
+			testAccPreCheckLB(t)
+		},
+		ProviderFactories: testAccProviders,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccDataSourceLbV2LoadBalancerConfigVipSgIDs,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(
+						"data.openstack_lb_loadbalancer_v2.lb_ds", "vip_sg_ids.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(
+						"data.openstack_lb_loadbalancer_v2.lb_ds", "vip_sg_ids.*",
+						"openstack_networking_secgroup_v2.secgroup_1", "id"),
+				),
+			},
+		},
+	})
+}
+
+const testAccDataSourceLbV2LoadBalancerConfigVipSgIDs = `
+resource "openstack_networking_secgroup_v2" "secgroup_1" {
+  name = "secgroup_1"
+  description = "secgroup_1"
+}
+
+resource "openstack_networking_network_v2" "network_1" {
+  name = "network_1"
+  admin_state_up = "true"
+}
+
+resource "openstack_networking_subnet_v2" "subnet_1" {
+  name = "subnet_1"
+  cidr = "192.168.199.0/24"
+  ip_version = 4
+  network_id = openstack_networking_network_v2.network_1.id
+}
+
+resource "openstack_lb_loadbalancer_v2" "loadbalancer_1" {
+  name = "loadbalancer_1"
+  vip_subnet_id = openstack_networking_subnet_v2.subnet_1.id
+  vip_sg_ids = [openstack_networking_secgroup_v2.secgroup_1.id]
+
+  timeouts {
+    create = "15m"
+    update = "15m"
+    delete = "15m"
+  }
+}
+
+data "openstack_lb_loadbalancer_v2" "lb_ds" {
+  loadbalancer_id = openstack_lb_loadbalancer_v2.loadbalancer_1.id
+}
+`
