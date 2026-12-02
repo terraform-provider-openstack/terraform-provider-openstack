@@ -145,6 +145,9 @@ func resourceFWGroupV2Create(ctx context.Context, d *schema.ResourceData, meta a
 
 	log.Printf("[DEBUG] Created openstack_fw_group_v2 %s: %#v", group.ID, group)
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(group.ID)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"PENDING_CREATE"},
 		Target:     []string{"ACTIVE", "INACTIVE", "DOWN"},
@@ -158,8 +161,6 @@ func resourceFWGroupV2Create(ctx context.Context, d *schema.ResourceData, meta a
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_fw_group_v2 to become active: %s", err)
 	}
-
-	d.SetId(group.ID)
 
 	return resourceFWGroupV2Read(ctx, d, meta)
 }
