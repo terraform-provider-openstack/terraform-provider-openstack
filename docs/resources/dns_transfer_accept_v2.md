@@ -41,7 +41,7 @@ The following arguments are supported:
 
 * `region` - (Optional) The region in which to obtain the V2 DNS client.
   If omitted, the `region` argument of the provider is used.
-  Changing this creates a new DNS zone zone transfer accept.
+  Changing this creates a new DNS zone transfer accept.
 
 * `zone_transfer_request_id` - (Required) The ID of the zone transfer request.
 

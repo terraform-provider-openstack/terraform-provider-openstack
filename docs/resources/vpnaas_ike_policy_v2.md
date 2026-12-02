@@ -55,7 +55,7 @@ The following arguments are supported:
     Changing this updates the existing policy.
 
 * `lifetime` - (Optional) The lifetime of the security association. Consists of Unit and Value.
-  * `unit` - (Optional) The units for the lifetime of the security association. Can be either seconds or kilobytes.
+  * `units` - (Optional) The units for the lifetime of the security association. Can be either seconds or kilobytes.
     Default is seconds.
   * `value` - (Optional) The value for the lifetime of the security association. Must be a positive integer.
     Default is 3600.
@@ -74,7 +74,7 @@ The following attributes are exported:
 * `encryption_algorithm` - See Argument Reference above.
 * `pfs` - See Argument Reference above.
 * `lifetime` - See Argument Reference above.
-  * `unit` - See Argument Reference above.
+  * `units` - See Argument Reference above.
   * `value` - See Argument Reference above.
 * `value_specs` - See Argument Reference above.
 

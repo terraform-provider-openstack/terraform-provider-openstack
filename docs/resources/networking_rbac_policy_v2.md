@@ -71,7 +71,7 @@ The following attributes are exported:
 * `object_id` - See Argument Reference above.
 * `object_type` - See Argument Reference above.
 * `target_tenant` - See Argument Reference above.
-* `tenant_id` - The owner of the RBAC policy.
+* `project_id` - The owner of the RBAC policy.
 
 ## Notes
 

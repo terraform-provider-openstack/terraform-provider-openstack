@@ -79,7 +79,7 @@ The following attributes are exported:
 * `name` - See Argument Reference above.
 * `project_id` - See Argument Reference above.
 * `created_at` - The time at which node group was created.
-* `updated_at` - The time at which node group was created.
+* `updated_at` - The time at which node group was last updated.
 * `docker_volume_size` - See Argument Reference above.
 * `role` - See Argument Reference above.
 * `image_id` - See Argument Reference above.
