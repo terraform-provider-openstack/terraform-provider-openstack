@@ -83,8 +83,12 @@ The following arguments are supported:
     existing network.
 
 * `external` - (Optional) Specifies whether the network resource has the
-    external routing facility. Valid values are true and false. Defaults to
-    false. Changing this updates the external attribute of the existing network.
+    external routing facility. Valid values are true and false. If not set,
+    the value reported by Neutron is used (false for new networks). Changing
+    this updates the external attribute of the existing network. Don't set
+    this when sharing the network as external with specific projects using an
+    `access_as_external` `openstack_networking_rbac_policy_v2`, see the
+    note there.
 
 * `tenant_id` - (Optional) The owner of the network. Required if admin wants to
     create a network for another tenant. Changing this creates a new network.
