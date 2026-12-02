@@ -188,13 +188,15 @@ func resourceL7RuleV2Create(ctx context.Context, d *schema.ResourceData, meta an
 		return diag.Errorf("Error creating L7 Rule: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(l7Rule.ID)
+
 	// Wait for L7 Rule to become active before continuing
 	err = waitForLBV2L7Rule(ctx, lbClient, parentListener, parentL7Policy, l7Rule, "ACTIVE", getLbPendingStatuses(), timeout)
 	if err != nil {
 		return diag.FromErr(err)
 	}
 
-	d.SetId(l7Rule.ID)
 	d.Set("listener_id", listenerID)
 
 	return resourceL7RuleV2Read(ctx, d, meta)
