@@ -155,6 +155,9 @@ func resourceKeyManagerOrderV1Create(ctx context.Context, d *schema.ResourceData
 
 	uuid := keyManagerOrderV1GetUUIDfromOrderRef(order.OrderRef)
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(uuid)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"PENDING"},
 		Target:     []string{"ACTIVE"},
@@ -168,8 +171,6 @@ func resourceKeyManagerOrderV1Create(ctx context.Context, d *schema.ResourceData
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_keymanager_order_v1: %s", err)
 	}
-
-	d.SetId(uuid)
 
 	return resourceKeyManagerOrderV1Read(ctx, d, meta)
 }
