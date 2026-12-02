@@ -1,0 +1,101 @@
+name: Bug report
+description: Something in the provider doesn't work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. For usage questions, see [SUPPORT.md](https://github.com/terraform-provider-openstack/terraform-provider-openstack/blob/main/.github/SUPPORT.md).
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before opening
+      options:
+        - label: I searched existing issues and this hasn't been reported yet.
+          required: true
+        - label: I can reproduce this with the latest provider release.
+          required: false
+
+  - type: input
+    id: provider-version
+    attributes:
+      label: Provider version
+      placeholder: "3.5.1"
+    validations:
+      required: true
+
+  - type: input
+    id: terraform-version
+    attributes:
+      label: Terraform / OpenTofu version
+      description: Output of `terraform -v` or `tofu -v`.
+      placeholder: "Terraform 1.14.0"
+    validations:
+      required: true
+
+  - type: input
+    id: openstack-version
+    attributes:
+      label: OpenStack release and deployment
+      description: For example "2025.2, Kolla-Ansible" or "public cloud X". Mention Neutron backend (OVN/OVS) for networking issues.
+      placeholder: "2025.2, Kolla-Ansible, OVN"
+    validations:
+      required: false
+
+  - type: input
+    id: resources
+    attributes:
+      label: Affected resources / data sources
+      placeholder: "openstack_compute_instance_v2"
+    validations:
+      required: true
+
+  - type: textarea
+    id: config
+    attributes:
+      label: Minimal configuration
+      description: The smallest configuration that reproduces the issue. Remove credentials.
+      render: hcl
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. terraform apply
+        2. change X
+        3. terraform plan
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: false
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the error message or the unexpected plan output.
+    validations:
+      required: true
+
+  - type: textarea
+    id: debug
+    attributes:
+      label: Debug output
+      description: |
+        Run with `TF_LOG=DEBUG OS_DEBUG=1` and paste the relevant part, or link a gist for long output. Remove tokens and passwords.
+      render: shell
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Related issues, workarounds, anything unusual about your cloud (custom policies, microversions, non-admin user, ...).
