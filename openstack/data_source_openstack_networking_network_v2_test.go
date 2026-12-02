@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackNetworkingNetworkV2DataSource_basic(t *testing.T) {
+func TestAccNetworkingV2NetworkDataSource_basic(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -38,7 +38,7 @@ func TestAccOpenStackNetworkingNetworkV2DataSource_basic(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingNetworkV2DataSource_subnet(t *testing.T) {
+func TestAccNetworkingV2NetworkDataSource_subnet(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -67,7 +67,7 @@ func TestAccOpenStackNetworkingNetworkV2DataSource_subnet(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingNetworkV2DataSource_networkID(t *testing.T) {
+func TestAccNetworkingV2NetworkDataSource_networkID(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -94,7 +94,7 @@ func TestAccOpenStackNetworkingNetworkV2DataSource_networkID(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingNetworkV2DataSource_externalExplicit(t *testing.T) {
+func TestAccNetworkingV2NetworkDataSource_externalExplicit(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -120,7 +120,7 @@ func TestAccOpenStackNetworkingNetworkV2DataSource_externalExplicit(t *testing.T
 	})
 }
 
-func TestAccOpenStackNetworkingNetworkV2DataSource_externalImplicit(t *testing.T) {
+func TestAccNetworkingV2NetworkDataSource_externalImplicit(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -146,7 +146,7 @@ func TestAccOpenStackNetworkingNetworkV2DataSource_externalImplicit(t *testing.T
 	})
 }
 
-func TestAccOpenStackNetworkingNetworkV2DataSource_transparent_vlan(t *testing.T) {
+func TestAccNetworkingV2NetworkDataSource_transparent_vlan(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)

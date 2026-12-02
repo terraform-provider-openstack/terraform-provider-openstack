@@ -1,0 +1,31 @@
+# Acceptance test suites run by the functional-*.yml workflows.
+#
+# Acceptance tests are named TestAcc<Service>V<version><Resource>_<case>,
+# for example TestAccComputeV2Keypair_basic. Each workflow sets
+# ACCEPTANCE_SUITE to one of the names below, and scripts/acceptancetest.sh
+# runs the tests matching that suite's regex.
+#
+# scripts/check-suites.sh (run with the unit tests) fails if a TestAcc* test
+# matches no suite or more than one, or if a suite isn't used by any workflow.
+# Suites marked "no-ci" have no workflow yet, so their tests don't run in CI.
+#
+# name             regex                     flags
+bgpvpn             ^TestAccBGPVPN
+blockstorage       ^TestAccBlockStorage
+compute            ^TestAccCompute
+containerinfra     ^TestAccContainerInfra
+dns                ^TestAccDNS
+fwaas              ^TestAccFW
+identity           ^TestAccIdentity
+images             ^TestAccImages
+keymanager         ^TestAccKeyManager
+loadbalancer       ^TestAccLB
+networking         ^TestAccNetworking
+objectstorage      ^TestAccObjectStorage
+orchestration      ^TestAccOrchestration
+sharedfilesystem   ^TestAccSFS
+vpnaas             ^TestAccVPNaaS
+workflow           ^TestAccWorkflow
+database           ^TestAccDatabase          no-ci
+provider-ssl       ^TestAccProvider_         no-ci
+taas               ^TestAccTaas              no-ci

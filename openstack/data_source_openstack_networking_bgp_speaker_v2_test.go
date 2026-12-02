@@ -8,7 +8,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
-func TestAccOpenStackNetworkingBGPSpeakerV2DataSource_basic(t *testing.T) {
+func TestAccNetworkingV2BGPSpeakerDataSource_basic(t *testing.T) {
 	var peer peers.BGPPeer
 
 	resource.Test(t, resource.TestCase{
@@ -39,7 +39,7 @@ func TestAccOpenStackNetworkingBGPSpeakerV2DataSource_basic(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingBGPSpeakerV2DataSource_speakerID(t *testing.T) {
+func TestAccNetworkingV2BGPSpeakerDataSource_speakerID(t *testing.T) {
 	var peer peers.BGPPeer
 
 	resource.Test(t, resource.TestCase{
@@ -70,7 +70,7 @@ func TestAccOpenStackNetworkingBGPSpeakerV2DataSource_speakerID(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingBGPSpeakerV2DataSource_name(t *testing.T) {
+func TestAccNetworkingV2BGPSpeakerDataSource_name(t *testing.T) {
 	var peer peers.BGPPeer
 
 	resource.Test(t, resource.TestCase{

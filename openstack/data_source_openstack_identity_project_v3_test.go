@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackIdentityV3ProjectDataSource_basic(t *testing.T) {
+func TestAccIdentityV3ProjectDataSource_basic(t *testing.T) {
 	projectName := "tf_test_" + acctest.RandString(5)
 	projectDescription := acctest.RandString(20)
 	projectTag1 := acctest.RandString(20)
@@ -46,7 +46,7 @@ func TestAccOpenStackIdentityV3ProjectDataSource_basic(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackIdentityV3ProjectDataSource_withProjectID(t *testing.T) {
+func TestAccIdentityV3ProjectDataSource_withProjectID(t *testing.T) {
 	projectName := "tf_test_" + acctest.RandString(5)
 	projectDescription := acctest.RandString(20)
 	projectTag1 := acctest.RandString(20)

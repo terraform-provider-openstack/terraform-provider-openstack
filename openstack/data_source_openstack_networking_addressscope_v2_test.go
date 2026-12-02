@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
-func TestAccOpenStackNetworkingAddressScopeV2DataSource_name(t *testing.T) {
+func TestAccNetworkingV2AddressScopeDataSource_name(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -31,7 +31,7 @@ func TestAccOpenStackNetworkingAddressScopeV2DataSource_name(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingAddressScopeV2DataSource_ipversion(t *testing.T) {
+func TestAccNetworkingV2AddressScopeDataSource_ipversion(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -55,7 +55,7 @@ func TestAccOpenStackNetworkingAddressScopeV2DataSource_ipversion(t *testing.T) 
 	})
 }
 
-func TestAccOpenStackNetworkingAddressScopeV2DataSource_shared(t *testing.T) {
+func TestAccNetworkingV2AddressScopeDataSource_shared(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)

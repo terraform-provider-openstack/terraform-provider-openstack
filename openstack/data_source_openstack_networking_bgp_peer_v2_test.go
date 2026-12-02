@@ -7,7 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
-func TestAccOpenStackNetworkingBGPPeerV2DataSource_basic(t *testing.T) {
+func TestAccNetworkingV2BGPPeerDataSource_basic(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -32,7 +32,7 @@ func TestAccOpenStackNetworkingBGPPeerV2DataSource_basic(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingBGPPeerV2DataSource_peerID(t *testing.T) {
+func TestAccNetworkingV2BGPPeerDataSource_peerID(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -57,7 +57,7 @@ func TestAccOpenStackNetworkingBGPPeerV2DataSource_peerID(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingBGPPeerV2DataSource_name(t *testing.T) {
+func TestAccNetworkingV2BGPPeerDataSource_name(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)

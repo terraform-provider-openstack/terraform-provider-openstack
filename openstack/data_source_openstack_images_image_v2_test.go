@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackImagesV2ImageDataSource_basic(t *testing.T) {
+func TestAccImagesV2ImageDataSource_basic(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -44,7 +44,7 @@ func TestAccOpenStackImagesV2ImageDataSource_basic(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackImagesV2ImageDataSource_testQueries(t *testing.T) {
+func TestAccImagesV2ImageDataSource_testQueries(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { testAccPreCheck(t) },
 		ProviderFactories: testAccProviders,

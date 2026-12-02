@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
-func TestAccDataSourceDNSZoneShareV2_basic(t *testing.T) {
+func TestAccDNSV2ZoneShareDataSource_basic(t *testing.T) {
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 	targetProjectName := "ACPTTEST-Target-" + acctest.RandString(5)
 

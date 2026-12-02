@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccServiceVPNaaSV2_basic(t *testing.T) {
+func TestAccVPNaaSV2Service_basic(t *testing.T) {
 	var service services.Service
 
 	resource.Test(t, resource.TestCase{

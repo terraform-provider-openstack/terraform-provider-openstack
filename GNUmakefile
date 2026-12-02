@@ -21,6 +21,10 @@ test:
 testacc:
 	TF_ACC=1 go test $(TEST) -v $(TESTARGS) -timeout 120m
 
+# Check that every acceptance test belongs to exactly one CI suite.
+check-suites:
+	./scripts/check-suites.sh
+
 vet:
 	go vet ./...
 
@@ -33,4 +37,4 @@ fmt:
 lint-markdown:
 	markdownlint-cli2 --config .github/.markdownlint-cli2.jsonc
 
-.PHONY: default build install test testacc vet lint fmt lint-markdown
+.PHONY: default build install test testacc check-suites vet lint fmt lint-markdown

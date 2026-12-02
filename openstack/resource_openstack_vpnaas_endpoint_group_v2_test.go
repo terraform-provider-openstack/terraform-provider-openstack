@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccGroupVPNaaSV2_basic(t *testing.T) {
+func TestAccVPNaaSV2Group_basic(t *testing.T) {
 	var group endpointgroups.EndpointGroup
 
 	resource.Test(t, resource.TestCase{
@@ -41,7 +41,7 @@ func TestAccGroupVPNaaSV2_basic(t *testing.T) {
 	})
 }
 
-func TestAccGroupVPNaaSV2_update(t *testing.T) {
+func TestAccVPNaaSV2Group_update(t *testing.T) {
 	var group endpointgroups.EndpointGroup
 
 	resource.Test(t, resource.TestCase{

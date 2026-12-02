@@ -14,7 +14,7 @@ func zoneName() string {
 	return fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 }
 
-func TestAccOpenStackDNSZoneV2DataSource_basic(t *testing.T) {
+func TestAccDNSV2ZoneDataSource_basic(t *testing.T) {
 	zoneName := zoneName()
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {

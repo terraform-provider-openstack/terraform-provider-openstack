@@ -14,7 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccSiteConnectionVPNaaSV2_basic(t *testing.T) {
+func TestAccVPNaaSV2SiteConnection_basic(t *testing.T) {
 	var conn siteconnections.Connection
 
 	resource.Test(t, resource.TestCase{

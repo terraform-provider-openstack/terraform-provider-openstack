@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackNetworkingAgentV2DataSource_agentID(t *testing.T) {
+func TestAccNetworkingV2AgentDataSource_agentID(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -32,7 +32,7 @@ func TestAccOpenStackNetworkingAgentV2DataSource_agentID(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingAgentV2DataSource_agentType(t *testing.T) {
+func TestAccNetworkingV2AgentDataSource_agentType(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -52,7 +52,7 @@ func TestAccOpenStackNetworkingAgentV2DataSource_agentType(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingAgentV2DataSource_alive(t *testing.T) {
+func TestAccNetworkingV2AgentDataSource_alive(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -72,7 +72,7 @@ func TestAccOpenStackNetworkingAgentV2DataSource_alive(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingAgentV2DataSource_az(t *testing.T) {
+func TestAccNetworkingV2AgentDataSource_az(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -92,7 +92,7 @@ func TestAccOpenStackNetworkingAgentV2DataSource_az(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingAgentV2DataSource_binary(t *testing.T) {
+func TestAccNetworkingV2AgentDataSource_binary(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -112,7 +112,7 @@ func TestAccOpenStackNetworkingAgentV2DataSource_binary(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingAgentV2DataSource_description(t *testing.T) {
+func TestAccNetworkingV2AgentDataSource_description(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -132,7 +132,7 @@ func TestAccOpenStackNetworkingAgentV2DataSource_description(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingAgentV2DataSource_host(t *testing.T) {
+func TestAccNetworkingV2AgentDataSource_host(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -152,7 +152,7 @@ func TestAccOpenStackNetworkingAgentV2DataSource_host(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingAgentV2DataSource_topic(t *testing.T) {
+func TestAccNetworkingV2AgentDataSource_topic(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
