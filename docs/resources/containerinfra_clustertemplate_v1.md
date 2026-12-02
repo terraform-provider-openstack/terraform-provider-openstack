@@ -172,7 +172,7 @@ The following attributes are exported:
 * `name` - See Argument Reference above.
 * `project_id` - See Argument Reference above.
 * `created_at` - The time at which cluster template was created.
-* `updated_at` - The time at which cluster template was created.
+* `updated_at` - The time at which cluster template was last updated.
 * `apiserver_port` - See Argument Reference above.
 * `coe` - See Argument Reference above.
 * `cluster_distro` - See Argument Reference above.

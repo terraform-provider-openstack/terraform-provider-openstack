@@ -103,7 +103,7 @@ The following attributes are exported:
 * `name` - See Argument Reference above.
 * `project_id` - See Argument Reference above.
 * `created_at` - The time at which cluster was created.
-* `updated_at` - The time at which cluster was created.
+* `updated_at` - The time at which cluster was last updated.
 * `api_address` - COE API address.
 * `coe_version` - COE software version.
 * `cluster_template_id` - See Argument Reference above.

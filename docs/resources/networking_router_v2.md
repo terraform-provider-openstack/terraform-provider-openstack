@@ -69,7 +69,7 @@ The following arguments are supported:
   used only during the router creation and allows to set only one external fixed
   IP. Conflicts with an `external_fixed_ip` argument.
 
-* `tenant_id` - (Optional) The owner of the floating IP. Required if admin wants
+* `tenant_id` - (Optional) The owner of the router. Required if admin wants
   to create a router for another tenant. Changing this creates a new router.
 
 * `value_specs` - (Optional) Map of additional driver-specific options.

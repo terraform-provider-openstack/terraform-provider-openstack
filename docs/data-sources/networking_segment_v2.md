@@ -40,7 +40,7 @@ data "openstack_networking_segment_v2" "network" {
 
 * `segmentation_id` - (Optional) The segmentation ID of the network segment.
 
-* `revision_sumber` - (Optional) The revision number of the network segment.
+* `revision_number` - (Optional) The revision number of the network segment.
 
 ## Attributes Reference
 

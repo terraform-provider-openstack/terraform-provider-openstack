@@ -60,7 +60,7 @@ The following attributes are exported:
 * `name` - See Argument Reference above.
 * `project_id` - See Argument Reference above.
 * `created_at` - The time at which QoS policy was created.
-* `updated_at` - The time at which QoS policy was created.
+* `updated_at` - The time at which QoS policy was last updated.
 * `shared` - See Argument Reference above.
 * `description` - See Argument Reference above.
 * `is_default` - See Argument Reference above.
