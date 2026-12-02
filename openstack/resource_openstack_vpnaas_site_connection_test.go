@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"strconv"
 	"testing"
 
 	"github.com/gophercloud/gophercloud/v2"
@@ -22,7 +21,6 @@ func TestAccVPNaaSV2SiteConnection_basic(t *testing.T) {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
 			testAccPreCheckVPN(t)
-			t.Skip("Currently failing in GH-A")
 		},
 		ProviderFactories: testAccProviders,
 		CheckDestroy:      testAccCheckSiteConnectionV2Destroy(t.Context()),
@@ -33,7 +31,7 @@ func TestAccVPNaaSV2SiteConnection_basic(t *testing.T) {
 					testAccCheckSiteConnectionV2Exists(t.Context(),
 						"openstack_vpnaas_site_connection_v2.conn_1", &conn),
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_site_connection_v2.conn_1", "ikepolicy_id", &conn.IKEPolicyID),
-					resource.TestCheckResourceAttr("openstack_vpnaas_site_connection_v2.conn_1", "admin_state_up", strconv.FormatBool(conn.AdminStateUp)),
+					resource.TestCheckResourceAttr("openstack_vpnaas_site_connection_v2.conn_1", "admin_state_up", "true"),
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_site_connection_v2.conn_1", "psk", &conn.PSK),
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_site_connection_v2.conn_1", "ipsecpolicy_id", &conn.IPSecPolicyID),
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_site_connection_v2.conn_1", "vpnservice_id", &conn.VPNServiceID),
@@ -42,8 +40,8 @@ func TestAccVPNaaSV2SiteConnection_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_site_connection_v2.conn_1", "peer_ep_group_id", &conn.PeerEPGroupID),
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_site_connection_v2.conn_1", "name", &conn.Name),
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_site_connection_v2.conn_1", "dpd.0.action", &conn.DPD.Action),
-					resource.TestCheckResourceAttr("openstack_vpnaas_site_connection_v2.conn_1", "dpd.0.timeout", strconv.Itoa(conn.DPD.Timeout)),
-					resource.TestCheckResourceAttr("openstack_vpnaas_site_connection_v2.conn_1", "dpd.0.interval", strconv.Itoa(conn.DPD.Interval)),
+					resource.TestCheckResourceAttr("openstack_vpnaas_site_connection_v2.conn_1", "dpd.0.timeout", "42"),
+					resource.TestCheckResourceAttr("openstack_vpnaas_site_connection_v2.conn_1", "dpd.0.interval", "21"),
 				),
 			},
 		},

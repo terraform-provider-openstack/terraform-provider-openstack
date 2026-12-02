@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"strconv"
 	"testing"
 
 	"github.com/gophercloud/gophercloud/v2"
@@ -22,7 +21,6 @@ func TestAccVPNaaSV2Service_basic(t *testing.T) {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
 			testAccPreCheckVPN(t)
-			t.Skip("Currently failing in GH-A")
 		},
 		ProviderFactories: testAccProviders,
 		CheckDestroy:      testAccCheckServiceV2Destroy(t.Context()),
@@ -33,7 +31,7 @@ func TestAccVPNaaSV2Service_basic(t *testing.T) {
 					testAccCheckServiceV2Exists(t.Context(),
 						"openstack_vpnaas_service_v2.service_1", &service),
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_service_v2.service_1", "router_id", &service.RouterID),
-					resource.TestCheckResourceAttr("openstack_vpnaas_service_v2.service_1", "admin_state_up", strconv.FormatBool(service.AdminStateUp)),
+					resource.TestCheckResourceAttr("openstack_vpnaas_service_v2.service_1", "admin_state_up", "false"),
 				),
 			},
 		},
