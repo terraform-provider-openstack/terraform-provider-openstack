@@ -120,6 +120,9 @@ func resourceNetworkPortForwardingV2Create(ctx context.Context, d *schema.Resour
 		return diag.Errorf("Error creating openstack_networking_portforwarding_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(pf.ID)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_portforwarding_v2 %s to become available.", pf.ID)
 
 	stateConf := &retry.StateChangeConf{
@@ -134,8 +137,6 @@ func resourceNetworkPortForwardingV2Create(ctx context.Context, d *schema.Resour
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_portforwarding_v2 %s to become available: %s", pf.ID, err)
 	}
-
-	d.SetId(pf.ID)
 
 	log.Printf("[DEBUG] Created openstack_networking_portforwarding_v2 %s: %#v", pf.ID, pf)
 

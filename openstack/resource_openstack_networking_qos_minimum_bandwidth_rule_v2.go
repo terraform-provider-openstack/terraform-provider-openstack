@@ -77,6 +77,10 @@ func resourceNetworkingQoSMinimumBandwidthRuleV2Create(ctx context.Context, d *s
 		return diag.Errorf("Error creating openstack_networking_qos_minimum_bandwidth_rule_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	id := resourceNetworkingQoSRuleV2BuildID(qosPolicyID, r.ID)
+	d.SetId(id)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_qos_minimum_bandwidth_rule_v2 %s to become available.", r.ID)
 
 	stateConf := &retry.StateChangeConf{
@@ -91,9 +95,6 @@ func resourceNetworkingQoSMinimumBandwidthRuleV2Create(ctx context.Context, d *s
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_qos_minimum_bandwidth_rule_v2 %s to become available: %s", r.ID, err)
 	}
-
-	id := resourceNetworkingQoSRuleV2BuildID(qosPolicyID, r.ID)
-	d.SetId(id)
 
 	log.Printf("[DEBUG] Created openstack_networking_qos_minimum_bandwidth_rule_v2 %s: %#v", id, r)
 

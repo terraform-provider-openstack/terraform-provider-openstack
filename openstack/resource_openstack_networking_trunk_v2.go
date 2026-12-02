@@ -128,6 +128,9 @@ func resourceNetworkingTrunkV2Create(ctx context.Context, d *schema.ResourceData
 		return diag.Errorf("Error creating openstack_networking_trunk_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(trunk.ID)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_trunk_v2 %s to become available.", trunk.ID)
 
 	stateConf := &retry.StateChangeConf{
@@ -142,8 +145,6 @@ func resourceNetworkingTrunkV2Create(ctx context.Context, d *schema.ResourceData
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_trunk_v2 %s to become available: %s", trunk.ID, err)
 	}
-
-	d.SetId(trunk.ID)
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {
