@@ -29,7 +29,7 @@ resource "openstack_compute_aggregate_v2" "test" {
     test = "123"
   }
 }
-    `, osHypervisorEnvironment)
+    `, osComputeHostEnvironment)
 }
 
 var testAccAggregateRegionConfig = `
@@ -65,7 +65,7 @@ func TestAccComputeV2AggregateWithHypervisor(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheckAdminOnly(t)
-			testAccPreCheckHypervisor(t)
+			testAccPreCheckComputeHost(t)
 		},
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{

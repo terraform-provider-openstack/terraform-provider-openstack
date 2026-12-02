@@ -676,8 +676,13 @@ resource "openstack_networking_network_v2" "network_1" {
 const testAccNetworkingV2NetworkTransparentVlan = `
 resource "openstack_networking_network_v2" "network_1" {
   name             = "network_1"
-	admin_state_up   = "true"
-	transparent_vlan = "true"
+  admin_state_up   = "true"
+  transparent_vlan = "true"
+
+  tags = [
+    "foo",
+    "bar",
+  ]
 }
 `
 

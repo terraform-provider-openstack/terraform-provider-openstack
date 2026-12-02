@@ -61,7 +61,7 @@ resource "openstack_compute_aggregate_v2" "test3" {
   zone = "nova"
   hosts = ["%s"]
 }
-    `, osHypervisorEnvironment)
+    `, osComputeHostEnvironment)
 }
 
 func testAccAggregateDataSourceWithHypervisor() string {
@@ -75,14 +75,14 @@ resource "openstack_compute_aggregate_v2" "test3" {
   zone = "nova"
   hosts = ["%s"]
 }
-    `, osHypervisorEnvironment)
+    `, osComputeHostEnvironment)
 }
 
 func TestAccComputeV2AggregateDataSourceWithHypervisor(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheckAdminOnly(t)
-			testAccPreCheckHypervisor(t)
+			testAccPreCheckComputeHost(t)
 		},
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{

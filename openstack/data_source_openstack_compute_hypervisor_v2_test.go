@@ -21,6 +21,7 @@ func TestAccComputeHypervisorV2DataSource(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheckAdminOnly(t)
+			testAccPreCheckHypervisor(t)
 		},
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
