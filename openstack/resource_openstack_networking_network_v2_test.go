@@ -112,7 +112,6 @@ func TestAccNetworkingV2Network_multipleSegmentMappings(t *testing.T) {
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
-			t.Skip("Currently failing in GH-A: cant enable vxlan")
 		},
 		ProviderFactories: testAccProviders,
 		CheckDestroy:      testAccCheckNetworkingV2NetworkDestroy(t.Context()),
