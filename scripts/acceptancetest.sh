@@ -16,8 +16,13 @@ failed=
 LOG_DIR=/tmp/devstack-logs
 mkdir -p "${LOG_DIR}"
 
-if [[ -n ${ACCEPTANCE_TESTS_FILTER} ]]; then
-    ACCEPTANCE_TESTS="(?i)(?:${ACCEPTANCE_TESTS_FILTER})"
+# Look up the test regex of the suite, see scripts/acceptance-suites.
+if [[ -n ${ACCEPTANCE_SUITE} ]]; then
+    ACCEPTANCE_TESTS=$(awk -v s="${ACCEPTANCE_SUITE}" '$1 == s { print $2 }' "$(dirname "$0")/acceptance-suites")
+    if [[ -z ${ACCEPTANCE_TESTS} ]]; then
+        echo "Unknown acceptance test suite: ${ACCEPTANCE_SUITE}"
+        exit 1
+    fi
 fi
 
 if [[ -z ${ACCEPTANCE_TESTS} ]]; then

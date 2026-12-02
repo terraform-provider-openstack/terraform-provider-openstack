@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccBlockstorageV3QosAssociation_basic(t *testing.T) {
+func TestAccBlockStorageV3QosAssociation_basic(t *testing.T) {
 	var qosTest qos.QoS
 
 	qosName := "ACCPTTEST-" + acctest.RandString(5)

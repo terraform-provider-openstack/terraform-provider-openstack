@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccBlockstorageV3VolumeTypeAccess_basic(t *testing.T) {
+func TestAccBlockStorageV3VolumeTypeAccess_basic(t *testing.T) {
 	var project projects.Project
 
 	projectName := "ACCPTTEST-" + acctest.RandString(5)

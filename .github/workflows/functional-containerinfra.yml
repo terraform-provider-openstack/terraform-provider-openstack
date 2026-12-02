@@ -88,7 +88,7 @@ jobs:
       run: OS_CONTAINER_INFRA_ENVIRONMENT=true ./scripts/acceptancetest.sh
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
-        ACCEPTANCE_TESTS_FILTER: "containerinfra"
+        ACCEPTANCE_SUITE: "containerinfra"
     - name: Generate logs on failure
       run: ./scripts/collectlogs.sh
       if: failure()

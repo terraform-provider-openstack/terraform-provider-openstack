@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackIdentityV3UserDataSource_basic(t *testing.T) {
+func TestAccIdentityV3UserDataSource_basic(t *testing.T) {
 	userName := "tf_test_" + acctest.RandString(5)
 	userPassword := acctest.RandString(20)
 

@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccResourceDNSZoneShareV2_importBasic(t *testing.T) {
+func TestAccDNSV2ZoneShare_importBasic(t *testing.T) {
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 	targetProjectName := "ACPTTEST-Target-" + acctest.RandString(5)
 
@@ -38,7 +38,7 @@ func TestAccResourceDNSZoneShareV2_importBasic(t *testing.T) {
 	})
 }
 
-func TestAccResourceDNSZoneShareV2_importProjectID(t *testing.T) {
+func TestAccDNSV2ZoneShare_importProjectID(t *testing.T) {
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 	targetProjectName := "ACPTTEST-Target-" + acctest.RandString(5)
 

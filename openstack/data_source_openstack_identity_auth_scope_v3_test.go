@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackIdentityAuthScopeV3DataSource_basic(t *testing.T) {
+func TestAccIdentityV3AuthScopeDataSource_basic(t *testing.T) {
 	userName := os.Getenv("OS_USERNAME")
 	projectName := os.Getenv("OS_PROJECT_NAME")
 
@@ -36,7 +36,7 @@ func TestAccOpenStackIdentityAuthScopeV3DataSource_basic(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackIdentityAuthScopeV3DataSource_token_id(t *testing.T) {
+func TestAccIdentityV3AuthScopeDataSource_token_id(t *testing.T) {
 	userName := os.Getenv("OS_USERNAME")
 	projectName := os.Getenv("OS_PROJECT_NAME")
 

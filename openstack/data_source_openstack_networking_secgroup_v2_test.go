@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackNetworkingSecGroupV2DataSource_basic(t *testing.T) {
+func TestAccNetworkingV2SecGroupDataSource_basic(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -38,7 +38,7 @@ func TestAccOpenStackNetworkingSecGroupV2DataSource_basic(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingSecGroupV2DataSource_secGroupID(t *testing.T) {
+func TestAccNetworkingV2SecGroupDataSource_secGroupID(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -65,7 +65,7 @@ func TestAccOpenStackNetworkingSecGroupV2DataSource_secGroupID(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingSecGroupV2DataSource_stateful(t *testing.T) {
+func TestAccNetworkingV2SecGroupDataSource_stateful(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
