@@ -191,7 +191,6 @@ The following attributes are exported:
 * `insecure_registry` - See Argument Reference above.
 * `keypair_id` - See Argument Reference above.
 * `labels` - See Argument Reference above.
-* `links` - A list containing associated cluster template links.
 * `master_lb_enabled` - See Argument Reference above.
 * `network_driver` - See Argument Reference above.
 * `no_proxy` - See Argument Reference above.
