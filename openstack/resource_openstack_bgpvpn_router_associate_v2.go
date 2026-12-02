@@ -82,6 +82,19 @@ func resourceBGPVPNRouterAssociateV2Create(ctx context.Context, d *schema.Resour
 	id := fmt.Sprintf("%s/%s", bgpvpnID, res.ID)
 	d.SetId(id)
 
+	// networking-bgpvpn ignores advertise_extra_routes on create, but applies
+	// it on update. Set it again if the result doesn't match the configuration.
+	if opts.AdvertiseExtraRoutes != nil && res.AdvertiseExtraRoutes != *opts.AdvertiseExtraRoutes {
+		updateOpts := bgpvpns.UpdateRouterAssociationOpts{
+			AdvertiseExtraRoutes: opts.AdvertiseExtraRoutes,
+		}
+
+		_, err = bgpvpns.UpdateRouterAssociation(ctx, networkingClient, bgpvpnID, res.ID, updateOpts).Extract()
+		if err != nil {
+			return diag.Errorf("Error setting advertise_extra_routes on openstack_bgpvpn_router_associate_v2 %s: %s", id, err)
+		}
+	}
+
 	return resourceBGPVPNRouterAssociateV2Read(ctx, d, meta)
 }
 
