@@ -147,6 +147,9 @@ func resourceIPSecPolicyV2Create(ctx context.Context, d *schema.ResourceData, me
 		return diag.FromErr(err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(policy.ID)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"PENDING_CREATE"},
 		Target:     []string{"ACTIVE"},
@@ -163,8 +166,6 @@ func resourceIPSecPolicyV2Create(ctx context.Context, d *schema.ResourceData, me
 	}
 
 	log.Printf("[DEBUG] IPSec policy created: %#v", policy)
-
-	d.SetId(policy.ID)
 
 	return resourceIPSecPolicyV2Read(ctx, d, meta)
 }
