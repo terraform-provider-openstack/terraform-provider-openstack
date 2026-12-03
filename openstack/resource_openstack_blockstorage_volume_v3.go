@@ -275,11 +275,16 @@ func resourceBlockStorageVolumeV3Read(ctx context.Context, d *schema.ResourceDat
 	d.Set("availability_zone", v.AvailabilityZone)
 	d.Set("name", v.Name)
 	d.Set("snapshot_id", v.SnapshotID)
-	d.Set("backup_id", v.BackupID)
 	d.Set("source_vol_id", v.SourceVolID)
 	d.Set("volume_type", v.VolumeType)
 	d.Set("metadata", v.Metadata)
 	d.Set("region", GetRegion(d, config))
+
+	// Cinder doesn't return backup_id when showing a volume, so keep the
+	// value from the configuration unless the API sets it.
+	if v.BackupID != nil {
+		d.Set("backup_id", *v.BackupID)
+	}
 
 	if _, exists := d.GetOk("volume_retype_policy"); !exists {
 		d.Set("volume_retype_policy", "never")
