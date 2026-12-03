@@ -26,6 +26,9 @@ func TestAccTaasTapMirrorV2_importBasic(t *testing.T) {
 				ResourceName:      resourceName,
 				ImportState:       true,
 				ImportStateVerify: true,
+				// TaaS doesn't always return the project on GET, so an
+				// import can miss it.
+				ImportStateVerifyIgnore: []string{"tenant_id", "project_id"},
 			},
 		},
 	})

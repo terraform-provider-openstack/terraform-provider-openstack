@@ -25,7 +25,7 @@ objectstorage      ^TestAccObjectStorage
 orchestration      ^TestAccOrchestration
 provider-ssl       ^TestAccProvider_
 sharedfilesystem   ^TestAccSFS
+taas               ^TestAccTaas
 vpnaas             ^TestAccVPNaaS
 workflow           ^TestAccWorkflow
 database           ^TestAccDatabase          no-ci
-taas               ^TestAccTaas              no-ci
