@@ -131,6 +131,13 @@ func resourceLoadBalancerV2() *schema.Resource {
 				Optional: true,
 			},
 
+			"vip_sg_ids": {
+				Type:     schema.TypeSet,
+				Optional: true,
+				Elem:     &schema.Schema{Type: schema.TypeString},
+				Set:      schema.HashString,
+			},
+
 			"tags": {
 				Type:     schema.TypeSet,
 				Optional: true,
@@ -184,6 +191,11 @@ func resourceLoadBalancerV2Create(ctx context.Context, d *schema.ResourceData, m
 	if v, ok := d.GetOk("tags"); ok {
 		tags := v.(*schema.Set).List()
 		createOpts.Tags = expandToStringSlice(tags)
+	}
+
+	// vip_sg_ids requires octavia minor version 2.29. Only set when specified.
+	if v, ok := d.GetOk("vip_sg_ids"); ok {
+		createOpts.VipSecGroupIDs = expandToStringSlice(v.(*schema.Set).List())
 	}
 
 	log.Printf("[DEBUG] openstack_lb_loadbalancer_v2 create options: %#v", createOpts)
@@ -252,6 +264,7 @@ func resourceLoadBalancerV2Read(ctx context.Context, d *schema.ResourceData, met
 	d.Set("region", GetRegion(d, config))
 	d.Set("tags", lb.Tags)
 	d.Set("vip_qos_policy_id", lb.VipQosPolicyID)
+	d.Set("vip_sg_ids", lb.VipSecGroupIDs)
 
 	vipPortID = lb.VipPortID
 
@@ -316,6 +329,17 @@ func resourceLoadBalancerV2Update(ctx context.Context, d *schema.ResourceData, m
 		} else {
 			updateOpts.Tags = &[]string{}
 		}
+	}
+
+	if d.HasChange("vip_sg_ids") {
+		hasChange = true
+
+		vipSgIDs := []string{}
+		if v, ok := d.GetOk("vip_sg_ids"); ok {
+			vipSgIDs = expandToStringSlice(v.(*schema.Set).List())
+		}
+
+		updateOpts.VipSecGroupIDs = &vipSgIDs
 	}
 
 	if hasChange {

@@ -79,6 +79,21 @@ The following arguments are supported:
     loadbalancer. The security groups must be specified by ID and not name (as
     opposed to how they are configured with the Compute Instance).
 
+    ~> **Note:** `security_group_ids` modifies the Neutron VIP port directly.
+    With the `amphora` provider the VIP port is unbound and traffic reaches the
+    amphora through its VRRP port, so these security groups may not filter
+    traffic. Use `vip_sg_ids` instead.
+
+* `vip_sg_ids` - (Optional) A list of security group IDs that Octavia applies
+    to the load balancer's VIP. Setting an empty list removes the custom
+    security groups. Available only for Octavia **minor version 2.29 or
+    later**.
+
+    ~> **Note:** The security groups must explicitly allow traffic to the
+    listener ports. According to Octavia, `vip_sg_ids` is incompatible with
+    the `allowed_cidrs` argument of `openstack_lb_listener_v2`, and is not
+    supported with SR-IOV VIPs or by some provider drivers.
+
 * `tags` - (Optional) A list of simple strings assigned to the loadbalancer.
     Available only for Octavia **minor version 2.5 or later**.
 
@@ -99,6 +114,7 @@ The following attributes are exported:
 * `loadbalancer_provider` - See Argument Reference above.
 * `availability_zone` - See Argument Reference above.
 * `security_group_ids` - See Argument Reference above.
+* `vip_sg_ids` - See Argument Reference above.
 * `tags` - See Argument Reference above.
 * `vip_qos_policy_id`: See Argument Reference above.
 

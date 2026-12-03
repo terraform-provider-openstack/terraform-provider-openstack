@@ -80,6 +80,12 @@ func dataSourceLBLoadbalancerV2() *schema.Resource {
 				Computed: true,
 			},
 
+			"vip_sg_ids": {
+				Type:     schema.TypeSet,
+				Computed: true,
+				Elem:     &schema.Schema{Type: schema.TypeString},
+			},
+
 			"operating_status": {
 				Type:     schema.TypeString,
 				Computed: true,
@@ -232,6 +238,7 @@ func dataSourceLBLoadbalancerV2Attributes(d *schema.ResourceData, loadbalancer *
 	d.Set("vip_subnet_id", loadbalancer.VipSubnetID)
 	d.Set("vip_network_id", loadbalancer.VipNetworkID)
 	d.Set("vip_qos_policy_id", loadbalancer.VipQosPolicyID)
+	d.Set("vip_sg_ids", loadbalancer.VipSecGroupIDs)
 	d.Set("operating_status", loadbalancer.OperatingStatus)
 	d.Set("name", loadbalancer.Name)
 	d.Set("flavor_id", loadbalancer.FlavorID)
