@@ -8,10 +8,9 @@ on:
     - '.github/workflows/functional-containerinfra.yml'
     - 'go.mod'
     - 'openstack/**containerinfra**'
-    - 'CHANGELOG.md'
     - 'scripts/*'
   schedule:
-  - cron: '0 0 * * *'
+  - cron: '0 0 */3 * *'
   workflow_dispatch:
 permissions:
   contents: read
