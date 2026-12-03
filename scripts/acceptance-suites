@@ -23,9 +23,9 @@ loadbalancer       ^TestAccLB
 networking         ^TestAccNetworking
 objectstorage      ^TestAccObjectStorage
 orchestration      ^TestAccOrchestration
+provider-ssl       ^TestAccProvider_
 sharedfilesystem   ^TestAccSFS
 vpnaas             ^TestAccVPNaaS
 workflow           ^TestAccWorkflow
 database           ^TestAccDatabase          no-ci
-provider-ssl       ^TestAccProvider_         no-ci
 taas               ^TestAccTaas              no-ci
