@@ -36,6 +36,11 @@ func TestAccLBV2Flavor_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_lb_flavor_v2.flavor_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccCheckLbV2FlavorUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckLBV2FlavorExists(t.Context(), "openstack_lb_flavor_v2.flavor_1", &fp),

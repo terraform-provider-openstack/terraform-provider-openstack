@@ -65,6 +65,11 @@ func TestAccLBV2Members_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_lb_members_v2.members_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: TestAccLbV2MembersConfigUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckLBV2MembersExists(t.Context(), "openstack_lb_members_v2.members_1", &members),

@@ -32,6 +32,11 @@ func TestAccLBV2Listener_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_lb_listener_v2.listener_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccLbV2ListenerConfigUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(
@@ -73,6 +78,11 @@ func TestAccLBV2Listener_octavia(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_lb_listener_v2.listener_1", "timeout_tcp_inspect", "4000"),
 				),
+			},
+			{
+				ResourceName:      "openstack_lb_listener_v2.listener_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccLbV2ListenerConfigOctaviaUpdate,
