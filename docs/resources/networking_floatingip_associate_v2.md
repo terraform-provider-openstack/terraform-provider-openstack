@@ -41,6 +41,9 @@ The following arguments are supported:
 * `port_id` - (Required) ID of an existing port with at least one IP address to
     associate with this floating IP.
 
+* `fixed_ip` - (Optional) Fixed IP of the port to associate with this floating
+    IP. Required if the port has multiple fixed IPv4 addresses.
+
 ## Attributes Reference
 
 The following attributes are exported:
@@ -48,6 +51,7 @@ The following attributes are exported:
 * `region` - See Argument Reference above.
 * `floating_ip` - See Argument Reference above.
 * `port_id` - See Argument Reference above.
+* `fixed_ip` - See Argument Reference above.
 
 ## Import
 

@@ -88,7 +88,8 @@ attributes are exported:
 
 * `status` - See Argument Reference above.
 
-* `pools` - List of pools that are associated with the health monitor.
+* `pools` - The pools the health monitor is associated with.
+  * `id` - The ID of the pool.
 
 * `provisioning_status` - The provisioning status of the Monitor.
 

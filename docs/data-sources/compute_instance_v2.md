@@ -35,6 +35,9 @@ In addition to the above, the following attributes are exported:
 
 * `name` - The name of the server.
 
+* `power_state` - The power state of the instance: `active`, `shutoff`,
+  `paused`, `shelved`, `shelved_offloaded`, `migrating` or `error`.
+
 * `image_id` - The image ID used to create the server.
 
 * `image_name` - The image name used to create the server.
