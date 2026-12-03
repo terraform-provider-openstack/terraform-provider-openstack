@@ -8,10 +8,9 @@ on:
     - '.github/workflows/functional-workflow.yml'
     - 'go.mod'
     - 'openstack/**workflow**'
-    - 'CHANGELOG.md'
     - 'scripts/*'
   schedule:
-  - cron: '0 0 * * *'
+  - cron: '0 0 */3 * *'
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,6 +37,8 @@ jobs:
     steps:
     - name: Checkout TPO
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Deploy devstack
       uses: gophercloud/devstack-action@fc61cc16ba19c4224a70b0b4d7e3e4907fac51e7 # v0.20
       with:

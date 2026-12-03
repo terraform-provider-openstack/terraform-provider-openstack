@@ -9,7 +9,6 @@ on:
     - 'go.mod'
     - 'openstack/provider.go'
     - 'openstack/provider_test.go'
-    - 'CHANGELOG.md'
     - 'scripts/*'
   schedule:
   - cron: '0 0 */3 * *'
@@ -60,7 +59,6 @@ jobs:
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
         ACCEPTANCE_SUITE: "provider-ssl"
-        OS_BRANCH: ${{ matrix.openstack_version }}
         OS_SSL_TESTS: "true"
         OS_CERT: ${{ runner.temp }}/client.crt
         OS_KEY: ${{ runner.temp }}/client.key

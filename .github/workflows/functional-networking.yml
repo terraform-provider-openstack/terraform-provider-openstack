@@ -9,7 +9,6 @@ on:
     - '.github/workflows/functional-networking.yml'
     - 'go.mod'
     - 'openstack/**networking**'
-    - 'CHANGELOG.md'
     - 'scripts/*'
   schedule:
   - cron: '0 0 */3 * *'
@@ -17,7 +16,7 @@ on:
 permissions:
   contents: read
 jobs:
-  functional-basic:
+  functional-networking:
     strategy:
       fail-fast: false
       matrix:
@@ -39,6 +38,8 @@ jobs:
     steps:
     - name: Checkout TPO
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Create additional neutron policies
       run: |
         mkdir /tmp/neutron-policies
@@ -77,7 +78,6 @@ jobs:
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
         ACCEPTANCE_SUITE: "networking"
-        OS_BRANCH: ${{ matrix.openstack_version }}
         OS_PORT_FORWARDING_ENVIRONMENT: "true"
         OS_TRANSPARENT_VLAN_ENVIRONMENT: "true"
     - name: Generate logs on failure
@@ -87,5 +87,5 @@ jobs:
       if: failure()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: functional-basic-${{ matrix.name }}
+        name: functional-networking-${{ matrix.name }}
         path: /tmp/devstack-logs/*

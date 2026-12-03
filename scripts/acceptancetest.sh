@@ -30,8 +30,10 @@ if [[ -z ${ACCEPTANCE_TESTS} ]]; then
     exit 0
 fi
 
+SCRIPT_DIR=$(dirname "$0")
+
 # Source credentials as admin
-source `dirname $0`/stackenv.sh admin
+source "${SCRIPT_DIR}/stackenv.sh" admin
 
 export OS_DEBUG=1
 export TF_LOG=DEBUG
@@ -44,7 +46,7 @@ if [[ $? != 0 ]]; then
 fi
 
 # Source credentials as user (demo)
-source `dirname $0`/stackenv.sh demo
+source "${SCRIPT_DIR}/stackenv.sh" demo
 
 go test ./openstack -v -timeout "${ACCEPTANCE_TESTS_TIMEOUT}" -parallel "${ACCEPTANCE_TESTS_PARALLELISM}" -run "${ACCEPTANCE_TESTS}" |& tee -a "${LOG_DIR}/acceptance_tests.log"
 # Check the error code, but do not exit early.

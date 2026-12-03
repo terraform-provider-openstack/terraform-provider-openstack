@@ -9,7 +9,6 @@ on:
     - '.github/workflows/functional-identity.yml'
     - 'go.mod'
     - 'openstack/**identity**'
-    - 'CHANGELOG.md'
     - 'scripts/*'
   schedule:
   - cron: '0 0 */3 * *'
@@ -17,7 +16,7 @@ on:
 permissions:
   contents: read
 jobs:
-  functional-basic:
+  functional-identity:
     strategy:
       fail-fast: false
       matrix:
@@ -39,6 +38,8 @@ jobs:
     steps:
     - name: Checkout TPO
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Deploy devstack
       uses: gophercloud/devstack-action@fc61cc16ba19c4224a70b0b4d7e3e4907fac51e7 # v0.20
       with:
@@ -58,7 +59,6 @@ jobs:
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
         ACCEPTANCE_SUITE: "identity"
-        OS_BRANCH: ${{ matrix.openstack_version }}
     - name: Generate logs on failure
       run: ./scripts/collectlogs.sh
       if: failure()
@@ -66,5 +66,5 @@ jobs:
       if: failure()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: functional-basic-${{ matrix.name }}
+        name: functional-identity-${{ matrix.name }}
         path: /tmp/devstack-logs/*
