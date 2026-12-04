@@ -30,9 +30,10 @@ while read -r test; do
 done <<< "${tests}"
 
 # Every suite must be used by a workflow, unless it's marked no-ci.
+used=$(sed -nE 's/^\s*ACCEPTANCE_SUITE: *"?([^"]*)"?\s*$/\1/p' .github/workflows/functional-*.yml | tr ' ' '\n')
 while read -r name _ flags; do
   [[ ${flags} == *no-ci* ]] && continue
-  if ! grep -qE "ACCEPTANCE_SUITE: \"?${name}\"?\s*$" .github/workflows/functional-*.yml; then
+  if ! grep -qxF -- "${name}" <<< "${used}"; then
     echo "Suite ${name} isn't used by any .github/workflows/functional-*.yml"
     failed=1
   fi

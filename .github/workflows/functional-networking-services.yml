@@ -1,13 +1,17 @@
-name: functional-bgpvpn
+# Neutron services that come from their own repos and devstack plugins.
+# FWaaS has its own workflow because it needs the OVS agent instead of OVN.
+name: functional-networking-services
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 on:
   pull_request:
     paths:
-    - '.github/workflows/functional-bgpvpn.yml'
+    - '.github/workflows/functional-networking-services.yml'
     - 'go.mod'
+    - 'openstack/**vpnaas**'
     - 'openstack/**bgpvpn**'
+    - 'openstack/**taas**'
     - 'scripts/*'
   schedule:
   - cron: '0 0 */3 * *'
@@ -15,7 +19,7 @@ on:
 permissions:
   contents: read
 jobs:
-  functional-bgpvpn:
+  functional-networking-services:
     strategy:
       fail-fast: false
       matrix:
@@ -33,7 +37,7 @@ jobs:
           openstack_version: "stable/2025.2"
           ubuntu_version: "24.04"
     runs-on: ubuntu-${{ matrix.ubuntu_version }}
-    name: bgpvpn on OpenStack ${{ matrix.name }}
+    name: Neutron services (VPNaaS, BGPVPN, TaaS) on OpenStack ${{ matrix.name }}
     steps:
     - name: Checkout TPO
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -95,12 +99,17 @@ jobs:
           ${{ matrix.openstack_version == 'master' && 'Q_USE_ROOTWRAP=False' || '' }}
           enable_plugin neutron https://github.com/openstack/neutron ${{ matrix.openstack_version }}
           enable_plugin neutron-dynamic-routing https://github.com/openstack/neutron-dynamic-routing ${{ matrix.openstack_version }}
+          enable_plugin neutron-vpnaas https://github.com/openstack/neutron-vpnaas ${{ matrix.openstack_version }}
           enable_plugin networking-bgpvpn https://github.com/openstack/networking-bgpvpn.git ${{ matrix.openstack_version }}
+          enable_plugin tap-as-a-service https://github.com/openstack/tap-as-a-service ${{ matrix.openstack_version }}
+
+          # The default TaaS driver needs the OVS agent; CI runs OVN.
+          TAAS_SERVICE_DRIVER=TAAS:TAAS:neutron_taas.services.taas.service_drivers.ovn.taas_ovn.TaasOvnDriver:default
 
           [[post-config|\$NEUTRON_CONF]]
           [oslo_policy]
           policy_dirs = /tmp/neutron-policies
-        enabled_services: 'neutron-dns,neutron-qos,neutron-segments,neutron-trunk,neutron-uplink-status-propagation,neutron-network-segment-range,neutron-port-forwarding'
+        enabled_services: 'neutron-dns,neutron-qos,neutron-segments,neutron-trunk,neutron-uplink-status-propagation,neutron-network-segment-range,neutron-port-forwarding,q-ovn-vpn-agent,taas,tap_mirror'
     - name: Checkout go
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
@@ -111,10 +120,13 @@ jobs:
       with:
         terraform_wrapper: false
     - name: Run TPO acceptance tests
-      run: OS_BGPVPN_ENVIRONMENT=true ./scripts/acceptancetest.sh
+      run: ./scripts/acceptancetest.sh
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
-        ACCEPTANCE_SUITE: "bgpvpn"
+        ACCEPTANCE_SUITE: "vpnaas bgpvpn taas"
+        OS_VPN_ENVIRONMENT: true
+        OS_BGPVPN_ENVIRONMENT: true
+        OS_TAAS_ENVIRONMENT: true
     - name: Generate logs on failure
       run: ./scripts/collectlogs.sh
       if: failure()
@@ -122,5 +134,5 @@ jobs:
       if: failure()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: functional-bgpvpn-${{ matrix.name }}
+        name: functional-networking-services-${{ matrix.name }}
         path: /tmp/devstack-logs/*
