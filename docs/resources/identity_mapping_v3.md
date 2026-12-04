@@ -80,6 +80,6 @@ The following attributes are exported:
 
 Federation mappings can be imported using the `mapping_id`, e.g.
 
-```
-$ terraform import openstack_identity_mapping_v3.oidc oidc
+```shell
+terraform import openstack_identity_mapping_v3.oidc oidc
 ```
