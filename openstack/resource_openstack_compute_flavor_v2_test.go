@@ -17,7 +17,7 @@ func TestAccComputeV2Flavor_basic(t *testing.T) {
 
 	flavorName := acctest.RandomWithPrefix("tf-acc-flavor")
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -67,7 +67,7 @@ func TestAccComputeV2Flavor_extraSpecs(t *testing.T) {
 
 	flavorName := acctest.RandomWithPrefix("tf-acc-flavor")
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)

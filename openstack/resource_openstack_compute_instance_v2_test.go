@@ -15,6 +15,7 @@ import (
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/networks"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/ports"
 	"github.com/gophercloud/gophercloud/v2/pagination"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -22,7 +23,7 @@ import (
 func TestAccComputeV2Instance_basic(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -57,7 +58,7 @@ func TestAccComputeV2Instance_basic(t *testing.T) {
 func TestAccComputeV2Instance_initialStateActive(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -99,7 +100,7 @@ func TestAccComputeV2Instance_initialStateActive(t *testing.T) {
 func TestAccComputeV2Instance_initialStateShutoff(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -141,7 +142,7 @@ func TestAccComputeV2Instance_initialStateShutoff(t *testing.T) {
 func TestAccComputeV2Instance_initialShelve(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -183,7 +184,7 @@ func TestAccComputeV2Instance_initialShelve(t *testing.T) {
 func TestAccComputeV2Instance_initialPaused(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -225,7 +226,7 @@ func TestAccComputeV2Instance_initialPaused(t *testing.T) {
 func TestAccComputeV2Instance_bootFromVolumeImage(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -256,7 +257,7 @@ func TestAccComputeV2Instance_bootFromVolumeImage(t *testing.T) {
 func TestAccComputeV2Instance_bootFromVolumeVolume(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -280,7 +281,7 @@ func TestAccComputeV2Instance_bootFromVolumeForceNew(t *testing.T) {
 
 	var instance2 servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -319,7 +320,7 @@ func TestAccComputeV2Instance_bootFromVolumeForceNew(t *testing.T) {
 func TestAccComputeV2Instance_blockDeviceNewVolume(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -340,7 +341,7 @@ func TestAccComputeV2Instance_blockDeviceNewVolume(t *testing.T) {
 func TestAccComputeV2Instance_blockDeviceNewVolumeTypeAndBus(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -363,7 +364,7 @@ func TestAccComputeV2Instance_blockDeviceExistingVolume(t *testing.T) {
 
 	var volume volumes.Volume
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -387,7 +388,7 @@ func TestAccComputeV2Instance_blockDeviceExistingVolume(t *testing.T) {
 func TestAccComputeV2Instance_personality(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -408,7 +409,7 @@ func TestAccComputeV2Instance_personality(t *testing.T) {
 func TestAccComputeV2Instance_personalityRebuild(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -435,7 +436,7 @@ func TestAccComputeV2Instance_personalityRebuild(t *testing.T) {
 func TestAccComputeV2Instance_multiEphemeral(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -457,7 +458,7 @@ func TestAccComputeV2Instance_multiEphemeral(t *testing.T) {
 func TestAccComputeV2Instance_accessIPv4(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -480,7 +481,7 @@ func TestAccComputeV2Instance_accessIPv4(t *testing.T) {
 func TestAccComputeV2Instance_accessIPv6(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -535,7 +536,7 @@ func TestAccComputeV2Instance_changeFixedIP(t *testing.T) {
 func TestAccComputeV2Instance_stopBeforeDestroy(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -556,7 +557,7 @@ func TestAccComputeV2Instance_stopBeforeDestroy(t *testing.T) {
 func TestAccComputeV2Instance_metadataRemove(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -596,7 +597,7 @@ func TestAccComputeV2Instance_metadataRemove(t *testing.T) {
 func TestAccComputeV2Instance_forceDelete(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -617,7 +618,7 @@ func TestAccComputeV2Instance_forceDelete(t *testing.T) {
 func TestAccComputeV2Instance_timeout(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -660,7 +661,7 @@ func TestAccComputeV2Instance_networkModeAuto(t *testing.T) {
 func TestAccComputeV2Instance_networkModeNone(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -680,11 +681,13 @@ func TestAccComputeV2Instance_networkModeNone(t *testing.T) {
 }
 
 func TestAccComputeV2Instance_networkNameToID(t *testing.T) {
+	name := acctest.RandomWithPrefix("tf-acc-network")
+
 	var instance servers.Server
 
 	var network networks.Network
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -693,7 +696,7 @@ func TestAccComputeV2Instance_networkNameToID(t *testing.T) {
 		CheckDestroy:      testAccCheckComputeV2InstanceDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccComputeV2InstanceNetworkNameToID(),
+				Config: testAccComputeV2InstanceNetworkNameToID(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckComputeV2InstanceExists(t.Context(), "openstack_compute_instance_v2.instance_1", &instance),
 					testAccCheckNetworkingV2NetworkExists(t.Context(), "openstack_networking_network_v2.network_1", &network),
@@ -720,7 +723,7 @@ func TestAccComputeV2Instance_crazyNICs(t *testing.T) {
 
 	var port4 ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -799,7 +802,7 @@ func TestAccComputeV2Instance_tags(t *testing.T) {
 
 	resourceName := "openstack_compute_instance_v2.instance_1"
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -842,7 +845,7 @@ func TestAccComputeV2Instance_tags(t *testing.T) {
 func TestAccComputeInstanceV2_hypervisorHostname(t *testing.T) {
 	var instance servers.Server
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheckAdminOnly(t)
 		},
@@ -1554,10 +1557,10 @@ resource "openstack_compute_instance_v2" "instance_1" {
 `
 }
 
-func testAccComputeV2InstanceNetworkNameToID() string {
+func testAccComputeV2InstanceNetworkNameToID(name string) string {
 	return fmt.Sprintf(`
 resource "openstack_networking_network_v2" "network_1" {
-  name = "network_1"
+  name = "%s"
 }
 
 resource "openstack_networking_subnet_v2" "subnet_1" {
@@ -1584,7 +1587,7 @@ resource "openstack_compute_instance_v2" "instance_1" {
   }
 
 }
-`, osNetworkID)
+`, name, osNetworkID)
 }
 
 func testAccComputeV2InstanceCrazyNICs() string {
@@ -1838,7 +1841,7 @@ resource "openstack_compute_instance_v2" "instance_1" {
 func TestAccComputeV2Instance_DetachPortsBeforeDelete(t *testing.T) {
 	resourceName := "openstack_compute_instance_v2.instance_1"
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

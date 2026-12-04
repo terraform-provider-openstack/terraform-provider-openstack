@@ -16,7 +16,7 @@ import (
 func TestAccComputeV2ServerGroup_basic(t *testing.T) {
 	var sg servergroups.ServerGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -46,7 +46,7 @@ func TestAccComputeV2ServerGroup_basic(t *testing.T) {
 func TestAccComputeV2ServerGroup_basic_v2_64(t *testing.T) {
 	var sg servergroups.ServerGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -69,7 +69,7 @@ func TestAccComputeV2ServerGroup_basic_v2_64(t *testing.T) {
 func TestAccComputeV2ServerGroup_v2_64_anti_affinity(t *testing.T) {
 	var sg servergroups.ServerGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -92,7 +92,7 @@ func TestAccComputeV2ServerGroup_v2_64_anti_affinity(t *testing.T) {
 func TestAccComputeV2ServerGroup_v2_64_with_rules(t *testing.T) {
 	var sg servergroups.ServerGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -115,7 +115,7 @@ func TestAccComputeV2ServerGroup_v2_64_with_rules(t *testing.T) {
 }
 
 func TestAccComputeV2ServerGroup_v2_64_with_invalid_rules(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -136,7 +136,7 @@ func TestAccComputeV2ServerGroup_affinity(t *testing.T) {
 
 	var sg servergroups.ServerGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -165,7 +165,7 @@ func TestAccComputeV2ServerGroup_affinity_v2_64(t *testing.T) {
 
 	var sg servergroups.ServerGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -192,7 +192,7 @@ func TestAccComputeV2ServerGroup_soft_affinity(t *testing.T) {
 
 	var sg servergroups.ServerGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
