@@ -30,6 +30,12 @@ jobs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         persist-credentials: false
+    - name: Use a short hostname
+      # devstack uses `hostname -f` as the TLS certificate CN, which can't be
+      # longer than 64 characters. Some runners have longer FQDNs.
+      run: |
+        echo "127.0.1.1 devstack" | sudo tee -a /etc/hosts
+        sudo hostnamectl set-hostname devstack
     - name: Deploy devstack
       uses: gophercloud/devstack-action@fc61cc16ba19c4224a70b0b4d7e3e4907fac51e7 # v0.20
       with:
