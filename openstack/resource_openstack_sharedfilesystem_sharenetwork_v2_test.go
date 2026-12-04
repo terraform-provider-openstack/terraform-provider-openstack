@@ -47,6 +47,11 @@ func TestAccSFSV2ShareNetwork_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_sharedfilesystem_sharenetwork_v2.sharenetwork_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccSFSV2ShareNetworkConfigUpdate(),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckSFSV2ShareNetworkExists(t.Context(), "openstack_sharedfilesystem_sharenetwork_v2.sharenetwork_1", &sharenetwork2),

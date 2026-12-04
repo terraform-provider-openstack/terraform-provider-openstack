@@ -42,6 +42,11 @@ func TestAccIdentityV3Project_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_identity_project_v3.project_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccIdentityV3ProjectUpdate(projectName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ProjectExists(t.Context(), "openstack_identity_project_v3.project_1", &project),

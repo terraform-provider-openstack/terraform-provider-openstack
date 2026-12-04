@@ -42,6 +42,11 @@ func TestAccVPNaaSV2IPSecPolicy_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_ipsec_policy_v2.policy_1", "encryption_algorithm", &policy.EncryptionAlgorithm),
 				),
 			},
+			{
+				ResourceName:      "openstack_vpnaas_ipsec_policy_v2.policy_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

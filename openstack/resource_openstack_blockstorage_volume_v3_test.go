@@ -41,6 +41,11 @@ func TestAccBlockStorageV3Volume_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_blockstorage_volume_v3.volume_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccBlockStorageV3VolumeUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckBlockStorageV3VolumeExists(t.Context(), "openstack_blockstorage_volume_v3.volume_1", &volume),
@@ -101,6 +106,11 @@ func TestAccBlockStorageV3Volume_image(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_blockstorage_volume_v3.volume_1", "name", "volume_1"),
 				),
+			},
+			{
+				ResourceName:      "openstack_blockstorage_volume_v3.volume_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})

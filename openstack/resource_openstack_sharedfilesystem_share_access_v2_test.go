@@ -46,6 +46,12 @@ func TestAccSFSV2ShareAccess_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_sharedfilesystem_share_access_v2.share_access_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateIdFunc: testAccSFSV2ShareAccessImportID("openstack_sharedfilesystem_share_v2.share_1", "openstack_sharedfilesystem_share_access_v2.share_access_1"),
+			},
+			{
 				Config: testAccSFSV2ShareAccessConfigUpdate(),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckSFSV2ShareAccessExists(t.Context(), "openstack_sharedfilesystem_share_access_v2.share_access_1", &shareAccess1),
@@ -260,4 +266,20 @@ resource "openstack_sharedfilesystem_share_access_v2" "share_access_2" {
   access_level = "ro"
 }
 `, testAccSFSV2ShareAccessConfig)
+}
+
+func testAccSFSV2ShareAccessImportID(shareResource, shareAccessResource string) resource.ImportStateIdFunc {
+	return func(s *terraform.State) (string, error) {
+		share, ok := s.RootModule().Resources[shareResource]
+		if !ok {
+			return "", fmt.Errorf("Share not found: %s", shareResource)
+		}
+
+		shareAccess, ok := s.RootModule().Resources[shareAccessResource]
+		if !ok {
+			return "", fmt.Errorf("Share access not found: %s", shareAccessResource)
+		}
+
+		return fmt.Sprintf("%s/%s", share.Primary.ID, shareAccess.Primary.ID), nil
+	}
 }

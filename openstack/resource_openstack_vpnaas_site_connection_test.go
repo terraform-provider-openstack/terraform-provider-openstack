@@ -44,6 +44,11 @@ func TestAccVPNaaSV2SiteConnection_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_vpnaas_site_connection_v2.conn_1", "dpd.0.interval", "21"),
 				),
 			},
+			{
+				ResourceName:      "openstack_vpnaas_site_connection_v2.conn_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

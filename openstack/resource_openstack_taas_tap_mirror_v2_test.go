@@ -37,6 +37,14 @@ func TestAccTaasTapMirrorV2_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_taas_tap_mirror_v2.tap_mirror_1", "directions.0.out", "1001"),
 				),
 			},
+			{
+				ResourceName:      "openstack_taas_tap_mirror_v2.tap_mirror_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				// TaaS doesn't always return the project on GET, so an
+				// import can miss it.
+				ImportStateVerifyIgnore: []string{"tenant_id", "project_id"},
+			},
 		},
 	})
 }
