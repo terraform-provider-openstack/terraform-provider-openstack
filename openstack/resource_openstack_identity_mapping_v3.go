@@ -38,7 +38,7 @@ func resourceIdentityMappingV3() *schema.Resource {
 				Type:             schema.TypeString,
 				Required:         true,
 				ValidateFunc:     validateIdentityMappingV3Rules,
-				DiffSuppressFunc: structure.SuppressJsonDiff,
+				DiffSuppressFunc: suppressIdentityMappingV3RulesDiff,
 				StateFunc: func(v any) string {
 					normalized, _ := structure.NormalizeJsonString(v)
 

@@ -6,8 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"reflect"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/identity/v3/federation"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 // decodeIdentityMappingV3Rules strictly decodes federation mapping rules:
@@ -41,6 +43,18 @@ func validateIdentityMappingV3Rules(v any, k string) ([]string, []error) {
 	}
 
 	return nil, nil
+}
+
+// suppressIdentityMappingV3RulesDiff compares rules semantically.
+// structure.SuppressJsonDiff only handles JSON objects, not arrays.
+func suppressIdentityMappingV3RulesDiff(_, o, n string, _ *schema.ResourceData) bool {
+	var oldRules, newRules any
+
+	if json.Unmarshal([]byte(o), &oldRules) != nil || json.Unmarshal([]byte(n), &newRules) != nil {
+		return false
+	}
+
+	return reflect.DeepEqual(oldRules, newRules)
 }
 
 func expandIdentityMappingV3Rules(raw string) ([]federation.MappingRule, error) {

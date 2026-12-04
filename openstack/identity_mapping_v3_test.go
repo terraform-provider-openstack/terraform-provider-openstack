@@ -148,6 +148,55 @@ func TestUnitValidateIdentityMappingV3Rules(t *testing.T) {
 	}
 }
 
+func TestUnitSuppressIdentityMappingV3RulesDiff(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		old  string
+		new  string
+		want bool
+	}{
+		{
+			name: "reordered keys",
+			old:  `[{"local":[{"user":{"name":"{0}"}}],"remote":[{"type":"orgPersonType","any_one_of":["Employee"]}]}]`,
+			new:  `[{"remote":[{"any_one_of":["Employee"],"type":"orgPersonType"}],"local":[{"user":{"name":"{0}"}}]}]`,
+			want: true,
+		},
+		{
+			name: "whitespace",
+			old:  `[{"local":[],"remote":[]}]`,
+			new:  "[ {\n \"local\": [], \"remote\": [] } ]",
+			want: true,
+		},
+		{
+			name: "different value",
+			old:  `[{"local":[],"remote":[{"type":"UserName"}]}]`,
+			new:  `[{"local":[],"remote":[{"type":"Email"}]}]`,
+		},
+		{
+			name: "reordered array",
+			old:  `[{"local":[],"remote":[{"type":"a"},{"type":"b"}]}]`,
+			new:  `[{"local":[],"remote":[{"type":"b"},{"type":"a"}]}]`,
+		},
+		{
+			name: "invalid json",
+			old:  `[`,
+			new:  `[`,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			if got := suppressIdentityMappingV3RulesDiff("rules", test.old, test.new, nil); got != test.want {
+				t.Fatalf("want %t, got %t", test.want, got)
+			}
+		})
+	}
+}
+
 func TestUnitIdentityMappingV3Registration(t *testing.T) {
 	t.Parallel()
 
