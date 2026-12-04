@@ -42,6 +42,11 @@ func TestAccLBV2L7Policy_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_lb_l7policy_v2.l7policy_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccCheckLbV2L7PolicyConfigUpdate1(),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckLBV2L7PolicyExists(t.Context(), "openstack_lb_l7policy_v2.l7policy_1", &l7Policy),

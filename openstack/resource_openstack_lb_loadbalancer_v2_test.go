@@ -37,6 +37,11 @@ func TestAccLBV2LoadBalancer_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_lb_loadbalancer_v2.loadbalancer_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccLbV2LoadBalancerConfigUpdate(lbProvider),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckLBV2LoadBalancerHasTag(t.Context(), "openstack_lb_loadbalancer_v2.loadbalancer_1", "tag1"),

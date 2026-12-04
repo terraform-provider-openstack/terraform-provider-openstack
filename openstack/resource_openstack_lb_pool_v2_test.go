@@ -39,6 +39,11 @@ func TestAccLBV2Pool_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_lb_pool_v2.pool_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: TestAccLbV2PoolConfigUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("openstack_lb_pool_v2.pool_1", "name", "pool_1_updated"),
