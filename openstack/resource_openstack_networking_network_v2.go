@@ -201,6 +201,7 @@ func resourceNetworkingNetworkV2Create(ctx context.Context, d *schema.ResourceDa
 
 	// Declare a finalCreateOpts interface.
 	var finalCreateOpts networks.CreateOptsBuilder
+
 	finalCreateOpts = createOpts
 
 	// Add networking segments if specified.

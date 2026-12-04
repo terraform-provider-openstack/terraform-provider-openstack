@@ -165,6 +165,7 @@ func resourceMonitorV2Create(ctx context.Context, d *schema.ResourceData, meta a
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent openstack_lb_pool_v2 %s: %s", poolID, err)
@@ -322,6 +323,7 @@ func resourceMonitorV2Update(ctx context.Context, d *schema.ResourceData, meta a
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent openstack_lb_pool_v2 %s: %s", poolID, err)
@@ -380,6 +382,7 @@ func resourceMonitorV2Delete(ctx context.Context, d *schema.ResourceData, meta a
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent openstack_lb_pool_v2 (%s)"+

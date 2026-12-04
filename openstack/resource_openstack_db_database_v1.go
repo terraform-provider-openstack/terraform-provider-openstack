@@ -60,6 +60,7 @@ func resourceDatabaseDatabaseV1Create(ctx context.Context, d *schema.ResourceDat
 	instanceID := d.Get("instance_id").(string)
 
 	var dbs databases.BatchCreateOpts
+
 	dbs = append(dbs, databases.CreateOpts{
 		Name: dbName,
 	})

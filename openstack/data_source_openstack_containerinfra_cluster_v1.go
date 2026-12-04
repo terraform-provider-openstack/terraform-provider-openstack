@@ -166,6 +166,7 @@ func dataSourceContainerInfraClusterRead(ctx context.Context, d *schema.Resource
 	}
 
 	name := d.Get("name").(string)
+
 	c, err := clusters.Get(ctx, containerInfraClient, name).Extract()
 	if err != nil {
 		return diag.Errorf("Error getting openstack_containerinfra_cluster_v1 %s: %s", name, err)

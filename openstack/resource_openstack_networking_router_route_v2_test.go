@@ -103,6 +103,7 @@ func testAccNetworkingV2RouterRouteManualDelete(t *testing.T, router *routers.Ro
 		opts := extraroutes.Opts{
 			Routes: &router.Routes,
 		}
+
 		_, err = extraroutes.Remove(ctx, networkingClient, router.ID, opts).Extract()
 		if err != nil {
 			t.Errorf("Error removing route from router %s: %v", router.ID, err)

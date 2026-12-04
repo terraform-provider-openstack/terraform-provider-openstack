@@ -173,6 +173,7 @@ func resourceMemberV2Create(ctx context.Context, d *schema.ResourceData, meta an
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent pool %s: %s", poolID, err)
@@ -298,6 +299,7 @@ func resourceMemberV2Update(ctx context.Context, d *schema.ResourceData, meta an
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent pool %s: %s", poolID, err)
@@ -356,6 +358,7 @@ func resourceMemberV2Delete(ctx context.Context, d *schema.ResourceData, meta an
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent pool (%s) for the member: %s", poolID, err)

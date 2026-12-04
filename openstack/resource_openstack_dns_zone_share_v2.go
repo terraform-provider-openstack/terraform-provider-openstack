@@ -92,6 +92,7 @@ func resourceDNSZoneShareV2Read(ctx context.Context, d *schema.ResourceData, met
 	dnsClient.Microversion = "2.1"
 
 	zoneID := d.Get("zone_id").(string)
+
 	share, err := zones.GetShare(ctx, dnsClient, zoneID, d.Id()).Extract()
 	if err != nil {
 		return diag.FromErr(CheckDeleted(d, err, "error retrieving share details for DNS zone: "+zoneID))

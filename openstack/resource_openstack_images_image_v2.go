@@ -317,6 +317,7 @@ func resourceImagesImageV2Create(ctx context.Context, d *schema.ResourceData, me
 		}
 
 		defer imgFile.Close()
+
 		log.Printf("[WARN] Uploading image %s (%d bytes). This can be pretty long.", d.Id(), fileSize)
 
 		err = imagedata.Upload(ctx, imageClient, d.Id(), imgFile).ExtractErr()

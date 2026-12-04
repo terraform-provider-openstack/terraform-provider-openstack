@@ -105,6 +105,7 @@ func resourceIdentityEc2CredentialV3Create(ctx context.Context, d *schema.Resour
 		if gophercloud.ResponseCodeIs(err, http.StatusNotFound) {
 			err := func() gophercloud.ErrUnexpectedResponseCode {
 				var target gophercloud.ErrUnexpectedResponseCode
+
 				_ = errors.As(err, &target)
 
 				return target

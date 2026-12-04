@@ -169,6 +169,7 @@ func resourceObjectStorageObjectV1Create(ctx context.Context, d *schema.Resource
 
 		createOpts.Content = file
 		createOpts.ContentLength = size
+
 		defer file.Close()
 	}
 
@@ -327,6 +328,7 @@ func resourceObjectStorageObjectV1Update(ctx context.Context, d *schema.Resource
 
 		createOpts.Content = file
 		createOpts.ContentLength = size
+
 		defer file.Close()
 	}
 

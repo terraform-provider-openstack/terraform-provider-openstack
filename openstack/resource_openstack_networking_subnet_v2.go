@@ -246,6 +246,7 @@ func resourceNetworkingSubnetV2Create(ctx context.Context, d *schema.ResourceDat
 	// Set CIDR if provided. Check if inferred subnet would match the provided cidr.
 	if v, ok := d.GetOk("cidr"); ok {
 		cidr := v.(string)
+
 		_, netAddr, err := net.ParseCIDR(cidr)
 		if err != nil {
 			return diag.Errorf("Invalid CIDR %s: %s", cidr, err)

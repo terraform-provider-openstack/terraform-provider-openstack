@@ -156,6 +156,7 @@ func resourceNetworkingBGPSpeakerV2Create(ctx context.Context, d *schema.Resourc
 			opts := speakers.AddGatewayNetworkOpts{
 				NetworkID: network,
 			}
+
 			_, err = speakers.AddGatewayNetwork(ctx, networkingClient, bgpSpeaker.ID, opts).Extract()
 			if err != nil {
 				return diag.Errorf("Error adding network '%s' to openstack_networking_bgp_speaker_v2: %s", network, err)
@@ -172,6 +173,7 @@ func resourceNetworkingBGPSpeakerV2Create(ctx context.Context, d *schema.Resourc
 			opts := speakers.AddBGPPeerOpts{
 				BGPPeerID: peer,
 			}
+
 			_, err = speakers.AddBGPPeer(ctx, networkingClient, bgpSpeaker.ID, opts).Extract()
 			if err != nil {
 				return diag.Errorf("Error adding peer '%s' to openstack_networking_bgp_speaker_v2: %s", peer, err)
@@ -305,6 +307,7 @@ func resourceNetworkingBGPSpeakerV2Update(ctx context.Context, d *schema.Resourc
 			opts := speakers.RemoveGatewayNetworkOpts{
 				NetworkID: v.(string),
 			}
+
 			err = speakers.RemoveGatewayNetwork(ctx, networkingClient, d.Id(), opts).ExtractErr()
 			if err != nil && !gophercloud.ResponseCodeIs(err, http.StatusNotFound) {
 				return diag.Errorf("Error removing network '%s' from openstack_networking_bgp_speaker_v2: %s", v, err)
@@ -318,6 +321,7 @@ func resourceNetworkingBGPSpeakerV2Update(ctx context.Context, d *schema.Resourc
 			opts := speakers.AddGatewayNetworkOpts{
 				NetworkID: v.(string),
 			}
+
 			_, err = speakers.AddGatewayNetwork(ctx, networkingClient, d.Id(), opts).Extract()
 			if err != nil {
 				return diag.Errorf("Error adding network '%s' to openstack_networking_bgp_speaker_v2: %s", v, err)
@@ -338,6 +342,7 @@ func resourceNetworkingBGPSpeakerV2Update(ctx context.Context, d *schema.Resourc
 			peerOpts := speakers.RemoveBGPPeerOpts{
 				BGPPeerID: v.(string),
 			}
+
 			err = speakers.RemoveBGPPeer(ctx, networkingClient, d.Id(), peerOpts).ExtractErr()
 			if err != nil && !gophercloud.ResponseCodeIs(err, http.StatusNotFound) {
 				return diag.Errorf("Error removing peer '%s' from openstack_networking_bgp_speaker_v2: %s", v, err)
@@ -351,6 +356,7 @@ func resourceNetworkingBGPSpeakerV2Update(ctx context.Context, d *schema.Resourc
 			peerOpts := speakers.AddBGPPeerOpts{
 				BGPPeerID: v.(string),
 			}
+
 			_, err = speakers.AddBGPPeer(ctx, networkingClient, d.Id(), peerOpts).Extract()
 			if err != nil {
 				return diag.Errorf("Error adding peer '%s' to openstack_networking_bgp_speaker_v2: %s", v, err)
@@ -368,6 +374,7 @@ func resourceNetworkingBGPSpeakerV2Update(ctx context.Context, d *schema.Resourc
 
 		for _, v := range agentsToDel.List() {
 			log.Printf("[DEBUG] Removing dragent '%s' from openstack_networking_bgp_speaker_v2 '%s'", v, d.Id())
+
 			err = agents.RemoveBGPSpeaker(ctx, networkingClient, v.(string), d.Id()).ExtractErr()
 			if err != nil && !gophercloud.ResponseCodeIs(err, http.StatusNotFound) {
 				return diag.Errorf("Error removing dragent '%s' from openstack_networking_bgp_speaker_v2: %s", v, err)
@@ -381,6 +388,7 @@ func resourceNetworkingBGPSpeakerV2Update(ctx context.Context, d *schema.Resourc
 			agentOpts := agents.ScheduleBGPSpeakerOpts{
 				SpeakerID: d.Id(),
 			}
+
 			err = agents.ScheduleBGPSpeaker(ctx, networkingClient, v.(string), agentOpts).ExtractErr()
 			if err != nil && !gophercloud.ResponseCodeIs(err, http.StatusConflict) {
 				return diag.Errorf("Error adding dragent '%s' to openstack_networking_bgp_speaker_v2: %s", v, err)

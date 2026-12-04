@@ -79,6 +79,7 @@ func resourceDatabaseUserV1Create(ctx context.Context, d *schema.ResourceData, m
 	instanceID := d.Get("instance_id").(string)
 
 	var usersList users.BatchCreateOpts
+
 	usersList = append(usersList, users.CreateOpts{
 		Name:      userName,
 		Password:  d.Get("password").(string),

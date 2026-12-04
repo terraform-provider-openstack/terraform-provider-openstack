@@ -72,6 +72,7 @@ func resourceWorkflowCronTriggerV2() *schema.Resource {
 
 func resourceWorkflowCronTriggerV2Create(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	config := meta.(*Config)
+
 	workflowClient, err := config.WorkflowV2Client(ctx, GetRegion(d, config))
 	if err != nil {
 		return diag.Errorf("Error creating OpenStack workflow client: %s", err)
@@ -101,6 +102,7 @@ func resourceWorkflowCronTriggerV2Create(ctx context.Context, d *schema.Resource
 
 func resourceWorkflowCronTriggerV2Read(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	config := meta.(*Config)
+
 	workflowClient, err := config.WorkflowV2Client(ctx, GetRegion(d, config))
 	if err != nil {
 		return diag.Errorf("Error creating OpenStack workflow client: %s", err)
@@ -136,6 +138,7 @@ func resourceWorkflowCronTriggerV2Read(ctx context.Context, d *schema.ResourceDa
 
 func resourceWorkflowCronTriggerV2Delete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
 	config := meta.(*Config)
+
 	workflowClient, err := config.WorkflowV2Client(ctx, GetRegion(d, config))
 	if err != nil {
 		return diag.Errorf("Error creating OpenStack workflow client: %s", err)
