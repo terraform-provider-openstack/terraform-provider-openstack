@@ -14,7 +14,7 @@ import (
 func TestAccNetworkingV2AddressGroup_basic(t *testing.T) {
 	var addressGroup addressgroups.AddressGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

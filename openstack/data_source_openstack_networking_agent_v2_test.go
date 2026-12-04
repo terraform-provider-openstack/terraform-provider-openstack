@@ -13,7 +13,7 @@ import (
 )
 
 func TestAccNetworkingV2AgentDataSource_agentID(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -33,7 +33,7 @@ func TestAccNetworkingV2AgentDataSource_agentID(t *testing.T) {
 }
 
 func TestAccNetworkingV2AgentDataSource_agentType(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -53,7 +53,7 @@ func TestAccNetworkingV2AgentDataSource_agentType(t *testing.T) {
 }
 
 func TestAccNetworkingV2AgentDataSource_alive(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -73,7 +73,7 @@ func TestAccNetworkingV2AgentDataSource_alive(t *testing.T) {
 }
 
 func TestAccNetworkingV2AgentDataSource_az(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -93,7 +93,7 @@ func TestAccNetworkingV2AgentDataSource_az(t *testing.T) {
 }
 
 func TestAccNetworkingV2AgentDataSource_binary(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -113,7 +113,7 @@ func TestAccNetworkingV2AgentDataSource_binary(t *testing.T) {
 }
 
 func TestAccNetworkingV2AgentDataSource_description(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -133,7 +133,7 @@ func TestAccNetworkingV2AgentDataSource_description(t *testing.T) {
 }
 
 func TestAccNetworkingV2AgentDataSource_host(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -153,7 +153,7 @@ func TestAccNetworkingV2AgentDataSource_host(t *testing.T) {
 }
 
 func TestAccNetworkingV2AgentDataSource_topic(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)

@@ -42,7 +42,7 @@ func TestAccNetworkingV2BGPSpeakerDataSource_basic(t *testing.T) {
 func TestAccNetworkingV2BGPSpeakerDataSource_speakerID(t *testing.T) {
 	var peer peers.BGPPeer
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)

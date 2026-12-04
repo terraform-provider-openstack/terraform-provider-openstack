@@ -24,7 +24,7 @@ type testNetworkWithExtensions struct {
 func TestAccNetworkingV2Network_basic(t *testing.T) {
 	var network networks.Network
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -67,7 +67,7 @@ func TestAccNetworkingV2Network_netstack(t *testing.T) {
 
 	var router routers.Router
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -92,7 +92,7 @@ func TestAccNetworkingV2Network_netstack(t *testing.T) {
 func TestAccNetworkingV2Network_timeout(t *testing.T) {
 	var network networks.Network
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -191,7 +191,7 @@ func TestAccNetworkingV2Network_externalUpdate(t *testing.T) {
 func TestAccNetworkingV2Network_transparent_vlan_Create(t *testing.T) {
 	var network networks.Network
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckTransparentVLAN(t)
@@ -215,7 +215,7 @@ func TestAccNetworkingV2Network_transparent_vlan_Create(t *testing.T) {
 func TestAccNetworkingV2Network_adminStateUp_omit(t *testing.T) {
 	var network networks.Network
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -239,7 +239,7 @@ func TestAccNetworkingV2Network_adminStateUp_omit(t *testing.T) {
 func TestAccNetworkingV2Network_adminStateUp_true(t *testing.T) {
 	var network networks.Network
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -263,7 +263,7 @@ func TestAccNetworkingV2Network_adminStateUp_true(t *testing.T) {
 func TestAccNetworkingV2Network_adminStateUp_false(t *testing.T) {
 	var network networks.Network
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -287,7 +287,7 @@ func TestAccNetworkingV2Network_adminStateUp_false(t *testing.T) {
 func TestAccNetworkingV2Network_adminStateUp_update(t *testing.T) {
 	var network networks.Network
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -320,7 +320,7 @@ func TestAccNetworkingV2Network_adminStateUp_update(t *testing.T) {
 func TestAccNetworkingV2Network_portSecurity_omit(t *testing.T) {
 	var network testNetworkWithExtensions
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -365,7 +365,7 @@ func TestAccNetworkingV2Network_portSecurity_omit(t *testing.T) {
 func TestAccNetworkingV2Network_portSecurity_disabled(t *testing.T) {
 	var network testNetworkWithExtensions
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -400,7 +400,7 @@ func TestAccNetworkingV2Network_portSecurity_disabled(t *testing.T) {
 func TestAccNetworkingV2Network_portSecurity_enabled(t *testing.T) {
 	var network testNetworkWithExtensions
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -438,7 +438,7 @@ func TestAccNetworkingV2Network_qos_policy_create(t *testing.T) {
 		qosPolicy policies.Policy
 	)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -467,7 +467,7 @@ func TestAccNetworkingV2Network_qos_policy_update(t *testing.T) {
 		qosPolicy policies.Policy
 	)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)

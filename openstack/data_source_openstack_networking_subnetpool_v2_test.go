@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 func TestAccNetworkingV2SubnetPoolDataSourceBasic(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	name := acctest.RandomWithPrefix("tf-acc-subnetpool")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -18,14 +21,14 @@ func TestAccNetworkingV2SubnetPoolDataSourceBasic(t *testing.T) {
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool,
+				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool(name),
 			},
 			{
-				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourceBasic(),
+				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourceBasic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSubnetPoolV2DataSourceID("data.openstack_networking_subnetpool_v2.subnetpool_1"),
 					resource.TestCheckResourceAttr(
-						"data.openstack_networking_subnetpool_v2.subnetpool_1", "name", "subnetpool_1"),
+						"data.openstack_networking_subnetpool_v2.subnetpool_1", "name", name),
 					resource.TestCheckResourceAttr(
 						"data.openstack_networking_subnetpool_v2.subnetpool_1", "all_tags.#", "2"),
 				),
@@ -35,6 +38,8 @@ func TestAccNetworkingV2SubnetPoolDataSourceBasic(t *testing.T) {
 }
 
 func TestAccNetworkingV2SubnetPoolDataSourceTestQueries(t *testing.T) {
+	name := acctest.RandomWithPrefix("tf-acc-subnetpool")
+
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -43,10 +48,10 @@ func TestAccNetworkingV2SubnetPoolDataSourceTestQueries(t *testing.T) {
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool,
+				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool(name),
 			},
 			{
-				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourceDefaultQuota(),
+				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourceDefaultQuota(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSubnetPoolV2DataSourceID("data.openstack_networking_subnetpool_v2.subnetpool_1"),
 					resource.TestCheckResourceAttr(
@@ -54,7 +59,7 @@ func TestAccNetworkingV2SubnetPoolDataSourceTestQueries(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourcePrefixLengths(),
+				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourcePrefixLengths(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSubnetPoolV2DataSourceID("data.openstack_networking_subnetpool_v2.subnetpool_1"),
 					resource.TestCheckResourceAttr(
@@ -64,7 +69,7 @@ func TestAccNetworkingV2SubnetPoolDataSourceTestQueries(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourceDescription(),
+				Config: testAccOpenStackNetworkingSubnetPoolV2DataSourceDescription(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSubnetPoolV2DataSourceID("data.openstack_networking_subnetpool_v2.subnetpool_1"),
 					resource.TestCheckResourceAttr(
@@ -92,9 +97,10 @@ func testAccCheckNetworkingSubnetPoolV2DataSourceID(n string) resource.TestCheck
 	}
 }
 
-const testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool = `
+func testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_networking_subnetpool_v2" "subnetpool_1" {
-  name = "subnetpool_1"
+  name = "%[1]s"
   description = "terraform subnetpool acceptance test"
 
   prefixes = ["10.10.0.0/16", "10.11.11.0/24"]
@@ -110,29 +116,30 @@ resource "openstack_networking_subnetpool_v2" "subnetpool_1" {
     "bar",
   ]
 }
-`
+`, name)
+}
 
-func testAccOpenStackNetworkingSubnetPoolV2DataSourceBasic() string {
+func testAccOpenStackNetworkingSubnetPoolV2DataSourceBasic(name string) string {
 	return fmt.Sprintf(`
 %s
 
 data "openstack_networking_subnetpool_v2" "subnetpool_1" {
   name = openstack_networking_subnetpool_v2.subnetpool_1.name
 }
-`, testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool)
+`, testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool(name))
 }
 
-func testAccOpenStackNetworkingSubnetPoolV2DataSourceDefaultQuota() string {
+func testAccOpenStackNetworkingSubnetPoolV2DataSourceDefaultQuota(name string) string {
 	return fmt.Sprintf(`
 %s
 
 data "openstack_networking_subnetpool_v2" "subnetpool_1" {
   default_quota = 4
 }
-`, testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool)
+`, testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool(name))
 }
 
-func testAccOpenStackNetworkingSubnetPoolV2DataSourcePrefixLengths() string {
+func testAccOpenStackNetworkingSubnetPoolV2DataSourcePrefixLengths(name string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -144,10 +151,10 @@ data "openstack_networking_subnetpool_v2" "subnetpool_1" {
     "foo",
   ]
 }
-`, testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool)
+`, testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool(name))
 }
 
-func testAccOpenStackNetworkingSubnetPoolV2DataSourceDescription() string {
+func testAccOpenStackNetworkingSubnetPoolV2DataSourceDescription(name string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -157,5 +164,5 @@ data "openstack_networking_subnetpool_v2" "subnetpool_1" {
     "bar",
   ]
 }
-`, testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool)
+`, testAccOpenStackNetworkingSubnetPoolV2DataSourceSubnetPool(name))
 }

@@ -21,7 +21,7 @@ func TestAccNetworkingV2RouterInterface_basic_subnet(t *testing.T) {
 
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -57,7 +57,7 @@ func TestAccNetworkingV2RouterInterface_force_destroy(t *testing.T) {
 
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -91,7 +91,7 @@ func TestAccNetworkingV2RouterInterface_v6_subnet(t *testing.T) {
 
 	var subnet2 subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -129,7 +129,7 @@ func TestAccNetworkingV2RouterInterface_basic_port(t *testing.T) {
 
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -166,7 +166,7 @@ func TestAccNetworkingV2RouterInterface_timeout(t *testing.T) {
 
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

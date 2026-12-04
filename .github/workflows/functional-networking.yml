@@ -81,6 +81,7 @@ jobs:
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
         ACCEPTANCE_SUITE: "networking"
+        ACCEPTANCE_TESTS_PARALLELISM: 4
         OS_PORT_FORWARDING_ENVIRONMENT: "true"
         OS_TRANSPARENT_VLAN_ENVIRONMENT: "true"
     - name: Generate logs on failure

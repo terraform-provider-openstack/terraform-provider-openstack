@@ -14,7 +14,7 @@ import (
 func TestAccNetworkingV2SubnetPool_Basic(t *testing.T) {
 	var subnetPool subnetpools.SubnetPool
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

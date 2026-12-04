@@ -18,7 +18,7 @@ func TestAccNetworkingV2QoSDSCPMarkingRule_basic(t *testing.T) {
 		rule   rules.DSCPMarkingRule
 	)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)

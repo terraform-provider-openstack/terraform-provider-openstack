@@ -24,7 +24,7 @@ func TestAccNetworkingV2Portforwarding_basic(t *testing.T) {
 		pf      portforwarding.PortForwarding
 	)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
