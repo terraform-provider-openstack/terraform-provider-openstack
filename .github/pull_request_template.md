@@ -10,4 +10,4 @@ Fixes #
 
 - [ ] Acceptance tests added or updated, and run (paste the output or point to the CI run)
 - [ ] Documentation in `docs/` updated
-- [ ] For new resources/data sources: added to `provider.go` and has an import test (resources)
+- [ ] For new resources/data sources: added to `provider.go`; resources have an import step in their basic test
