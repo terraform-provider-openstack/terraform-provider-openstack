@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 func TestAccNetworkingV2RouterDataSource_name(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	name := acctest.RandomWithPrefix("tf-acc-router")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -18,10 +21,10 @@ func TestAccNetworkingV2RouterDataSource_name(t *testing.T) {
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingRouterV2DataSourceRouter(),
+				Config: testAccOpenStackNetworkingRouterV2DataSourceRouter(name),
 			},
 			{
-				Config: testAccOpenStackNetworkingRouterV2DataSourceName(),
+				Config: testAccOpenStackNetworkingRouterV2DataSourceName(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingRouterV2DataSourceID("data.openstack_networking_router_v2.router"),
 					resource.TestCheckResourceAttrSet(
@@ -59,10 +62,10 @@ func testAccCheckNetworkingRouterV2DataSourceID(n string) resource.TestCheckFunc
 	}
 }
 
-func testAccOpenStackNetworkingRouterV2DataSourceRouter() string {
+func testAccOpenStackNetworkingRouterV2DataSourceRouter(name string) string {
 	return fmt.Sprintf(`
 resource "openstack_networking_router_v2" "router" {
-  name           = "router_tf"
+  name           = "%s"
   description    = "description"
   admin_state_up = "true"
   flavor_id      = "%s"
@@ -71,10 +74,10 @@ resource "openstack_networking_router_v2" "router" {
     "bar",
   ]
 }
-`, osNetworkFlavorID)
+`, name, osNetworkFlavorID)
 }
 
-func testAccOpenStackNetworkingRouterV2DataSourceName() string {
+func testAccOpenStackNetworkingRouterV2DataSourceName(name string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -87,5 +90,5 @@ data "openstack_networking_router_v2" "router" {
     "foo",
   ]
 }
-`, testAccOpenStackNetworkingRouterV2DataSourceRouter(), osNetworkFlavorID)
+`, testAccOpenStackNetworkingRouterV2DataSourceRouter(name), osNetworkFlavorID)
 }

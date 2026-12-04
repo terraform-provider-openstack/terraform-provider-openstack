@@ -14,7 +14,7 @@ import (
 func TestAccNetworkingV2Subnet_basic(t *testing.T) {
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -60,7 +60,7 @@ func TestAccNetworkingV2Subnet_basic(t *testing.T) {
 func TestAccNetworkingV2Subnet_enableDHCP(t *testing.T) {
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -83,7 +83,7 @@ func TestAccNetworkingV2Subnet_enableDHCP(t *testing.T) {
 func TestAccNetworkingV2Subnet_disableDHCP(t *testing.T) {
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -106,7 +106,7 @@ func TestAccNetworkingV2Subnet_disableDHCP(t *testing.T) {
 func TestAccNetworkingV2Subnet_noGateway(t *testing.T) {
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -129,7 +129,7 @@ func TestAccNetworkingV2Subnet_noGateway(t *testing.T) {
 func TestAccNetworkingV2Subnet_impliedGateway(t *testing.T) {
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -152,7 +152,7 @@ func TestAccNetworkingV2Subnet_impliedGateway(t *testing.T) {
 func TestAccNetworkingV2Subnet_timeout(t *testing.T) {
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -173,7 +173,7 @@ func TestAccNetworkingV2Subnet_timeout(t *testing.T) {
 func TestAccNetworkingV2Subnet_subnetPool(t *testing.T) {
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -194,7 +194,7 @@ func TestAccNetworkingV2Subnet_subnetPool(t *testing.T) {
 func TestAccNetworkingV2Subnet_subnetPoolNoCIDR(t *testing.T) {
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -215,7 +215,7 @@ func TestAccNetworkingV2Subnet_subnetPoolNoCIDR(t *testing.T) {
 func TestAccNetworkingV2Subnet_subnetPrefixLength(t *testing.T) {
 	var subnet [2]subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -239,7 +239,7 @@ func TestAccNetworkingV2Subnet_subnetPrefixLength(t *testing.T) {
 }
 
 func TestAccNetworkingV2Subnet_multipleAllocationPools(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -315,7 +315,7 @@ func TestAccNetworkingV2Subnet_multipleAllocationPools(t *testing.T) {
 func TestAccNetworkingV2Subnet_clearDNSNameservers(t *testing.T) {
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -346,7 +346,7 @@ func TestAccNetworkingV2Subnet_clearDNSNameservers(t *testing.T) {
 func TestAccNetworkingV2Subnet_ServiceTypes(t *testing.T) {
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

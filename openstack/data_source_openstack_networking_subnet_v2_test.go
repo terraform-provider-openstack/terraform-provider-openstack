@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 func TestAccNetworkingV2SubnetDataSource_basic(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	name := acctest.RandomWithPrefix("tf-acc-subnet")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -18,15 +21,15 @@ func TestAccNetworkingV2SubnetDataSource_basic(t *testing.T) {
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingSubnetV2DataSourceSubnet,
+				Config: testAccOpenStackNetworkingSubnetV2DataSourceSubnet(name),
 			},
 			{
-				Config: testAccOpenStackNetworkingSubnetV2DataSourceBasic(),
+				Config: testAccOpenStackNetworkingSubnetV2DataSourceBasic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSubnetV2DataSourceID("data.openstack_networking_subnet_v2.subnet_1"),
 					testAccCheckNetworkingSubnetV2DataSourceGoodNetwork("data.openstack_networking_subnet_v2.subnet_1", "openstack_networking_network_v2.network_1"),
 					resource.TestCheckResourceAttr(
-						"data.openstack_networking_subnet_v2.subnet_1", "name", "subnet_1"),
+						"data.openstack_networking_subnet_v2.subnet_1", "name", name),
 					resource.TestCheckResourceAttr(
 						"data.openstack_networking_subnet_v2.subnet_1", "all_tags.#", "2"),
 					resource.TestCheckResourceAttr(
@@ -40,6 +43,8 @@ func TestAccNetworkingV2SubnetDataSource_basic(t *testing.T) {
 }
 
 func TestAccNetworkingV2SubnetDataSource_testQueries(t *testing.T) {
+	name := acctest.RandomWithPrefix("tf-acc-subnet")
+
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -48,10 +53,10 @@ func TestAccNetworkingV2SubnetDataSource_testQueries(t *testing.T) {
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingSubnetV2DataSourceSubnet,
+				Config: testAccOpenStackNetworkingSubnetV2DataSourceSubnet(name),
 			},
 			{
-				Config: testAccOpenStackNetworkingSubnetV2DataSourceCidr(),
+				Config: testAccOpenStackNetworkingSubnetV2DataSourceCidr(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSubnetV2DataSourceID("data.openstack_networking_subnet_v2.subnet_1"),
 					resource.TestCheckResourceAttr(
@@ -61,7 +66,7 @@ func TestAccNetworkingV2SubnetDataSource_testQueries(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccOpenStackNetworkingSubnetV2DataSourceDhcpEnabled(),
+				Config: testAccOpenStackNetworkingSubnetV2DataSourceDhcpEnabled(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSubnetV2DataSourceID("data.openstack_networking_subnet_v2.subnet_1"),
 					resource.TestCheckResourceAttr(
@@ -71,7 +76,7 @@ func TestAccNetworkingV2SubnetDataSource_testQueries(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccOpenStackNetworkingSubnetV2DataSourceIPVersion(),
+				Config: testAccOpenStackNetworkingSubnetV2DataSourceIPVersion(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSubnetV2DataSourceID("data.openstack_networking_subnet_v2.subnet_1"),
 					resource.TestCheckResourceAttr(
@@ -79,7 +84,7 @@ func TestAccNetworkingV2SubnetDataSource_testQueries(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccOpenStackNetworkingSubnetV2DataSourceGatewayIP(),
+				Config: testAccOpenStackNetworkingSubnetV2DataSourceGatewayIP(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSubnetV2DataSourceID("data.openstack_networking_subnet_v2.subnet_1"),
 					resource.TestCheckResourceAttr(
@@ -91,7 +96,9 @@ func TestAccNetworkingV2SubnetDataSource_testQueries(t *testing.T) {
 }
 
 func TestAccNetworkingV2SubnetDataSource_networkIdAttribute(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	name := acctest.RandomWithPrefix("tf-acc-subnet")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -99,7 +106,7 @@ func TestAccNetworkingV2SubnetDataSource_networkIdAttribute(t *testing.T) {
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingSubnetV2DataSourceNetworkIDAttribute(),
+				Config: testAccOpenStackNetworkingSubnetV2DataSourceNetworkIDAttribute(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSubnetV2DataSourceID("data.openstack_networking_subnet_v2.subnet_1"),
 					testAccCheckNetworkingSubnetV2DataSourceGoodNetwork("data.openstack_networking_subnet_v2.subnet_1", "openstack_networking_network_v2.network_1"),
@@ -115,7 +122,7 @@ func TestAccNetworkingV2SubnetDataSource_networkIdAttribute(t *testing.T) {
 }
 
 func TestAccNetworkingV2SubnetDataSource_subnetPoolIdAttribute(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -194,14 +201,15 @@ func testAccCheckNetworkingSubnetV2DataSourceGoodNetwork(n1, n2 string) resource
 	}
 }
 
-const testAccOpenStackNetworkingSubnetV2DataSourceSubnet = `
+func testAccOpenStackNetworkingSubnetV2DataSourceSubnet(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_networking_network_v2" "network_1" {
-  name = "network_1"
+  name = "%[1]s-network"
   admin_state_up = "true"
 }
 
 resource "openstack_networking_subnet_v2" "subnet_1" {
-  name = "subnet_1"
+  name = "%[1]s"
   description = "my subnet description"
   cidr = "192.168.199.0/24"
   network_id = openstack_networking_network_v2.network_1.id
@@ -216,7 +224,8 @@ resource "openstack_networking_subnet_route_v2" "subnet_route_1" {
   destination_cidr = "10.0.1.0/24"
   next_hop         = "192.168.199.254"
 }
-`
+`, name)
+}
 
 const testAccOpenStackNetworkingSubnetV2DataSourceSubnetWithSubnetPool = `
 resource "openstack_networking_network_v2" "network_1" {
@@ -241,17 +250,17 @@ resource "openstack_networking_subnet_v2" "subnet_1" {
 }
 `
 
-func testAccOpenStackNetworkingSubnetV2DataSourceBasic() string {
+func testAccOpenStackNetworkingSubnetV2DataSourceBasic(name string) string {
 	return fmt.Sprintf(`
 %s
 
 data "openstack_networking_subnet_v2" "subnet_1" {
   name = openstack_networking_subnet_v2.subnet_1.name
 }
-`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet)
+`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet(name))
 }
 
-func testAccOpenStackNetworkingSubnetV2DataSourceCidr() string {
+func testAccOpenStackNetworkingSubnetV2DataSourceCidr(name string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -259,10 +268,10 @@ data "openstack_networking_subnet_v2" "subnet_1" {
   cidr = "192.168.199.0/24"
   tags = []
 }
-`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet)
+`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet(name))
 }
 
-func testAccOpenStackNetworkingSubnetV2DataSourceDhcpEnabled() string {
+func testAccOpenStackNetworkingSubnetV2DataSourceDhcpEnabled(name string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -273,10 +282,10 @@ data "openstack_networking_subnet_v2" "subnet_1" {
     "bar",
   ]
 }
-`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet)
+`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet(name))
 }
 
-func testAccOpenStackNetworkingSubnetV2DataSourceIPVersion() string {
+func testAccOpenStackNetworkingSubnetV2DataSourceIPVersion(name string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -284,20 +293,20 @@ data "openstack_networking_subnet_v2" "subnet_1" {
   network_id = openstack_networking_network_v2.network_1.id
   ip_version = 4
 }
-`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet)
+`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet(name))
 }
 
-func testAccOpenStackNetworkingSubnetV2DataSourceGatewayIP() string {
+func testAccOpenStackNetworkingSubnetV2DataSourceGatewayIP(name string) string {
 	return fmt.Sprintf(`
 %s
 
 data "openstack_networking_subnet_v2" "subnet_1" {
   gateway_ip = openstack_networking_subnet_v2.subnet_1.gateway_ip
 }
-`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet)
+`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet(name))
 }
 
-func testAccOpenStackNetworkingSubnetV2DataSourceNetworkIDAttribute() string {
+func testAccOpenStackNetworkingSubnetV2DataSourceNetworkIDAttribute(name string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -314,7 +323,7 @@ resource "openstack_networking_port_v2" "port_1" {
   admin_state_up  = "true"
 }
 
-`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet)
+`, testAccOpenStackNetworkingSubnetV2DataSourceSubnet(name))
 }
 
 func testAccOpenStackNetworkingSubnetV2DataSourceSubnetPoolIDAttribute() string {

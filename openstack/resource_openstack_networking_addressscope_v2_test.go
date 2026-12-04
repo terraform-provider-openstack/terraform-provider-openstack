@@ -18,7 +18,7 @@ func TestAccNetworkingV2AddressScope_basic(t *testing.T) {
 	name := acctest.RandomWithPrefix("tf-acc-addrscope")
 	newName := acctest.RandomWithPrefix("tf-acc-addrscope")
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

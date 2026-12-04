@@ -21,7 +21,7 @@ func TestAccNetworkingV2RouterRoute_basic(t *testing.T) {
 
 	var subnet [2]subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -67,7 +67,7 @@ func TestAccNetworkingV2RouterRoute_basic(t *testing.T) {
 func TestAccNetworkingV2RouterRoute_deleted(t *testing.T) {
 	var router routers.Router
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

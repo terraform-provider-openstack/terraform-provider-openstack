@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 func TestAccNetworkingV2NetworkDataSource_basic(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	name := acctest.RandomWithPrefix("tf-acc-network")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -18,14 +21,14 @@ func TestAccNetworkingV2NetworkDataSource_basic(t *testing.T) {
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingNetworkV2DataSourceNetwork,
+				Config: testAccOpenStackNetworkingNetworkV2DataSourceNetwork(name),
 			},
 			{
-				Config: testAccOpenStackNetworkingNetworkV2DataSourceBasic(),
+				Config: testAccOpenStackNetworkingNetworkV2DataSourceBasic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingNetworkV2DataSourceID("data.openstack_networking_network_v2.network_1"),
 					resource.TestCheckResourceAttr(
-						"data.openstack_networking_network_v2.network_1", "name", "tf_test_network"),
+						"data.openstack_networking_network_v2.network_1", "name", name),
 					resource.TestCheckResourceAttr(
 						"data.openstack_networking_network_v2.network_1", "description", "my network description"),
 					resource.TestCheckResourceAttr(
@@ -39,6 +42,8 @@ func TestAccNetworkingV2NetworkDataSource_basic(t *testing.T) {
 }
 
 func TestAccNetworkingV2NetworkDataSource_subnet(t *testing.T) {
+	name := acctest.RandomWithPrefix("tf-acc-network")
+
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -47,14 +52,14 @@ func TestAccNetworkingV2NetworkDataSource_subnet(t *testing.T) {
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingNetworkV2DataSourceNetwork,
+				Config: testAccOpenStackNetworkingNetworkV2DataSourceNetwork(name),
 			},
 			{
-				Config: testAccOpenStackNetworkingNetworkV2DataSourceSubnet(),
+				Config: testAccOpenStackNetworkingNetworkV2DataSourceSubnet(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingNetworkV2DataSourceID("data.openstack_networking_network_v2.network_1"),
 					resource.TestCheckResourceAttr(
-						"data.openstack_networking_network_v2.network_1", "name", "tf_test_network"),
+						"data.openstack_networking_network_v2.network_1", "name", name),
 					resource.TestCheckResourceAttr(
 						"data.openstack_networking_network_v2.network_1", "admin_state_up", "true"),
 					resource.TestCheckResourceAttr(
@@ -68,7 +73,9 @@ func TestAccNetworkingV2NetworkDataSource_subnet(t *testing.T) {
 }
 
 func TestAccNetworkingV2NetworkDataSource_networkID(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	name := acctest.RandomWithPrefix("tf-acc-network")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -76,14 +83,14 @@ func TestAccNetworkingV2NetworkDataSource_networkID(t *testing.T) {
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingNetworkV2DataSourceNetwork,
+				Config: testAccOpenStackNetworkingNetworkV2DataSourceNetwork(name),
 			},
 			{
-				Config: testAccOpenStackNetworkingNetworkV2DataSourceNetworkID(),
+				Config: testAccOpenStackNetworkingNetworkV2DataSourceNetworkID(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingNetworkV2DataSourceID("data.openstack_networking_network_v2.network_1"),
 					resource.TestCheckResourceAttr(
-						"data.openstack_networking_network_v2.network_1", "name", "tf_test_network"),
+						"data.openstack_networking_network_v2.network_1", "name", name),
 					resource.TestCheckResourceAttr(
 						"data.openstack_networking_network_v2.network_1", "admin_state_up", "true"),
 					resource.TestCheckResourceAttr(
@@ -95,7 +102,7 @@ func TestAccNetworkingV2NetworkDataSource_networkID(t *testing.T) {
 }
 
 func TestAccNetworkingV2NetworkDataSource_externalExplicit(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -121,7 +128,7 @@ func TestAccNetworkingV2NetworkDataSource_externalExplicit(t *testing.T) {
 }
 
 func TestAccNetworkingV2NetworkDataSource_externalImplicit(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -193,9 +200,10 @@ func testAccCheckNetworkingNetworkV2DataSourceID(n string) resource.TestCheckFun
 	}
 }
 
-const testAccOpenStackNetworkingNetworkV2DataSourceNetwork = `
+func testAccOpenStackNetworkingNetworkV2DataSourceNetwork(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_networking_network_v2" "network_1" {
-  name = "tf_test_network"
+  name = "%[1]s"
   description = "my network description"
   admin_state_up = "true"
   tags = [
@@ -205,14 +213,15 @@ resource "openstack_networking_network_v2" "network_1" {
 }
 
 resource "openstack_networking_subnet_v2" "subnet_1" {
-  name = "tf_test_subnet"
+  name = "%[1]s-subnet"
   cidr = "192.168.199.0/24"
   no_gateway = true
   network_id = openstack_networking_network_v2.network_1.id
 }
-`
+`, name)
+}
 
-func testAccOpenStackNetworkingNetworkV2DataSourceBasic() string {
+func testAccOpenStackNetworkingNetworkV2DataSourceBasic(name string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -220,10 +229,10 @@ data "openstack_networking_network_v2" "network_1" {
   name = openstack_networking_network_v2.network_1.name
   description = openstack_networking_network_v2.network_1.description
 }
-`, testAccOpenStackNetworkingNetworkV2DataSourceNetwork)
+`, testAccOpenStackNetworkingNetworkV2DataSourceNetwork(name))
 }
 
-func testAccOpenStackNetworkingNetworkV2DataSourceSubnet() string {
+func testAccOpenStackNetworkingNetworkV2DataSourceSubnet(name string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -234,17 +243,17 @@ data "openstack_networking_network_v2" "network_1" {
     "bar",
   ]
 }
-`, testAccOpenStackNetworkingNetworkV2DataSourceNetwork)
+`, testAccOpenStackNetworkingNetworkV2DataSourceNetwork(name))
 }
 
-func testAccOpenStackNetworkingNetworkV2DataSourceNetworkID() string {
+func testAccOpenStackNetworkingNetworkV2DataSourceNetworkID(name string) string {
 	return fmt.Sprintf(`
 %s
 
 data "openstack_networking_network_v2" "network_1" {
   network_id = openstack_networking_network_v2.network_1.id
 }
-`, testAccOpenStackNetworkingNetworkV2DataSourceNetwork)
+`, testAccOpenStackNetworkingNetworkV2DataSourceNetwork(name))
 }
 
 func testAccOpenStackNetworkingNetworkV2DataSourceExternalExplicit() string {

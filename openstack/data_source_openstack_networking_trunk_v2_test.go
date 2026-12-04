@@ -4,11 +4,14 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccNetworkingV2TrunkDataSource_nosubports(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	name := acctest.RandomWithPrefix("tf-acc-trunk")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -17,7 +20,7 @@ func TestAccNetworkingV2TrunkDataSource_nosubports(t *testing.T) {
 		CheckDestroy:      testAccCheckNetworkingV2TrunkDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccNetworkingV2TrunkDataSourceNoSubports(),
+				Config: testAccNetworkingV2TrunkDataSourceNoSubports(name),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPair(
 						"data.openstack_networking_trunk_v2.trunk_1", "id",
@@ -114,12 +117,12 @@ resource "openstack_networking_port_v2" "parent_port_1" {
 }
 `
 
-func testAccNetworkingV2TrunkDataSourceNoSubports() string {
+func testAccNetworkingV2TrunkDataSourceNoSubports(name string) string {
 	return fmt.Sprintf(`
 %s
 
 resource "openstack_networking_trunk_v2" "trunk_1" {
-  name = "trunk_1"
+  name = "%s"
   port_id = openstack_networking_port_v2.parent_port_1.id
   admin_state_up = "true"
 }
@@ -127,7 +130,7 @@ resource "openstack_networking_trunk_v2" "trunk_1" {
 data "openstack_networking_trunk_v2" "trunk_1" {
   name = openstack_networking_trunk_v2.trunk_1.name
 }
-`, testAccNetworkingV2TrunkDataSource)
+`, testAccNetworkingV2TrunkDataSource, name)
 }
 
 func testAccNetworkingV2TrunkDataSourceSubports() string {

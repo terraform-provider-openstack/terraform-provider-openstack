@@ -15,7 +15,7 @@ import (
 func TestAccNetworkingV2Router_basic(t *testing.T) {
 	var router routers.Router
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -52,7 +52,7 @@ func TestAccNetworkingV2Router_basic(t *testing.T) {
 func TestAccNetworkingV2Router_updateExternalGateway(t *testing.T) {
 	var router routers.Router
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -80,7 +80,7 @@ func TestAccNetworkingV2Router_updateExternalGateway(t *testing.T) {
 func TestAccNetworkingV2Router_flavor_id(t *testing.T) {
 	var router routers.Router
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -103,7 +103,7 @@ func TestAccNetworkingV2Router_flavor_id(t *testing.T) {
 func TestAccNetworkingV2Router_vendor_opts(t *testing.T) {
 	var router routers.Router
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -126,7 +126,7 @@ func TestAccNetworkingV2Router_vendor_opts(t *testing.T) {
 func TestAccNetworkingV2Router_vendor_opts_no_snat(t *testing.T) {
 	var router routers.Router
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			// setting enable_snat is admin-only by default policy
