@@ -41,6 +41,15 @@ func TestAccComputeV2Instance_basic(t *testing.T) {
 						"openstack_compute_instance_v2.instance_1", "availability_zone", "nova"),
 				),
 			},
+			{
+				ResourceName:      "openstack_compute_instance_v2.instance_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"stop_before_destroy",
+					"force_delete",
+				},
+			},
 		},
 	})
 }
@@ -231,6 +240,15 @@ func TestAccComputeV2Instance_bootFromVolumeImage(t *testing.T) {
 					testAccCheckComputeV2InstanceBootVolumeAttachment(t.Context(), &instance),
 				),
 			},
+			{
+				ResourceName:      "openstack_compute_instance_v2.instance_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"stop_before_destroy",
+					"force_delete",
+				},
+			},
 		},
 	})
 }
@@ -276,6 +294,15 @@ func TestAccComputeV2Instance_bootFromVolumeForceNew(t *testing.T) {
 					testAccCheckComputeV2InstanceExists(t.Context(),
 						"openstack_compute_instance_v2.instance_1", &instance1),
 				),
+			},
+			{
+				ResourceName:      "openstack_compute_instance_v2.instance_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"stop_before_destroy",
+					"force_delete",
+				},
 			},
 			{
 				Config: testAccComputeV2InstanceBootFromVolumeForceNew2(),
@@ -1806,4 +1833,29 @@ resource "openstack_compute_instance_v2" "instance_1" {
   }
 }
 `, osImageID, osFlavorID, osNetworkID)
+}
+
+func TestAccComputeV2Instance_DetachPortsBeforeDelete(t *testing.T) {
+	resourceName := "openstack_compute_instance_v2.instance_1"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			testAccPreCheck(t)
+			testAccPreCheckNonAdminOnly(t)
+		},
+		ProviderFactories: testAccProviders,
+		CheckDestroy:      testAccCheckComputeV2InstanceDestroy(t.Context()),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccComputeV2InstanceDetachPortsBeforeDestroy(),
+			},
+
+			{
+				ResourceName:            resourceName,
+				ImportState:             true,
+				ImportStateVerify:       false,
+				ImportStateVerifyIgnore: []string{},
+			},
+		},
+	})
 }

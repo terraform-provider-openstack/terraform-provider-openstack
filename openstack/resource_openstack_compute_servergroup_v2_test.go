@@ -34,6 +34,11 @@ func TestAccComputeV2ServerGroup_basic(t *testing.T) {
 						"openstack_compute_servergroup_v2.sg_1", "policies.0", "affinity"),
 				),
 			},
+			{
+				ResourceName:      "openstack_compute_servergroup_v2.sg_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

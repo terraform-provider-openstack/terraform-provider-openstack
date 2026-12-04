@@ -40,6 +40,11 @@ func TestAccComputeV2Flavor_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_compute_flavor_v2.flavor_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccComputeV2FlavorBasicWithID(flavorName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckComputeV2FlavorExists(t.Context(), "openstack_compute_flavor_v2.flavor_1", &flavor),

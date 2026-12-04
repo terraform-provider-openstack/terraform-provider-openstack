@@ -29,6 +29,12 @@ func TestAccComputeV2Keypair_basic(t *testing.T) {
 					testAccCheckComputeV2KeypairExists(t.Context(), "openstack_compute_keypair_v2.kp_1", &keypair),
 				),
 			},
+			{
+				ResourceName:            "openstack_compute_keypair_v2.kp_1",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"private_key", "user_id"},
+			},
 		},
 	})
 }

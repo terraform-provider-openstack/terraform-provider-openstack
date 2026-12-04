@@ -63,6 +63,11 @@ func TestAccComputeQuotasetV2_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_compute_quotaset_v2.quotaset_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccComputeQuotasetV2Update1,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ProjectExists(t.Context(), "openstack_identity_project_v3.project_1", &project),
