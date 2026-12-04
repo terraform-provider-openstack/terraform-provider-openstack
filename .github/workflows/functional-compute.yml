@@ -46,6 +46,9 @@ jobs:
         branch: ${{ matrix.openstack_version }}
         # Neutron master removed its rootwrap files, but devstack still installs
         # them unless Q_USE_ROOTWRAP=False.
+        # disk_allocation_ratio: tests run in parallel and m1.acctest reserves
+        # 20 GB per instance in placement, more than the runner's disk. The
+        # disks are sparse, so overcommit.
         conf_overrides: |
           ${{ matrix.openstack_version == 'master' && 'Q_USE_ROOTWRAP=False' || '' }}
           CINDER_ISCSI_HELPER=lioadm
@@ -53,6 +56,10 @@ jobs:
           [[post-config|\$NOVA_CONF]]
           [DEFAULT]
           rpc_response_timeout = 180
+
+          [[post-config|\$NOVA_CPU_CONF]]
+          [DEFAULT]
+          disk_allocation_ratio = 4.0
         enabled_services: 's-account,s-container,s-object,s-proxy'
     - name: Checkout go
       uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -68,6 +75,7 @@ jobs:
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
         ACCEPTANCE_SUITE: "compute"
+        ACCEPTANCE_TESTS_PARALLELISM: 3
     - name: Generate logs on failure
       run: ./scripts/collectlogs.sh
       if: failure()

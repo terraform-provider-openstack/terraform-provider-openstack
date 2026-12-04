@@ -9,17 +9,20 @@ import (
 
 	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/quotasets"
 	"github.com/gophercloud/gophercloud/v2/openstack/identity/v3/projects"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 func TestAccComputeQuotasetV2_basic(t *testing.T) {
+	name := acctest.RandomWithPrefix("tf-acc-quotaset")
+
 	var (
 		project  projects.Project
 		quotaset quotasets.QuotaSet
 	)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -28,7 +31,7 @@ func TestAccComputeQuotasetV2_basic(t *testing.T) {
 		CheckDestroy:      testAccCheckIdentityV3ProjectDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccComputeQuotasetV2Basic,
+				Config: testAccComputeQuotasetV2Basic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ProjectExists(t.Context(), "openstack_identity_project_v3.project_1", &project),
 					testAccCheckComputeQuotasetV2Exists(t.Context(), "openstack_compute_quotaset_v2.quotaset_1", &quotaset),
@@ -68,7 +71,7 @@ func TestAccComputeQuotasetV2_basic(t *testing.T) {
 				ImportStateVerify: true,
 			},
 			{
-				Config: testAccComputeQuotasetV2Update1,
+				Config: testAccComputeQuotasetV2Update1(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ProjectExists(t.Context(), "openstack_identity_project_v3.project_1", &project),
 					testAccCheckComputeQuotasetV2Exists(t.Context(), "openstack_compute_quotaset_v2.quotaset_1", &quotaset),
@@ -103,7 +106,7 @@ func TestAccComputeQuotasetV2_basic(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccComputeQuotasetV2Update2,
+				Config: testAccComputeQuotasetV2Update2(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ProjectExists(t.Context(), "openstack_identity_project_v3.project_1", &project),
 					testAccCheckComputeQuotasetV2Exists(t.Context(), "openstack_compute_quotaset_v2.quotaset_1", &quotaset),
@@ -176,9 +179,10 @@ func testAccCheckComputeQuotasetV2Exists(ctx context.Context, n string, quotaset
 	}
 }
 
-const testAccComputeQuotasetV2Basic = `
+func testAccComputeQuotasetV2Basic(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_identity_project_v3" "project_1" {
-  name = "project_1"
+  name = "%[1]s"
 }
 
 resource "openstack_compute_quotaset_v2" "quotaset_1" {
@@ -198,11 +202,13 @@ resource "openstack_compute_quotaset_v2" "quotaset_1" {
   server_groups               = 1
   server_group_members        = 1
 }
-`
+`, name)
+}
 
-const testAccComputeQuotasetV2Update1 = `
+func testAccComputeQuotasetV2Update1(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_identity_project_v3" "project_1" {
-  name = "project_1"
+  name = "%[1]s"
 }
 
 resource "openstack_compute_quotaset_v2" "quotaset_1" {
@@ -222,11 +228,13 @@ resource "openstack_compute_quotaset_v2" "quotaset_1" {
   server_groups               = 3
   server_group_members        = 3
 }
-`
+`, name)
+}
 
-const testAccComputeQuotasetV2Update2 = `
+func testAccComputeQuotasetV2Update2(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_identity_project_v3" "project_1" {
-  name = "project_1"
+  name = "%[1]s"
 }
 
 resource "openstack_compute_quotaset_v2" "quotaset_1" {
@@ -246,4 +254,5 @@ resource "openstack_compute_quotaset_v2" "quotaset_1" {
   server_groups               = 4
   server_group_members        = 4
 }
-`
+`, name)
+}
