@@ -18,7 +18,7 @@ func TestAccDNSV2Zone_basic(t *testing.T) {
 
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -36,6 +36,14 @@ func TestAccDNSV2Zone_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_dns_zone_v2.zone_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"disable_status_check",
+				},
+			},
+			{
 				Config: testAccDNSV2ZoneUpdate(zoneName),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("openstack_dns_zone_v2.zone_1", "name", zoneName),
@@ -44,6 +52,16 @@ func TestAccDNSV2Zone_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_dns_zone_v2.zone_1", "type", "PRIMARY"),
 					resource.TestCheckResourceAttr(
 						"openstack_dns_zone_v2.zone_1", "description", "an updated zone"),
+				),
+			},
+			{
+				Config: testAccDNSV2ZoneDataSource(zoneName),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrPair(
+						"data.openstack_dns_zone_v2.zone_1", "id", "openstack_dns_zone_v2.zone_1", "id"),
+					resource.TestCheckResourceAttr("data.openstack_dns_zone_v2.zone_1", "name", zoneName),
+					resource.TestCheckResourceAttr("data.openstack_dns_zone_v2.zone_1", "type", "PRIMARY"),
+					resource.TestCheckResourceAttr("data.openstack_dns_zone_v2.zone_1", "ttl", "6000"),
 				),
 			},
 		},
@@ -55,7 +73,7 @@ func TestAccDNSV2Zone_ignoreStatusCheck(t *testing.T) {
 
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -89,7 +107,7 @@ func TestAccDNSV2Zone_readTTL(t *testing.T) {
 
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -190,6 +208,16 @@ func testAccDNSV2ZoneUpdate(zoneName string) string {
 			type = "PRIMARY"
 		}
 	`, zoneName)
+}
+
+func testAccDNSV2ZoneDataSource(zoneName string) string {
+	return fmt.Sprintf(`
+%s
+
+		data "openstack_dns_zone_v2" "zone_1" {
+			name = openstack_dns_zone_v2.zone_1.name
+		}
+	`, testAccDNSV2ZoneUpdate(zoneName))
 }
 
 func testAccDNSV2ZoneReadTTL(zoneName string) string {
