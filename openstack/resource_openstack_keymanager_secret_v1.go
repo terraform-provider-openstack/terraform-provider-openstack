@@ -410,6 +410,7 @@ func resourceKeyManagerSecretV1Update(ctx context.Context, d *schema.ResourceDat
 
 		for _, key := range metadataToUpdate {
 			var metadatumOpts secrets.MetadatumOpts
+
 			metadatumOpts.Key = key
 			metadatumOpts.Value = newMetadata[key].(string)
 
@@ -423,6 +424,7 @@ func resourceKeyManagerSecretV1Update(ctx context.Context, d *schema.ResourceDat
 
 		for _, key := range metadataToAdd {
 			var metadatumOpts secrets.MetadatumOpts
+
 			metadatumOpts.Key = key
 			metadatumOpts.Value = newMetadata[key].(string)
 

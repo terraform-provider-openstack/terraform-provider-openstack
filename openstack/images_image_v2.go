@@ -178,6 +178,7 @@ func resourceImagesImageV2File(ctx context.Context, client *gophercloud.ServiceC
 	}
 
 	defer resp.Body.Close()
+
 	reader := resp.Body
 
 	decompress := d.Get("decompress").(bool)

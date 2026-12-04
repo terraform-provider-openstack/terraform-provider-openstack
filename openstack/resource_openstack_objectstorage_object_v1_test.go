@@ -244,9 +244,11 @@ func TestAccObjectStorageV1Object_objectManifest(t *testing.T) {
 			if err := testAccCheckObjectStorageV1ObjectDestroy(t.Context(), s, "terraform/test.csv/part001"); err != nil {
 				return err
 			}
+
 			if err := testAccCheckObjectStorageV1ObjectDestroy(t.Context(), s, "terraform/test.csv/part002"); err != nil {
 				return err
 			}
+
 			if err := testAccCheckObjectStorageV1ObjectDestroy(t.Context(), s, "terraform/test.csv"); err != nil {
 				return err
 			}

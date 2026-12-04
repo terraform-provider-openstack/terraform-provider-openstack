@@ -95,7 +95,6 @@ func TestUnitRead_PathNoPermission(t *testing.T) {
 	}
 
 	contents, wasPath, err := Read(f.Name())
-
 	if err == nil {
 		t.Fatal("Expected error, got none!")
 	}

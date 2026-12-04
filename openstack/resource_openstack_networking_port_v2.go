@@ -330,6 +330,7 @@ func resourceNetworkingPortV2Create(ctx context.Context, d *schema.ResourceData,
 	// Declare a finalCreateOpts interface to hold either the
 	// base create options or the extended DHCP options.
 	var finalCreateOpts ports.CreateOptsBuilder
+
 	finalCreateOpts = createOpts
 
 	dhcpOpts := d.Get("extra_dhcp_option").(*schema.Set)
@@ -562,6 +563,7 @@ func resourceNetworkingPortV2Update(ctx context.Context, d *schema.ResourceData,
 	}
 
 	var finalUpdateOpts ports.UpdateOptsBuilder
+
 	finalUpdateOpts = updateOpts
 
 	if d.HasChange("port_security_enabled") {

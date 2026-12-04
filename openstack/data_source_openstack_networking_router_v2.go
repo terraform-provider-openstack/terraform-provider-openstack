@@ -167,6 +167,7 @@ func dataSourceNetworkingRouterV2Read(ctx context.Context, d *schema.ResourceDat
 	}
 
 	var allRouters []routerExtended
+
 	err = routers.ExtractRoutersInto(pages, &allRouters)
 	if err != nil {
 		return diag.Errorf("Unable to retrieve Routers: %s", err)

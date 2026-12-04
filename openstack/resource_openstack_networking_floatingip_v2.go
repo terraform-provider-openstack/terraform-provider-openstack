@@ -134,6 +134,7 @@ func resourceNetworkFloatingIPV2Create(ctx context.Context, d *schema.ResourceDa
 	}
 
 	poolName := d.Get("pool").(string)
+
 	poolID, err := networkingNetworkV2ID(ctx, d, meta, poolName)
 	if err != nil {
 		return diag.Errorf("Error retrieving ID for openstack_networking_floatingip_v2 pool name %s: %s", poolName, err)
@@ -168,6 +169,7 @@ func resourceNetworkFloatingIPV2Create(ctx context.Context, d *schema.ResourceDa
 	}
 
 	var finalCreateOpts floatingips.CreateOptsBuilder
+
 	finalCreateOpts = FloatingIPCreateOpts{
 		createOpts,
 		MapValueSpecs(d),

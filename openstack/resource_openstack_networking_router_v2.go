@@ -305,6 +305,7 @@ func resourceNetworkingRouterV2Create(ctx context.Context, d *schema.ResourceDat
 		log.Printf("[DEBUG] Adding external_network %s to openstack_networking_router_v2 %s", externalNetworkID, router.ID)
 
 		var updateOpts routers.UpdateOpts
+
 		updateOpts.GatewayInfo = &gatewayInfo
 
 		_, err = routers.Update(ctx, networkingClient, router.ID, updateOpts).Extract()
@@ -339,6 +340,7 @@ func resourceNetworkingRouterV2Read(ctx context.Context, d *schema.ResourceData,
 	}
 
 	var router routerExtended
+
 	err = routers.Get(ctx, networkingClient, d.Id()).ExtractIntoStructPtr(&router, "router")
 	if err != nil {
 		if gophercloud.ResponseCodeIs(err, http.StatusNotFound) {

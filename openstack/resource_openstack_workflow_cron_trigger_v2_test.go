@@ -66,6 +66,7 @@ func TestAccWorkflowV2CronTrigger_basic(t *testing.T) {
 func testAccCheckWorkflowV2CronTriggerDestroy(ctx context.Context) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		config := testAccProvider.Meta().(*Config)
+
 		workflowClient, err := config.WorkflowV2Client(ctx, osRegionName)
 		if err != nil {
 			return fmt.Errorf("Error creating OpenStack workflow client: %w", err)
@@ -98,6 +99,7 @@ func testAccCheckWorkflowV2CronTriggerExists(ctx context.Context, n string, cron
 		}
 
 		config := testAccProvider.Meta().(*Config)
+
 		workflowClient, err := config.WorkflowV2Client(ctx, osRegionName)
 		if err != nil {
 			return fmt.Errorf("Error creating OpenStack workflow client: %w", err)

@@ -122,6 +122,7 @@ func resourceMembersV2Create(ctx context.Context, d *schema.ResourceData, meta a
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent pool %s: %s", poolID, err)

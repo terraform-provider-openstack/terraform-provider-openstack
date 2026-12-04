@@ -33,7 +33,6 @@ func TestUnitBlockStorageVolumeTypeQuotaConversion_err(t *testing.T) {
 	}
 
 	_, err := blockStorageQuotasetVolTypeQuotaToInt(raw)
-
 	if err == nil {
 		t.Fatal("Expected error in asserting string")
 	}
@@ -46,7 +45,6 @@ func TestUnitBlockStorageVolumeTypeQuotaConversion_err2(t *testing.T) {
 	}
 
 	_, err := blockStorageQuotasetVolTypeQuotaToInt(raw)
-
 	if err == nil {
 		t.Fatal("Expected error in converting to int")
 	}

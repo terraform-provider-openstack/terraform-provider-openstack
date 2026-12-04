@@ -84,7 +84,7 @@ linters:
     - usetesting
     - wastedassign
     - whitespace
-    - wsl
+    - wsl_v5
     - zerologlint
 #    - cyclop
 #    - dupl
@@ -130,15 +130,19 @@ linters:
       - linters:
           - gocritic
         text: "ifElseChain: rewrite if-else to switch statement|singleCaseSwitch: should rewrite switch statement to if statement"
-      - linters:
-          - wsl
-        text: "only one cuddle assignment allowed before if statement|block should not end with a whitespace"
       - path: _test\.go
         linters:
           - gochecknoinits
           - gochecknoglobals
           - dupl
   settings:
+    wsl_v5:
+      # Same behaviour as wsl v4 with our previous exclusions.
+      allow-first-in-block: true
+      allow-whole-block: false
+      branch-max-lines: 2
+      disable:
+        - trailing-whitespace
     depguard:
       rules:
         prevent_unmaintained_packages:

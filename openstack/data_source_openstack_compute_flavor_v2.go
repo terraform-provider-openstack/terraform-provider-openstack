@@ -117,6 +117,7 @@ func dataSourceComputeFlavorV2Read(ctx context.Context, d *schema.ResourceData, 
 		var flavor *flavors.Flavor
 		// try and read flavor using microversion that includes description
 		computeClient.Microversion = computeV2FlavorDescriptionMicroversion
+
 		flavor, err = flavors.Get(ctx, computeClient, v).Extract()
 		if err != nil {
 			// reset microversion to 2.1 and try again
@@ -157,6 +158,7 @@ func dataSourceComputeFlavorV2Read(ctx context.Context, d *schema.ResourceData, 
 		var allPages pagination.Page
 		// try and read flavor using microversion that includes description
 		computeClient.Microversion = computeV2FlavorDescriptionMicroversion
+
 		allPages, err = flavors.ListDetail(computeClient, listOpts).AllPages(ctx)
 		if err != nil {
 			// reset microversion to 2.1 and try again

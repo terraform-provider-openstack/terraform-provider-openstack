@@ -96,6 +96,7 @@ func resourceL7PolicyV2() *schema.Resource {
 				Optional:      true,
 				ValidateFunc: func(v any, _ string) (ws []string, errors []error) {
 					value := v.(string)
+
 					_, err := url.ParseRequestURI(value)
 					if err != nil {
 						errors = append(errors, fmt.Errorf("URL is not valid: %w", err))
