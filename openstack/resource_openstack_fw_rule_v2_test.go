@@ -69,6 +69,11 @@ func TestAccFWRuleV2_basic(t *testing.T) {
 						"openstack_fw_rule_v2.rule_1", "enabled", "true"),
 				),
 			},
+			{
+				ResourceName:      "openstack_fw_rule_v2.rule_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 
 			{
 				Config: testAccFWRuleV2Basic3,

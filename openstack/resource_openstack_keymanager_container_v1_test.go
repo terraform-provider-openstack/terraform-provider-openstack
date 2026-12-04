@@ -36,6 +36,11 @@ func TestAccKeyManagerContainerV1_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_keymanager_container_v1.container_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccKeyManagerContainerV1Update(),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckContainerV1Exists(t.Context(),
@@ -79,7 +84,10 @@ func TestAccKeyManagerContainerV1_acls(t *testing.T) {
 			testAccPreCheckKeyManager(t)
 		},
 		ProviderFactories: testAccProviders,
-		CheckDestroy:      testAccCheckSecretV1Destroy(t.Context()),
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testAccCheckSecretV1Destroy(t.Context()),
+			testAccCheckContainerV1Destroy(t.Context()),
+		),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccKeyManagerContainerV1Acls(),
@@ -92,6 +100,11 @@ func TestAccKeyManagerContainerV1_acls(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_keymanager_container_v1.container_1", "acl.0.read.0.project_access", "false"),
 					resource.TestCheckResourceAttr("openstack_keymanager_container_v1.container_1", "acl.0.read.0.users.#", "2"),
 				),
+			},
+			{
+				ResourceName:      "openstack_keymanager_container_v1.container_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})

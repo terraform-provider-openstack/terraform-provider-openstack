@@ -33,6 +33,11 @@ func TestAccImagesImageAccessAcceptV2_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_images_image_access_accept_v2.image_access_accept_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccImagesImageAccessAcceptV2Update(),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckImagesImageAccessV2Exists(t.Context(), "openstack_images_image_access_accept_v2.image_access_accept_1", &member),

@@ -38,6 +38,11 @@ func TestAccIdentityV3InheritRoleAssignment_basic(t *testing.T) {
 						"openstack_identity_inherit_role_assignment_v3.role_assignment_1", "role_id", &role.ID),
 				),
 			},
+			{
+				ResourceName:      "openstack_identity_inherit_role_assignment_v3.role_assignment_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

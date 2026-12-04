@@ -42,6 +42,11 @@ func TestAccBlockStorageV3VolumeTypeAccess_basic(t *testing.T) {
 						"openstack_blockstorage_volume_type_access_v3.volume_type_access", "volume_type_id", &vt.ID),
 				),
 			},
+			{
+				ResourceName:      "openstack_blockstorage_volume_type_access_v3.volume_type_access",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

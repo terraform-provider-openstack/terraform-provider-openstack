@@ -47,6 +47,12 @@ func TestAccIdentityV3ApplicationCredential_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:            "openstack_identity_application_credential_v3.app_cred_1",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"secret"},
+			},
+			{
 				Config: testAccIdentityV3ApplicationCredentialCustomSecretWo,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ApplicationCredentialExists(t.Context(), "openstack_identity_application_credential_v3.app_cred_1", &applicationCredential),
@@ -69,6 +75,12 @@ func TestAccIdentityV3ApplicationCredential_basic(t *testing.T) {
 					resource.TestMatchResourceAttr(
 						"openstack_identity_application_credential_v3.app_cred_1", "roles.#", regexp.MustCompile(`^[1-9]\d*`)),
 				),
+			},
+			{
+				ResourceName:            "openstack_identity_application_credential_v3.app_cred_1",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"secret"},
 			},
 			{
 				Config: testAccIdentityV3ApplicationCredentialCustomSecret,

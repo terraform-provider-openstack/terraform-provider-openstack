@@ -33,6 +33,11 @@ func TestAccIdentityV3Group_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_identity_group_v3.group_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccIdentityV3GroupUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3GroupExists(t.Context(), "openstack_identity_group_v3.group_1", &group),

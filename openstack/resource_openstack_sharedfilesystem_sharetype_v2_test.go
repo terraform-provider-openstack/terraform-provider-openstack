@@ -40,6 +40,11 @@ func TestAccSFSV2ShareType_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_sharedfilesystem_sharetype_v2.sharetype_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccSFSV2ShareTypeConfigUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckSFSV2ShareTypeExists(t.Context(), "openstack_sharedfilesystem_sharetype_v2.sharetype_1", &sharetype),

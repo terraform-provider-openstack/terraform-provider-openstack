@@ -33,6 +33,11 @@ func TestAccSFSV2Share_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_sharedfilesystem_share_v2.share_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccSFSV2ShareConfigUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckSFSV2ShareExists(t.Context(), "openstack_sharedfilesystem_share_v2.share_1", &share),

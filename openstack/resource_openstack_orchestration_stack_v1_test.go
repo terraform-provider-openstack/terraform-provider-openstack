@@ -31,6 +31,15 @@ func TestAccOrchestrationV1Stack_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_orchestration_stack_v1.stack_1", "timeout", "30"),
 				),
 			},
+			{
+				ResourceName:      "openstack_orchestration_stack_v1.stack_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"environment_opts",
+					"template_opts",
+				},
+			},
 		},
 	})
 }

@@ -42,6 +42,11 @@ func TestAccSFSV2ShareTypeAccess_basic(t *testing.T) {
 						"openstack_sharedfilesystem_sharetype_access_v2.access_1", "share_type_id", &sharetype.ID),
 				),
 			},
+			{
+				ResourceName:      "openstack_sharedfilesystem_sharetype_access_v2.access_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

@@ -34,6 +34,11 @@ func TestAccVPNaaSV2Service_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_vpnaas_service_v2.service_1", "admin_state_up", "false"),
 				),
 			},
+			{
+				ResourceName:      "openstack_vpnaas_service_v2.service_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

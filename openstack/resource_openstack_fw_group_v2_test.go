@@ -33,6 +33,11 @@ func TestAccFWGroupV2_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_fw_group_v2.group_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccFWGroupV2Basic2,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckFWGroupV2(t.Context(),

@@ -62,6 +62,14 @@ func TestAccIdentityV3User_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_identity_user_v3.user_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"password",
+				},
+			},
+			{
 				Config: testAccIdentityV3UserUpdate(projectName, userName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3UserExists(t.Context(), "openstack_identity_user_v3.user_1", &user),

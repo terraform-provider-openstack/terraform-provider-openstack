@@ -167,6 +167,11 @@ func TestAccFWPolicyV2_deleteRules(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_fw_policy_v2.policy_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccFWPolicyV2DeleteRules,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckFWPolicyV2Exists(t.Context(),

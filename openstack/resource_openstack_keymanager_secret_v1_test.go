@@ -35,6 +35,11 @@ func TestAccKeyManagerSecretV1_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_keymanager_secret_v1.secret_1", "payload", "foobar"),
 				),
 			},
+			{
+				ResourceName:      "openstack_keymanager_secret_v1.secret_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }
@@ -176,6 +181,12 @@ func TestAccKeyManagerSecretV1_acls(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_keymanager_secret_v1.secret_2", "acl.0.read.0.project_access", "true"),
 					resource.TestCheckResourceAttr("openstack_keymanager_secret_v1.secret_2", "acl.0.read.0.users.#", "0"),
 				),
+			},
+			{
+				ResourceName:            "openstack_keymanager_secret_v1.secret_1",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"payload_content_encoding"},
 			},
 		},
 	})

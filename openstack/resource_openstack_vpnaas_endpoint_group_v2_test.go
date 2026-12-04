@@ -37,6 +37,11 @@ func TestAccVPNaaSV2Group_basic(t *testing.T) {
 					testAccCheckEndpoints(t, "openstack_vpnaas_endpoint_group_v2.group_1", &group.Endpoints),
 				),
 			},
+			{
+				ResourceName:      "openstack_vpnaas_endpoint_group_v2.group_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

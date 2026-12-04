@@ -42,6 +42,11 @@ func TestAccBlockStorageV3QosAssociation_basic(t *testing.T) {
 						"openstack_blockstorage_qos_association_v3.qos_association", "volume_type_id", &vt.ID),
 				),
 			},
+			{
+				ResourceName:      "openstack_blockstorage_qos_association_v3.qos_association",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

@@ -35,6 +35,11 @@ func TestAccVPNaaSV2IKEPolicy_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_ike_policy_v2.policy_1", "tenant_id", &policy.TenantID),
 				),
 			},
+			{
+				ResourceName:      "openstack_vpnaas_ike_policy_v2.policy_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

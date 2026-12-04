@@ -37,6 +37,19 @@ func TestAccImagesImageV2_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_images_image_v2.image_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"region",
+					"local_file_path",
+					"image_cache_path",
+					"image_source_url",
+					"verify_checksum",
+					"decompress",
+				},
+			},
+			{
 				Config: testAccImagesImageV2BasicWithID,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckImagesImageV2Exists(t.Context(), "openstack_images_image_v2.image_1", &image),

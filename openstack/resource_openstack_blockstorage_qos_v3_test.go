@@ -37,6 +37,11 @@ func TestAccBlockStorageQosV3_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_blockstorage_qos_v3.qos",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccBlockStorageQosV3Update1,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckBlockStorageQosV3Exists(t.Context(), "openstack_blockstorage_qos_v3.qos", &qosTest),

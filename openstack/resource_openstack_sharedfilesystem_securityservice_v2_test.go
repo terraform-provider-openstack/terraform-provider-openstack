@@ -48,6 +48,14 @@ func TestAccSFSV2SecurityService_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_sharedfilesystem_securityservice_v2.securityservice_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"password",
+				},
+			},
+			{
 				Config: testAccSFSV2SecurityServiceConfigUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckSFSV2SecurityServiceExists(t.Context(), "openstack_sharedfilesystem_securityservice_v2.securityservice_1", &securityservice),

@@ -43,6 +43,11 @@ func TestAccIdentityV3Limit_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_identity_limit_v3.limit_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccIdentityV3LimitUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3LimitExists(t.Context(), "openstack_identity_limit_v3.limit_1", &project, &service),
