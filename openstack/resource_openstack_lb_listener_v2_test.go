@@ -14,7 +14,7 @@ import (
 func TestAccLBV2Listener_basic(t *testing.T) {
 	var listener listeners.Listener
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -52,7 +52,7 @@ func TestAccLBV2Listener_basic(t *testing.T) {
 func TestAccLBV2Listener_octavia(t *testing.T) {
 	var listener listeners.Listener
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -110,7 +110,7 @@ func TestAccLBV2Listener_octavia(t *testing.T) {
 func TestAccLBV2Listener_octavia_udp(t *testing.T) {
 	var listener listeners.Listener
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -134,7 +134,7 @@ func TestAccLBV2Listener_octavia_udp(t *testing.T) {
 func TestAccLBV2ListenerConfig_octavia_insert_headers(t *testing.T) {
 	var listener listeners.Listener
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -180,7 +180,7 @@ func TestAccLBV2ListenerConfig_octavia_insert_headers(t *testing.T) {
 func TestAccLBV2Listener_hsts(t *testing.T) {
 	var listener listeners.Listener
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

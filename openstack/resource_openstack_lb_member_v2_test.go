@@ -16,7 +16,7 @@ func TestAccLBV2Member_basic(t *testing.T) {
 
 	var member2 pools.Member
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -65,7 +65,7 @@ func TestAccLBV2Member_monitor(t *testing.T) {
 
 	var member2 pools.Member
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

@@ -14,7 +14,7 @@ import (
 func TestAccLBV2Pool_basic(t *testing.T) {
 	var pool pools.Pool
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -138,7 +138,7 @@ func testAccCheckLBV2PoolTagCount(ctx context.Context, n string, expected int) r
 func TestAccLBV2Pool_octavia_udp(t *testing.T) {
 	var pool pools.Pool
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

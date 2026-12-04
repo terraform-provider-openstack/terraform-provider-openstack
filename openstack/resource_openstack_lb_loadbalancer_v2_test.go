@@ -19,7 +19,7 @@ func TestAccLBV2LoadBalancer_basic(t *testing.T) {
 
 	lbProvider := "octavia"
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -63,7 +63,7 @@ func TestAccLBV2LoadBalancer_secGroup(t *testing.T) {
 
 	var sg1, sg2 groups.SecGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -134,7 +134,7 @@ func TestAccLBV2LoadBalancer_secGroup(t *testing.T) {
 func TestAccLBV2LoadBalancer_vip_network(t *testing.T) {
 	var lb loadbalancers.LoadBalancer
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -158,7 +158,7 @@ func TestAccLBV2LoadBalancer_vip_port_id(t *testing.T) {
 
 	var port ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
