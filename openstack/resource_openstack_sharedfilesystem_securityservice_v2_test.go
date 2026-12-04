@@ -14,7 +14,7 @@ import (
 func TestAccSFSV2SecurityService_basic(t *testing.T) {
 	var securityservice securityservices.SecurityService
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

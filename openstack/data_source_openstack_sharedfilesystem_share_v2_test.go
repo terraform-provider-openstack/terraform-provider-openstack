@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 func TestAccSFSV2ShareDataSource_basic(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	name := acctest.RandomWithPrefix("tf-acc-share")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckSFS(t)
@@ -20,11 +23,11 @@ func TestAccSFSV2ShareDataSource_basic(t *testing.T) {
 		CheckDestroy:      testAccCheckSFSV2ShareDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccSFSV2ShareDataSourceBasic,
+				Config: testAccSFSV2ShareDataSourceBasic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckSFSV2ShareDataSourceID("data.openstack_sharedfilesystem_share_v2.share_1"),
 					resource.TestCheckResourceAttr(
-						"data.openstack_sharedfilesystem_share_v2.share_1", "name", "nfs_share"),
+						"data.openstack_sharedfilesystem_share_v2.share_1", "name", name),
 					resource.TestCheckResourceAttr(
 						"data.openstack_sharedfilesystem_share_v2.share_1", "description", "test share description"),
 					resource.TestCheckResourceAttr(
@@ -54,9 +57,10 @@ func testAccCheckSFSV2ShareDataSourceID(n string) resource.TestCheckFunc {
 	}
 }
 
-const testAccSFSV2ShareDataSourceBasic = `
+func testAccSFSV2ShareDataSourceBasic(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_sharedfilesystem_share_v2" "share_1" {
-  name        = "nfs_share"
+  name        = "%[1]s"
   description = "test share description"
   share_proto = "NFS"
   share_type  = "dhss_false"
@@ -67,4 +71,5 @@ data "openstack_sharedfilesystem_share_v2" "share_1" {
   name        = openstack_sharedfilesystem_share_v2.share_1.name
   description = openstack_sharedfilesystem_share_v2.share_1.description
 }
-`
+`, name)
+}

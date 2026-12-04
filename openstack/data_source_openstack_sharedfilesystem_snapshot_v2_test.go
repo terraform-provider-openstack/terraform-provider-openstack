@@ -31,7 +31,7 @@ func TestAccSFSV2SnapshotDataSource_basic(t *testing.T) {
 		defer testAccSFSV2SnapshotDelete(t, snapshot)
 	}
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckSFS(t)

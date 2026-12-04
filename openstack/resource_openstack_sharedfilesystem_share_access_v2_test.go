@@ -17,7 +17,7 @@ func TestAccSFSV2ShareAccess_basic(t *testing.T) {
 
 	var shareAccess2 shares.AccessRight
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

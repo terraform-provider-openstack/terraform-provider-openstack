@@ -14,7 +14,7 @@ import (
 func TestAccSFSV2ShareType_basic(t *testing.T) {
 	var sharetype sharetypes.ShareType
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)

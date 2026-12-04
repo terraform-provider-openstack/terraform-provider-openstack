@@ -21,7 +21,7 @@ func TestAccSFSV2ShareNetwork_basic(t *testing.T) {
 
 	var sharenetwork2 sharenetworks.ShareNetwork
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -75,7 +75,7 @@ func TestAccSFSV2ShareNetwork_basic(t *testing.T) {
 func TestAccSFSV2ShareNetwork_secservice(t *testing.T) {
 	var sharenetwork sharenetworks.ShareNetwork
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
