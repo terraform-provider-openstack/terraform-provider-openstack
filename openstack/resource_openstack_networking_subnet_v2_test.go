@@ -34,6 +34,11 @@ func TestAccNetworkingV2Subnet_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_subnet_v2.subnet_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2SubnetUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(

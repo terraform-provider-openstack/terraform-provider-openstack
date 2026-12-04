@@ -43,6 +43,11 @@ func TestAccNetworkingQuotaV2_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_quota_v2.quota_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingQuotaV2Update1,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ProjectExists(t.Context(), "openstack_identity_project_v3.project_1", &project),

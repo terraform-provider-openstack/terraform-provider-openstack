@@ -40,6 +40,11 @@ func TestAccNetworkingV2QoSDSCPMarkingRule_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_qos_dscp_marking_rule_v2.dscp_marking_rule_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2QoSDSCPMarkingRuleUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingV2QoSPolicyExists(t.Context(),

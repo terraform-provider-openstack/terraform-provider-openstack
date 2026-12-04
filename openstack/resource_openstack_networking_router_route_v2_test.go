@@ -27,6 +27,7 @@ func TestAccNetworkingV2RouterRoute_basic(t *testing.T) {
 			testAccPreCheckNonAdminOnly(t)
 		},
 		ProviderFactories: testAccProviders,
+		CheckDestroy:      testAccCheckNetworkingV2RouterRouteDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccNetworkingV2RouterRouteCreate,
@@ -40,6 +41,11 @@ func TestAccNetworkingV2RouterRoute_basic(t *testing.T) {
 					testAccCheckNetworkingV2RouterInterfaceExists(t.Context(), "openstack_networking_router_interface_v2.int_2"),
 					testAccCheckNetworkingV2RouterRouteExists(t.Context(), "openstack_networking_router_route_v2.router_route_1"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_router_route_v2.router_route_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccNetworkingV2RouterRouteUpdate,

@@ -44,6 +44,11 @@ func TestAccNetworkingV2QoSBandwidthLimitRule_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_qos_bandwidth_limit_rule_v2.bw_limit_rule_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2QoSBandwidthLimitRuleUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingV2QoSPolicyExists(t.Context(),

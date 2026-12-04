@@ -33,6 +33,13 @@ func TestAccNetworkingV2AddressGroup_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_address_group_v2.group_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				// Some OpenStack deployments may not return a project_id.
+				ImportStateVerifyIgnore: []string{"project_id"},
+			},
+			{
 				Config: testAccNetworkingV2AddressGroupUpdate1,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("openstack_networking_address_group_v2.group_1", "id", &addressGroup.ID),

@@ -47,6 +47,11 @@ func TestAccNetworkingV2SecGroupRule_basic(t *testing.T) {
 						"openstack_networking_secgroup_rule_v2.secgroup_rule_2", "description", ""),
 				),
 			},
+			{
+				ResourceName:      "openstack_networking_secgroup_rule_v2.secgroup_rule_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

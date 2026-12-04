@@ -31,6 +31,11 @@ func TestAccNetworkingV2SecGroup_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_secgroup_v2.secgroup_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2SecGroupUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("openstack_networking_secgroup_v2.secgroup_1", "id", &securityGroup.ID),
