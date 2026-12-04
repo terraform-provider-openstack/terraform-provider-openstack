@@ -22,7 +22,7 @@ func TestAccDNSV2RecordSet_basic(t *testing.T) {
 
 	zoneName := randomZoneName()
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -40,6 +40,14 @@ func TestAccDNSV2RecordSet_basic(t *testing.T) {
 					resource.TestCheckTypeSetElemAttr(
 						"openstack_dns_recordset_v2.recordset_1", "records.*", "10.1.0.0"),
 				),
+			},
+			{
+				ResourceName:      "openstack_dns_recordset_v2.recordset_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"disable_status_check",
+				},
 			},
 			{
 				Config: testAccDNSV2RecordSetUpdate(zoneName),
@@ -64,7 +72,7 @@ func TestAccDNSV2RecordSet_ipv6(t *testing.T) {
 
 	zoneName := randomZoneName()
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -94,7 +102,7 @@ func TestAccDNSV2RecordSet_readTTL(t *testing.T) {
 
 	zoneName := randomZoneName()
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -120,7 +128,7 @@ func TestAccDNSV2RecordSet_ensureSameTTL(t *testing.T) {
 
 	zoneName := randomZoneName()
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -157,7 +165,7 @@ func TestAccDNSV2RecordSet_sudoProjectID(t *testing.T) {
 
 	zoneName := randomZoneName()
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -250,8 +258,12 @@ func TestAccDNSV2RecordSet_ignoreStatusCheck(t *testing.T) {
 
 	zoneName := randomZoneName()
 
-	resource.Test(t, resource.TestCase{
-		PreCheck:          func() { testAccPreCheckDNS(t) },
+	resource.ParallelTest(t, resource.TestCase{
+		PreCheck: func() {
+			testAccPreCheck(t)
+			testAccPreCheckNonAdminOnly(t)
+			testAccPreCheckDNS(t)
+		},
 		ProviderFactories: testAccProviders,
 		CheckDestroy:      testAccCheckDNSV2RecordSetDestroy(t.Context()),
 		Steps: []resource.TestStep{

@@ -60,6 +60,7 @@ jobs:
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
         ACCEPTANCE_SUITE: "dns"
+        ACCEPTANCE_TESTS_PARALLELISM: 4
     - name: Generate logs on failure
       run: ./scripts/collectlogs.sh
       if: failure()

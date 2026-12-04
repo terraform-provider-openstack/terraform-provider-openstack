@@ -17,7 +17,7 @@ func TestAccDNSV2TransferRequest_basic(t *testing.T) {
 
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -36,6 +36,14 @@ func TestAccDNSV2TransferRequest_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_dns_transfer_request_v2.request_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"disable_status_check",
+				},
+			},
+			{
 				Config: testAccDNSV2TransferRequestUpdate(zoneName),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(
@@ -51,7 +59,7 @@ func TestAccDNSV2TransferRequest_ignoreStatusCheck(t *testing.T) {
 
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

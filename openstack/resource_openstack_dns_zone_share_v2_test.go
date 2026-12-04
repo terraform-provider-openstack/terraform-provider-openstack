@@ -16,7 +16,9 @@ func TestAccDNSV2ZoneShare_basic(t *testing.T) {
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 	targetProjectName := "ACPTTEST-Target-" + acctest.RandString(5)
 
-	resource.Test(t, resource.TestCase{
+	var zone zones.Zone
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheckAdminOnly(t)
 			testAccPreCheckDNS(t)
@@ -30,7 +32,29 @@ func TestAccDNSV2ZoneShare_basic(t *testing.T) {
 					testAccCheckDNSZoneShareV2Exists(t.Context(), "openstack_dns_zone_share_v2.share"),
 					resource.TestCheckResourceAttr("openstack_dns_zone_v2.zone", "name", zoneName),
 					resource.TestCheckResourceAttrPair("openstack_dns_zone_share_v2.share", "target_project_id", "openstack_identity_project_v3.target", "id"),
+
+					testAccCheckDNSV2ZoneExists(t.Context(), "openstack_dns_zone_v2.zone", &zone),
+					resource.TestCheckResourceAttrPtr("data.openstack_dns_zone_share_v2.zone_only", "zone_id", &zone.ID),
+
+					resource.TestCheckResourceAttrPtr("data.openstack_dns_zone_share_v2.zone_and_project_id", "zone_id", &zone.ID),
+					resource.TestCheckResourceAttrPair("data.openstack_dns_zone_share_v2.zone_and_project_id", "project_id", "openstack_dns_zone_v2.zone", "project_id"),
+
+					resource.TestCheckResourceAttrPtr("data.openstack_dns_zone_share_v2.zone_project_id_and_target", "zone_id", &zone.ID),
+					resource.TestCheckResourceAttrPair("data.openstack_dns_zone_share_v2.zone_project_id_and_target", "project_id", "openstack_dns_zone_v2.zone", "project_id"),
+					resource.TestCheckResourceAttrPair("data.openstack_dns_zone_share_v2.zone_project_id_and_target", "target_project_id", "openstack_identity_project_v3.target", "id"),
 				),
+			},
+			{
+				ResourceName:      "openstack_dns_zone_share_v2.share",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateIdFunc: testAcckDNSZoneShareV2ImportID("openstack_dns_zone_v2.zone", "openstack_dns_zone_share_v2.share"),
+			},
+			{
+				ResourceName:      "openstack_dns_zone_share_v2.share",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateIdFunc: testAcckDNSZoneShareProjectV2ImportID("openstack_dns_zone_v2.zone", "openstack_dns_zone_share_v2.share", "openstack_identity_project_v3.target"),
 			},
 		},
 	})
@@ -120,5 +144,62 @@ resource "openstack_dns_zone_share_v2" "share" {
   zone_id           = openstack_dns_zone_v2.zone.id
   target_project_id = openstack_identity_project_v3.target.id
 }
+
+data "openstack_dns_zone_share_v2" "zone_only" {
+  zone_id  = openstack_dns_zone_v2.zone.id
+  share_id = openstack_dns_zone_share_v2.share.id
+}
+
+data "openstack_dns_zone_share_v2" "zone_and_project_id" {
+  zone_id    = openstack_dns_zone_v2.zone.id
+  project_id = openstack_dns_zone_v2.zone.project_id
+
+  share_id = openstack_dns_zone_share_v2.share.id
+}
+
+data "openstack_dns_zone_share_v2" "zone_project_id_and_target" {
+  zone_id           = openstack_dns_zone_v2.zone.id
+  project_id        = openstack_dns_zone_v2.zone.project_id
+  target_project_id = openstack_identity_project_v3.target.id
+
+  share_id = openstack_dns_zone_share_v2.share.id
+}
 `, zoneName, targetProjectName)
+}
+
+func testAcckDNSZoneShareV2ImportID(zoneResource, shareResource string) resource.ImportStateIdFunc {
+	return func(s *terraform.State) (string, error) {
+		zone, ok := s.RootModule().Resources[zoneResource]
+		if !ok {
+			return "", fmt.Errorf("DNS zone not found: %s", zoneResource)
+		}
+
+		share, ok := s.RootModule().Resources[shareResource]
+		if !ok {
+			return "", fmt.Errorf("DNS zone share not found: %s", shareResource)
+		}
+
+		return fmt.Sprintf("%s/%s", zone.Primary.ID, share.Primary.ID), nil
+	}
+}
+
+func testAcckDNSZoneShareProjectV2ImportID(zoneResource, shareResource, projectResource string) resource.ImportStateIdFunc {
+	return func(s *terraform.State) (string, error) {
+		zone, ok := s.RootModule().Resources[zoneResource]
+		if !ok {
+			return "", fmt.Errorf("DNS zone not found: %s", zoneResource)
+		}
+
+		share, ok := s.RootModule().Resources[shareResource]
+		if !ok {
+			return "", fmt.Errorf("DNS zone share not found: %s", shareResource)
+		}
+
+		project, ok := s.RootModule().Resources[projectResource]
+		if !ok {
+			return "", fmt.Errorf("Project not found: %s", projectResource)
+		}
+
+		return fmt.Sprintf("%s/%s/%s", zone.Primary.ID, share.Primary.ID, project.Primary.ID), nil
+	}
 }
