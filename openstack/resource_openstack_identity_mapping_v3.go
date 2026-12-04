@@ -7,6 +7,7 @@ import (
 	"github.com/gophercloud/gophercloud/v2/openstack/identity/v3/federation"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/structure"
 )
 
 func resourceIdentityMappingV3() *schema.Resource {
@@ -33,7 +34,17 @@ func resourceIdentityMappingV3() *schema.Resource {
 				ForceNew: true,
 			},
 
-			"rules": identityMappingV3RulesSchema(true),
+			"rules": {
+				Type:             schema.TypeString,
+				Required:         true,
+				ValidateFunc:     validateIdentityMappingV3Rules,
+				DiffSuppressFunc: structure.SuppressJsonDiff,
+				StateFunc: func(v any) string {
+					normalized, _ := structure.NormalizeJsonString(v)
+
+					return normalized
+				},
+			},
 		},
 	}
 }

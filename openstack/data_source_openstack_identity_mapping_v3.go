@@ -25,7 +25,10 @@ func dataSourceIdentityMappingV3() *schema.Resource {
 				Required: true,
 			},
 
-			"rules": identityMappingV3RulesSchema(false),
+			"rules": {
+				Type:     schema.TypeString,
+				Computed: true,
+			},
 		},
 	}
 }

@@ -7,7 +7,7 @@ import (
 	"github.com/gophercloud/gophercloud/v2/openstack/identity/v3/federation"
 )
 
-func TestIdentityMappingV3RulesRoundTrip(t *testing.T) {
+func TestUnitIdentityMappingV3RulesRoundTrip(t *testing.T) {
 	t.Parallel()
 
 	input := `[
@@ -62,7 +62,7 @@ func TestIdentityMappingV3RulesRoundTrip(t *testing.T) {
 				{Type: "OIDC-preferred_username"},
 				{
 					Type:     "OIDC-groups",
-					Regex:    boolPtr(true),
+					Regex:    new(true),
 					AnyOneOf: []string{"engineering"},
 				},
 			},
@@ -82,12 +82,13 @@ func TestIdentityMappingV3RulesRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected second expand error: %s", err)
 	}
+
 	if !reflect.DeepEqual(roundTripped, expected) {
 		t.Fatalf("rules changed after round trip:\nwant: %#v\ngot:  %#v", expected, roundTripped)
 	}
 }
 
-func TestValidateIdentityMappingV3Rules(t *testing.T) {
+func TestUnitValidateIdentityMappingV3Rules(t *testing.T) {
 	t.Parallel()
 
 	tests := []struct {
@@ -114,10 +115,24 @@ func TestValidateIdentityMappingV3Rules(t *testing.T) {
 			value:   `[`,
 			wantErr: true,
 		},
+		{
+			name:    "unknown rule field",
+			value:   `[{"local":[{"user":{"name":"{0}"}}],"remote":[{"type":"username"}],"extra":true}]`,
+			wantErr: true,
+		},
+		{
+			name:    "unknown remote field typo",
+			value:   `[{"local":[{"user":{"name":"{0}"}}],"remote":[{"type":"groups","any_of":["admins"]}]}]`,
+			wantErr: true,
+		},
+		{
+			name:    "trailing data",
+			value:   `[{"local":[{"user":{"name":"{0}"}}],"remote":[{"type":"username"}]}] []`,
+			wantErr: true,
+		},
 	}
 
 	for _, test := range tests {
-		test := test
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
@@ -125,6 +140,7 @@ func TestValidateIdentityMappingV3Rules(t *testing.T) {
 			if test.wantErr && len(errors) == 0 {
 				t.Fatal("expected validation error")
 			}
+
 			if !test.wantErr && len(errors) != 0 {
 				t.Fatalf("unexpected validation error: %s", errors[0])
 			}
@@ -132,7 +148,7 @@ func TestValidateIdentityMappingV3Rules(t *testing.T) {
 	}
 }
 
-func TestIdentityMappingV3Registration(t *testing.T) {
+func TestUnitIdentityMappingV3Registration(t *testing.T) {
 	t.Parallel()
 
 	provider := Provider()
@@ -140,11 +156,8 @@ func TestIdentityMappingV3Registration(t *testing.T) {
 	if _, ok := provider.ResourcesMap["openstack_identity_mapping_v3"]; !ok {
 		t.Fatal("openstack_identity_mapping_v3 resource is not registered")
 	}
+
 	if _, ok := provider.DataSourcesMap["openstack_identity_mapping_v3"]; !ok {
 		t.Fatal("openstack_identity_mapping_v3 data source is not registered")
 	}
-}
-
-func boolPtr(value bool) *bool {
-	return &value
 }

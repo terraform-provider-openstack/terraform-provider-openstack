@@ -1,41 +1,41 @@
 package openstack
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/identity/v3/federation"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/structure"
 )
 
-func identityMappingV3RulesSchema(required bool) *schema.Schema {
-	rulesSchema := &schema.Schema{
-		Type: schema.TypeString,
+// decodeIdentityMappingV3Rules strictly decodes federation mapping rules:
+// unknown fields and trailing data are rejected, so typos fail at plan time
+// instead of being silently dropped.
+func decodeIdentityMappingV3Rules(raw string) ([]federation.MappingRule, error) {
+	var rules []federation.MappingRule
+
+	dec := json.NewDecoder(bytes.NewReader([]byte(raw)))
+	dec.DisallowUnknownFields()
+
+	if err := dec.Decode(&rules); err != nil {
+		return nil, err
 	}
 
-	if required {
-		rulesSchema.Required = true
-		rulesSchema.ValidateFunc = validateIdentityMappingV3Rules
-		rulesSchema.DiffSuppressFunc = structure.SuppressJsonDiff
-		rulesSchema.StateFunc = func(v any) string {
-			normalized, _ := structure.NormalizeJsonString(v)
-
-			return normalized
-		}
-	} else {
-		rulesSchema.Computed = true
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		return nil, errors.New("unexpected data after the rules array")
 	}
 
-	return rulesSchema
+	return rules, nil
 }
 
 func validateIdentityMappingV3Rules(v any, k string) ([]string, []error) {
-	var rules []federation.MappingRule
-
-	if err := json.Unmarshal([]byte(v.(string)), &rules); err != nil {
+	rules, err := decodeIdentityMappingV3Rules(v.(string))
+	if err != nil {
 		return nil, []error{fmt.Errorf("%q must be a JSON array of federation mapping rules: %w", k, err)}
 	}
+
 	if rules == nil {
 		return nil, []error{fmt.Errorf("%q must be a JSON array of federation mapping rules, not null", k)}
 	}
@@ -44,9 +44,8 @@ func validateIdentityMappingV3Rules(v any, k string) ([]string, []error) {
 }
 
 func expandIdentityMappingV3Rules(raw string) ([]federation.MappingRule, error) {
-	var rules []federation.MappingRule
-
-	if err := json.Unmarshal([]byte(raw), &rules); err != nil {
+	rules, err := decodeIdentityMappingV3Rules(raw)
+	if err != nil {
 		return nil, fmt.Errorf("unable to parse federation mapping rules: %w", err)
 	}
 
