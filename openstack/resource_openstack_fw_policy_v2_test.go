@@ -17,7 +17,7 @@ import (
 func TestAccFWPolicyV2_basic(t *testing.T) {
 	var policy policies.Policy
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -40,7 +40,7 @@ func TestAccFWPolicyV2_basic(t *testing.T) {
 func TestAccFWPolicyV2_shared(t *testing.T) {
 	var policy policies.Policy
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -65,7 +65,7 @@ func TestAccFWPolicyV2_shared(t *testing.T) {
 func TestAccFWPolicyV2_addRules(t *testing.T) {
 	var policy policies.Policy
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -99,7 +99,7 @@ func TestAccFWPolicyV2_addRules(t *testing.T) {
 func TestAccFWPolicyV2_clearFields(t *testing.T) {
 	var policy policies.Policy
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -148,7 +148,7 @@ func TestAccFWPolicyV2_clearFields(t *testing.T) {
 func TestAccFWPolicyV2_deleteRules(t *testing.T) {
 	var policy policies.Policy
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -196,7 +196,7 @@ func TestAccFWPolicyV2_deleteRules(t *testing.T) {
 func TestAccFWPolicyV2_rulesOrder(t *testing.T) {
 	var policy policies.Policy
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

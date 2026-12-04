@@ -74,7 +74,7 @@ func TestAccFWPolicyV2DataSource_shared(t *testing.T) {
 }
 
 func TestAccFWPolicyV2DataSource_FWPolicyID(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
