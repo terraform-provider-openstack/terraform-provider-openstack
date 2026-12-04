@@ -42,6 +42,7 @@ func dataSourceIdentityMappingV3Read(ctx context.Context, d *schema.ResourceData
 	}
 
 	mappingID := d.Get("mapping_id").(string)
+
 	mapping, err := federation.GetMapping(ctx, identityClient, mappingID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to query openstack_identity_mapping_v3: %s", err)
