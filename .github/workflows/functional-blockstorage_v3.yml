@@ -66,6 +66,7 @@ jobs:
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
         ACCEPTANCE_SUITE: "blockstorage"
+        ACCEPTANCE_TESTS_PARALLELISM: 3
         OS_ONLINE_RESIZE: "true"
     - name: Generate logs on failure
       run: ./scripts/collectlogs.sh

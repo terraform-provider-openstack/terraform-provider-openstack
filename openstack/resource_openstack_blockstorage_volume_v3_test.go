@@ -21,7 +21,7 @@ import (
 func TestAccBlockStorageV3Volume_basic(t *testing.T) {
 	var volume volumes.Volume
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -61,7 +61,7 @@ func TestAccBlockStorageV3Volume_basic(t *testing.T) {
 }
 
 func TestAccBlockStorageV3Volume_online_resize(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -91,7 +91,7 @@ func TestAccBlockStorageV3Volume_online_resize(t *testing.T) {
 func TestAccBlockStorageV3Volume_image(t *testing.T) {
 	var volume volumes.Volume
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -119,7 +119,7 @@ func TestAccBlockStorageV3Volume_image(t *testing.T) {
 func TestAccBlockStorageV3Volume_timeout(t *testing.T) {
 	var volume volumes.Volume
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -140,7 +140,7 @@ func TestAccBlockStorageV3Volume_timeout(t *testing.T) {
 func TestAccBlockStorageV3Volume_attachment(t *testing.T) {
 	var volume volumes.Volume
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -173,7 +173,7 @@ func TestAccBlockStorageV3VolumeFromBackup(t *testing.T) {
 		backupID = testAccBlockStorageV3CreateBackup(t)
 	}
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

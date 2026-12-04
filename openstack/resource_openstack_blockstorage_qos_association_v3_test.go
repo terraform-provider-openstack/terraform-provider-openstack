@@ -22,7 +22,7 @@ func TestAccBlockStorageV3QosAssociation_basic(t *testing.T) {
 
 	vtName := "ACCPTTEST-" + acctest.RandString(5)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
