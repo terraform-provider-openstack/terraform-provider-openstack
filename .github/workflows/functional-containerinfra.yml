@@ -62,7 +62,10 @@ jobs:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       with:
         branch: ${{ matrix.openstack_version }}
+        # Neutron master removed its rootwrap files, but devstack still installs
+        # them unless Q_USE_ROOTWRAP=False.
         conf_overrides: |
+          ${{ matrix.openstack_version == 'master' && 'Q_USE_ROOTWRAP=False' || '' }}
           enable_plugin barbican https://github.com/openstack/barbican ${{ matrix.openstack_version }}
           enable_plugin magnum https://github.com/openstack/magnum ${{ matrix.openstack_version }}
 
