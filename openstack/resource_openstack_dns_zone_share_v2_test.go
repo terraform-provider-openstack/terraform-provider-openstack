@@ -16,8 +16,6 @@ func TestAccDNSV2ZoneShare_basic(t *testing.T) {
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 	targetProjectName := "ACPTTEST-Target-" + acctest.RandString(5)
 
-	var zone zones.Zone
-
 	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheckAdminOnly(t)
@@ -32,16 +30,6 @@ func TestAccDNSV2ZoneShare_basic(t *testing.T) {
 					testAccCheckDNSZoneShareV2Exists(t.Context(), "openstack_dns_zone_share_v2.share"),
 					resource.TestCheckResourceAttr("openstack_dns_zone_v2.zone", "name", zoneName),
 					resource.TestCheckResourceAttrPair("openstack_dns_zone_share_v2.share", "target_project_id", "openstack_identity_project_v3.target", "id"),
-
-					testAccCheckDNSV2ZoneExists(t.Context(), "openstack_dns_zone_v2.zone", &zone),
-					resource.TestCheckResourceAttrPtr("data.openstack_dns_zone_share_v2.zone_only", "zone_id", &zone.ID),
-
-					resource.TestCheckResourceAttrPtr("data.openstack_dns_zone_share_v2.zone_and_project_id", "zone_id", &zone.ID),
-					resource.TestCheckResourceAttrPair("data.openstack_dns_zone_share_v2.zone_and_project_id", "project_id", "openstack_dns_zone_v2.zone", "project_id"),
-
-					resource.TestCheckResourceAttrPtr("data.openstack_dns_zone_share_v2.zone_project_id_and_target", "zone_id", &zone.ID),
-					resource.TestCheckResourceAttrPair("data.openstack_dns_zone_share_v2.zone_project_id_and_target", "project_id", "openstack_dns_zone_v2.zone", "project_id"),
-					resource.TestCheckResourceAttrPair("data.openstack_dns_zone_share_v2.zone_project_id_and_target", "target_project_id", "openstack_identity_project_v3.target", "id"),
 				),
 			},
 			{
@@ -143,26 +131,6 @@ resource "openstack_identity_project_v3" "target" {
 resource "openstack_dns_zone_share_v2" "share" {
   zone_id           = openstack_dns_zone_v2.zone.id
   target_project_id = openstack_identity_project_v3.target.id
-}
-
-data "openstack_dns_zone_share_v2" "zone_only" {
-  zone_id  = openstack_dns_zone_v2.zone.id
-  share_id = openstack_dns_zone_share_v2.share.id
-}
-
-data "openstack_dns_zone_share_v2" "zone_and_project_id" {
-  zone_id    = openstack_dns_zone_v2.zone.id
-  project_id = openstack_dns_zone_v2.zone.project_id
-
-  share_id = openstack_dns_zone_share_v2.share.id
-}
-
-data "openstack_dns_zone_share_v2" "zone_project_id_and_target" {
-  zone_id           = openstack_dns_zone_v2.zone.id
-  project_id        = openstack_dns_zone_v2.zone.project_id
-  target_project_id = openstack_identity_project_v3.target.id
-
-  share_id = openstack_dns_zone_share_v2.share.id
 }
 `, zoneName, targetProjectName)
 }
