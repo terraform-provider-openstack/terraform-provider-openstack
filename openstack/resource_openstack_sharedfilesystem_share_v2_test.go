@@ -14,7 +14,7 @@ import (
 func TestAccSFSV2Share_basic(t *testing.T) {
 	var share shares.Share
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -74,7 +74,7 @@ func TestAccSFSV2Share_basic(t *testing.T) {
 func TestAccSFSV2Share_update(t *testing.T) {
 	var share shares.Share
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -127,7 +127,7 @@ func TestAccSFSV2Share_update(t *testing.T) {
 func TestAccSFSV2Share_admin(t *testing.T) {
 	var share shares.Share
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheckSFS(t)
 			testAccPreCheckAdminOnly(t)

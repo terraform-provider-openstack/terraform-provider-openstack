@@ -76,6 +76,7 @@ jobs:
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
         ACCEPTANCE_SUITE: "sharedfilesystem"
+        ACCEPTANCE_TESTS_PARALLELISM: 3
     - name: Generate logs on failure
       run: ./scripts/collectlogs.sh
       if: failure()
