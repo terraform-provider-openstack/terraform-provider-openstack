@@ -29,7 +29,7 @@ func TestAccLBV2PoolDataSource_basic(t *testing.T) {
 					resource.TestCheckResourceAttrSet(
 						"data.openstack_lb_pool_v2.pool_ds", "listeners.0.id"),
 					resource.TestCheckResourceAttr(
-						"data.openstack_lb_pool_v2.pool_ds", "members.#", "1"),
+						"data.openstack_lb_pool_v2.pool_ds", "members.#", "2"),
 					resource.TestCheckResourceAttrSet(
 						"data.openstack_lb_pool_v2.pool_ds", "members.0.id"),
 					resource.TestCheckResourceAttrSet(
@@ -106,6 +106,15 @@ resource "openstack_lb_member_v2" "member_1" {
   protocol_port = 8080
 }
 
+resource "openstack_lb_member_v2" "member_2" {
+  pool_id       = openstack_lb_pool_v2.pool_1.id
+  name          = "member_2"
+  address       = "192.168.199.14"
+  protocol_port = 8080
+
+  depends_on = [openstack_lb_member_v2.member_1]
+}
+
 resource "openstack_lb_monitor_v2" "monitor_1" {
   pool_id     = openstack_lb_pool_v2.pool_1.id
   name        = "monitor_1"
@@ -123,6 +132,7 @@ data "openstack_lb_pool_v2" "pool_ds" {
   depends_on = [
     openstack_lb_pool_v2.pool_1,
     openstack_lb_member_v2.member_1,
+    openstack_lb_member_v2.member_2,
     openstack_lb_monitor_v2.monitor_1,
   ]
   tags = [
