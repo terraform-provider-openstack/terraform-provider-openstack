@@ -47,6 +47,11 @@ func TestAccComputeV2FlavorAccess_basic(t *testing.T) {
 						"openstack_compute_flavor_access_v2.access_1", "tenant_id", &project.ID),
 				),
 			},
+			{
+				ResourceName:      "openstack_compute_flavor_access_v2.access_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

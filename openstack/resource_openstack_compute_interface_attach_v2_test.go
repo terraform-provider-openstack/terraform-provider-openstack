@@ -28,6 +28,14 @@ func TestAccComputeV2InterfaceAttach_basic(t *testing.T) {
 					testAccCheckComputeV2InterfaceAttachExists(t.Context(), "openstack_compute_interface_attach_v2.ai_1", &ai),
 				),
 			},
+			{
+				ResourceName:      "openstack_compute_interface_attach_v2.ai_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"admin_pass",
+				},
+			},
 		},
 	})
 }

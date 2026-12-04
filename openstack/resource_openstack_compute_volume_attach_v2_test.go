@@ -28,6 +28,11 @@ func TestAccComputeV2VolumeAttach_basic(t *testing.T) {
 					testAccCheckComputeV2VolumeAttachExists(t.Context(), "openstack_compute_volume_attach_v2.va_1", &va),
 				),
 			},
+			{
+				ResourceName:      "openstack_compute_volume_attach_v2.va_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }
