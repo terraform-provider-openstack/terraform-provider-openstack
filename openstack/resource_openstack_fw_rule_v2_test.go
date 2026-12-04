@@ -17,7 +17,7 @@ import (
 func TestAccFWRuleV2_basic(t *testing.T) {
 	var rule rules.Rule
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -160,7 +160,7 @@ func TestAccFWRuleV2_basic(t *testing.T) {
 func TestAccFWRuleV2_shared(t *testing.T) {
 	var rule rules.Rule
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -194,7 +194,7 @@ func TestAccFWRuleV2_shared(t *testing.T) {
 func TestAccFWRuleV2_anyProtocol(t *testing.T) {
 	var rule rules.Rule
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -230,7 +230,7 @@ func TestAccFWRuleV2_anyProtocol(t *testing.T) {
 func TestAccFWRuleV2_updateName(t *testing.T) {
 	var rule rules.Rule
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

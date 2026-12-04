@@ -94,7 +94,7 @@ func TestAccFWRuleV2DataSource_basic(t *testing.T) {
 }
 
 func TestAccFWRuleV2DataSource_FWRuleID(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

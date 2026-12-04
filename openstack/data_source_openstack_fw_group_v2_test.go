@@ -74,7 +74,7 @@ func TestAccFWGroupV2DataSource_shared(t *testing.T) {
 }
 
 func TestAccFWGroupV2DataSource_FWGroupID(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
