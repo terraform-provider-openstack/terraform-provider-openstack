@@ -46,7 +46,10 @@ jobs:
       uses: gophercloud/devstack-action@fc61cc16ba19c4224a70b0b4d7e3e4907fac51e7 # v0.20
       with:
         branch: ${{ matrix.openstack_version }}
+        # Neutron master removed its rootwrap files, but devstack still installs
+        # them unless Q_USE_ROOTWRAP=False.
         conf_overrides: |
+          ${{ matrix.openstack_version == 'master' && 'Q_USE_ROOTWRAP=False' || '' }}
           enable_plugin barbican https://github.com/openstack/barbican ${{ matrix.openstack_version }}
         enabled_services: 'barbican-svc,barbican-retry,barbican-keystone-listener'
     - name: Checkout go
