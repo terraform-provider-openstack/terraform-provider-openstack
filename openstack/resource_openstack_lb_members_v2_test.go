@@ -38,7 +38,7 @@ func TestAccLBV2Members_basic(t *testing.T) {
 
 	var idx2 int
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

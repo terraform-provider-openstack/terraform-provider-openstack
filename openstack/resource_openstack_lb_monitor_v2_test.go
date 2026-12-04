@@ -49,7 +49,7 @@ func TestUnitCheckForLBV2MonitorCreateRetryableError(t *testing.T) {
 func TestAccLBV2Monitor_basic(t *testing.T) {
 	var monitor monitors.Monitor
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
