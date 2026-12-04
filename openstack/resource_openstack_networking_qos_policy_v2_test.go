@@ -34,6 +34,11 @@ func TestAccNetworkingV2QoSPolicyBasic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_qos_policy_v2.qos_policy_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2QoSPolicyUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(

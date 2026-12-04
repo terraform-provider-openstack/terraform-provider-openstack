@@ -29,6 +29,11 @@ func TestAccNetworkingV2FloatingIP_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_networking_floatingip_v2.fip_1", "description", "test floating IP"),
 				),
 			},
+			{
+				ResourceName:      "openstack_networking_floatingip_v2.fip_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

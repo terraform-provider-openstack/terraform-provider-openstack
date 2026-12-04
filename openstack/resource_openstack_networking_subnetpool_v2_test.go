@@ -30,6 +30,11 @@ func TestAccNetworkingV2SubnetPool_Basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_subnetpool_v2.subnetpool_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2SubnetPoolPrefixLengths,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(

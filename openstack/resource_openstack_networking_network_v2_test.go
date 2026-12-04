@@ -43,6 +43,11 @@ func TestAccNetworkingV2Network_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_network_v2.network_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2NetworkUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(
@@ -121,6 +126,11 @@ func TestAccNetworkingV2Network_multipleSegmentMappings(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingV2NetworkExists(t.Context(), "openstack_networking_network_v2.network_1", &network),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_network_v2.network_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})

@@ -45,6 +45,12 @@ func TestAccNetworkingV2PortSecGroupAssociate_update(t *testing.T) {
 					testAccCheckNetworkingV2PortSecGroupAssociateCountSecurityGroups(&port, 3),
 				),
 			},
+			{
+				ResourceName:            "openstack_networking_port_secgroup_associate_v2.port_1",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"security_group_ids"},
+			},
 			{ // step 1
 				Config: testAccNetworkingV2PortSecGroupAssociateManifestUpdate1(), // unset user defined security groups only
 				Check: resource.ComposeTestCheckFunc(

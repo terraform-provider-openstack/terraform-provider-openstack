@@ -24,6 +24,11 @@ func TestAccNetworkingV2RouterRoutes_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_router_routes_v2.router_routes_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2RouterRoutesUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(

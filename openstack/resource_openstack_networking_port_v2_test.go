@@ -45,6 +45,14 @@ func TestAccNetworkingV2Port_basic(t *testing.T) {
 					testAccCheckNetworkingV2PortExists(t.Context(), "openstack_networking_port_v2.port_1", &port),
 				),
 			},
+			{
+				ResourceName:      "openstack_networking_port_v2.port_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"fixed_ip",
+				},
+			},
 		},
 	})
 }
@@ -142,6 +150,14 @@ func TestAccNetworkingV2Port_allowedAddressPairs(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_port_v2.instance_port",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"fixed_ip",
+				},
+			},
+			{
 				Config: testAccNetworkingV2PortAllowedAddressPairs2,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingV2SubnetExists(t.Context(), "openstack_networking_subnet_v2.vrrp_subnet", &subnet),
@@ -215,6 +231,14 @@ func TestAccNetworkingV2Port_allowedAddressPairsNoMAC(t *testing.T) {
 					testAccCheckNetworkingV2PortExists(t.Context(), "openstack_networking_port_v2.instance_port", &instancePort),
 					testAccCheckNetworkingV2PortCountAllowedAddressPairs(&instancePort, 2),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_port_v2.instance_port",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"fixed_ip",
+				},
 			},
 		},
 	})
@@ -543,6 +567,14 @@ func TestAccNetworkingV2Port_createExtraDHCPOpts(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_networking_port_v2.port_1", "extra_dhcp_option.#", "2"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_port_v2.port_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"fixed_ip",
+				},
 			},
 		},
 	})

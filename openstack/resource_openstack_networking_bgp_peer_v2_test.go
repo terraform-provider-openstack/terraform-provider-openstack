@@ -31,6 +31,14 @@ func TestAccNetworkingV2BGPPeer_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_bgp_peer_v2.peer_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"password",
+				},
+			},
+			{
 				Config: testAccNetworkingV2BGPPeerUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(

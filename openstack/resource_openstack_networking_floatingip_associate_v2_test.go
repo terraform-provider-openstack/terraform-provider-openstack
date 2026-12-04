@@ -35,6 +35,11 @@ func TestAccNetworkingV2FloatingIPAssociate_basic(t *testing.T) {
 						"openstack_networking_floatingip_associate_v2.fip_1", "port_id", &fip.PortID),
 				),
 			},
+			{
+				ResourceName:      "openstack_networking_floatingip_associate_v2.fip_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

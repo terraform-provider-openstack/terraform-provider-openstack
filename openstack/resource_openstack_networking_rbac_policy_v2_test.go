@@ -54,6 +54,11 @@ func TestAccNetworkingV2RBACPolicy_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_rbac_policy_v2.rbac_policy_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2RBACPolicyUpdate(projectTwoName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ProjectExists(t.Context(), "openstack_identity_project_v3.project_2", &project),

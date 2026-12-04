@@ -36,6 +36,11 @@ func TestAccNetworkingV2AddressScope_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_addressscope_v2.addressscope_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2AddressScopeBasic(newName),
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("openstack_networking_addressscope_v2.addressscope_1", "name", newName),

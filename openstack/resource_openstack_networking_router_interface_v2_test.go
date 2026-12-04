@@ -38,6 +38,14 @@ func TestAccNetworkingV2RouterInterface_basic_subnet(t *testing.T) {
 					testAccCheckNetworkingV2RouterInterfaceExists(t.Context(), "openstack_networking_router_interface_v2.int_1"),
 				),
 			},
+			{
+				ResourceName:      "openstack_networking_router_interface_v2.int_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"force_destroy",
+				},
+			},
 		},
 	})
 }
@@ -138,6 +146,14 @@ func TestAccNetworkingV2RouterInterface_basic_port(t *testing.T) {
 					testAccCheckNetworkingV2PortExists(t.Context(), "openstack_networking_port_v2.port_1", &port),
 					testAccCheckNetworkingV2RouterInterfaceExists(t.Context(), "openstack_networking_router_interface_v2.int_1"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_router_interface_v2.int_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"force_destroy",
+				},
 			},
 		},
 	})
