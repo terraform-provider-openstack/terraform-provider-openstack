@@ -57,6 +57,48 @@ func TestAccNetworkingV2Port_basic(t *testing.T) {
 	})
 }
 
+func TestAccNetworkingV2Port_macAddress(t *testing.T) {
+	var network networks.Network
+
+	var port ports.Port
+
+	var portID string
+
+	resource.ParallelTest(t, resource.TestCase{
+		PreCheck:          func() { testAccPreCheck(t) },
+		ProviderFactories: testAccProviders,
+		CheckDestroy:      testAccCheckNetworkingV2PortDestroy(t.Context()),
+		Steps: []resource.TestStep{
+			{
+				Config: testAccNetworkingV2PortMacAddress("fa:16:3e:00:00:01"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckNetworkingV2NetworkExists(t.Context(), "openstack_networking_network_v2.network_1", &network),
+					testAccCheckNetworkingV2PortExists(t.Context(), "openstack_networking_port_v2.port_1", &port),
+					resource.TestCheckResourceAttr("openstack_networking_port_v2.port_1", "mac_address", "fa:16:3e:00:00:01"),
+					func(_ *terraform.State) error {
+						portID = port.ID
+						return nil
+					},
+				),
+			},
+			{
+				Config: testAccNetworkingV2PortMacAddress("fa:16:3e:00:00:02"),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckNetworkingV2PortExists(t.Context(), "openstack_networking_port_v2.port_1", &port),
+					resource.TestCheckResourceAttr("openstack_networking_port_v2.port_1", "mac_address", "fa:16:3e:00:00:02"),
+					func(_ *terraform.State) error {
+						if port.ID != portID {
+							return fmt.Errorf("port was recreated instead of updated: %s != %s", port.ID, portID)
+						}
+
+						return nil
+					},
+				),
+			},
+		},
+	})
+}
+
 func TestAccNetworkingV2Port_noIP(t *testing.T) {
 	var network networks.Network
 
@@ -2827,3 +2869,21 @@ resource "openstack_networking_port_v2" "port_1" {
   qos_policy_id  = openstack_networking_qos_policy_v2.qos_policy_1.id
 }
 `
+
+const testAccNetworkingV2PortMacAddressTemplate = `
+resource "openstack_networking_network_v2" "network_1" {
+  name           = "network_1"
+  admin_state_up = "true"
+}
+
+resource "openstack_networking_port_v2" "port_1" {
+  name           = "port_1"
+  admin_state_up = "true"
+  network_id     = openstack_networking_network_v2.network_1.id
+  mac_address    = "%s"
+}
+`
+
+func testAccNetworkingV2PortMacAddress(macAddress string) string {
+	return fmt.Sprintf(testAccNetworkingV2PortMacAddressTemplate, macAddress)
+}

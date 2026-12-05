@@ -121,7 +121,11 @@ The following arguments are supported:
     `admin_state_up` of an existing port.
 
 * `mac_address` - (Optional) Specify a specific MAC address for the port. Changing
-    this creates a new port.
+    this updates the `mac_address` of an existing port. Neutron rejects the
+    update with a `PortBound` error while the port is bound to an instance, so
+    detach the port first, for example by attaching it through
+    `openstack_compute_interface_attach_v2` instead of the inline `network`
+    block of `openstack_compute_instance_v2`.
 
 * `tenant_id` - (Optional) The owner of the port. Required if admin wants
     to create a port for another tenant. Changing this creates a new port.

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/attributestags"
@@ -70,7 +71,6 @@ func resourceNetworkingPortV2() *schema.Resource {
 			"mac_address": {
 				Type:     schema.TypeString,
 				Optional: true,
-				ForceNew: true,
 				Computed: true,
 			},
 
@@ -542,6 +542,12 @@ func resourceNetworkingPortV2Update(ctx context.Context, d *schema.ResourceData,
 		updateOpts.AdminStateUp = &asu
 	}
 
+	if d.HasChange("mac_address") {
+		hasChange = true
+		macAddress := d.Get("mac_address").(string)
+		updateOpts.MACAddress = &macAddress
+	}
+
 	if d.HasChange("device_owner") {
 		hasChange = true
 		deviceOwner := d.Get("device_owner").(string)
@@ -667,6 +673,14 @@ func resourceNetworkingPortV2Update(ctx context.Context, d *schema.ResourceData,
 
 		_, err = ports.Update(ctx, networkingClient, d.Id(), finalUpdateOpts).Extract()
 		if err != nil {
+			if strings.Contains(err.Error(), "PortBound") {
+				return diag.Errorf(
+					"Error updating openstack_networking_port_v2 %s: Neutron does not allow changing "+
+						"the MAC address of a port that is bound to an instance, detach the port first "+
+						"(for example by using openstack_compute_interface_attach_v2 instead of an "+
+						"inline network block): %s", d.Id(), err)
+			}
+
 			return diag.Errorf("Error updating OpenStack Neutron Port: %s", err)
 		}
 	}
