@@ -86,6 +86,9 @@ func resourceNetworkingAddressScopeV2Create(ctx context.Context, d *schema.Resou
 		return diag.Errorf("Error creating openstack_networking_addressscope_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(a.ID)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_addressscope_v2 %s to become available", a.ID)
 
 	stateConf := &retry.StateChangeConf{
@@ -100,8 +103,6 @@ func resourceNetworkingAddressScopeV2Create(ctx context.Context, d *schema.Resou
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_addressscope_v2 %s to become available: %s", a.ID, err)
 	}
-
-	d.SetId(a.ID)
 
 	log.Printf("[DEBUG] Created openstack_networking_addressscope_v2 %s: %#v", a.ID, a)
 

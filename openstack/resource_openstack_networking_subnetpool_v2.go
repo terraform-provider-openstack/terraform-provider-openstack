@@ -192,6 +192,9 @@ func resourceNetworkingSubnetPoolV2Create(ctx context.Context, d *schema.Resourc
 		return diag.Errorf("Error creating openstack_networking_subnetpool_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(s.ID)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_subnetpool_v2 %s to become available.", s.ID)
 
 	stateConf := &retry.StateChangeConf{
@@ -206,8 +209,6 @@ func resourceNetworkingSubnetPoolV2Create(ctx context.Context, d *schema.Resourc
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_subnetpool_v2 %s to become available: %s", s.ID, err)
 	}
-
-	d.SetId(s.ID)
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {
