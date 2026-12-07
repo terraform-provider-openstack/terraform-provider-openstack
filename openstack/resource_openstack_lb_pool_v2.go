@@ -261,13 +261,14 @@ func resourcePoolV2Create(ctx context.Context, d *schema.ResourceData, meta any)
 	}
 
 	// Pool was successfully created
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(pool.ID)
+
 	// Wait for pool to become active before continuing
 	err = waitForLBV2Pool(ctx, lbClient, pool, "ACTIVE", getLbPendingStatuses(), timeout)
 	if err != nil {
 		return diag.FromErr(err)
 	}
-
-	d.SetId(pool.ID)
 
 	return resourcePoolV2Read(ctx, d, meta)
 }

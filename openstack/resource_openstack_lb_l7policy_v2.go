@@ -209,13 +209,14 @@ func resourceL7PolicyV2Create(ctx context.Context, d *schema.ResourceData, meta 
 		return diag.Errorf("Error creating L7 Policy: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(l7Policy.ID)
+
 	// Wait for L7 Policy to become active before continuing
 	err = waitForLBV2L7Policy(ctx, lbClient, parentListener, l7Policy, "ACTIVE", getLbPendingStatuses(), timeout)
 	if err != nil {
 		return diag.FromErr(err)
 	}
-
-	d.SetId(l7Policy.ID)
 
 	return resourceL7PolicyV2Read(ctx, d, meta)
 }
