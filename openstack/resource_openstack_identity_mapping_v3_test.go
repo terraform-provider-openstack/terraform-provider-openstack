@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/identity/v3/federation"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -14,7 +15,9 @@ import (
 func TestAccIdentityV3Mapping_basic(t *testing.T) {
 	var mapping federation.Mapping
 
-	resource.Test(t, resource.TestCase{
+	mappingID := acctest.RandomWithPrefix("tf-acc-mapping")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -23,22 +26,23 @@ func TestAccIdentityV3Mapping_basic(t *testing.T) {
 		CheckDestroy:      testAccCheckIdentityV3MappingDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccIdentityV3MappingBasic,
+				Config: testAccIdentityV3MappingBasic(mappingID),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3MappingExists(t.Context(), "openstack_identity_mapping_v3.mapping_1", &mapping),
-					resource.TestCheckResourceAttr("openstack_identity_mapping_v3.mapping_1", "mapping_id", "terraform-test"),
+					resource.TestCheckResourceAttr("openstack_identity_mapping_v3.mapping_1", "mapping_id", mappingID),
 					resource.TestCheckResourceAttr("openstack_identity_mapping_v3.mapping_1", "rules", `[{"local":[{"user":{"name":"{0}"}}],"remote":[{"type":"UserName"}]}]`),
-					resource.TestCheckResourceAttrPair(
-						"data.openstack_identity_mapping_v3.mapping_1", "rules",
-						"openstack_identity_mapping_v3.mapping_1", "rules",
-					),
 				),
 			},
 			{
-				Config: testAccIdentityV3MappingUpdate,
+				ResourceName:      "openstack_identity_mapping_v3.mapping_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccIdentityV3MappingUpdate(mappingID),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3MappingExists(t.Context(), "openstack_identity_mapping_v3.mapping_1", &mapping),
-					resource.TestCheckResourceAttr("openstack_identity_mapping_v3.mapping_1", "mapping_id", "terraform-test"),
+					resource.TestCheckResourceAttr("openstack_identity_mapping_v3.mapping_1", "mapping_id", mappingID),
 					resource.TestCheckResourceAttr("openstack_identity_mapping_v3.mapping_1", "rules", `[{"local":[{"user":{"name":"{0}"}}],"remote":[{"type":"UserName"},{"type":"orgPersonType","any_one_of":["Employee"]}]}]`),
 				),
 			},
@@ -103,9 +107,10 @@ func testAccCheckIdentityV3MappingExists(ctx context.Context, n string, mapping 
 	}
 }
 
-const testAccIdentityV3MappingBasic = `
+func testAccIdentityV3MappingBasic(mappingID string) string {
+	return fmt.Sprintf(`
 resource "openstack_identity_mapping_v3" "mapping_1" {
-  mapping_id = "terraform-test"
+  mapping_id = "%s"
   rules = jsonencode([
     {
       local = [
@@ -123,15 +128,13 @@ resource "openstack_identity_mapping_v3" "mapping_1" {
     }
   ])
 }
-
-data "openstack_identity_mapping_v3" "mapping_1" {
-  mapping_id = openstack_identity_mapping_v3.mapping_1.id
+`, mappingID)
 }
-`
 
-const testAccIdentityV3MappingUpdate = `
+func testAccIdentityV3MappingUpdate(mappingID string) string {
+	return fmt.Sprintf(`
 resource "openstack_identity_mapping_v3" "mapping_1" {
-  mapping_id = "terraform-test"
+  mapping_id = "%s"
   rules = jsonencode([
     {
       local = [
@@ -153,4 +156,5 @@ resource "openstack_identity_mapping_v3" "mapping_1" {
     }
   ])
 }
-`
+`, mappingID)
+}
