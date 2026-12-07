@@ -156,6 +156,9 @@ func resourceSharedFilesystemShareAccessV2Create(ctx context.Context, d *schema.
 		}
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(access.ID)
+
 	log.Printf("[DEBUG] Waiting for openstack_sharedfilesystem_share_access_v2 %s to become available.", access.ID)
 	stateConf := &retry.StateChangeConf{
 		Target:     []string{"active"},
@@ -170,8 +173,6 @@ func resourceSharedFilesystemShareAccessV2Create(ctx context.Context, d *schema.
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_sharedfilesystem_share_access_v2 %s to become available: %s", access.ID, err)
 	}
-
-	d.SetId(access.ID)
 
 	return resourceSharedFilesystemShareAccessV2Read(ctx, d, meta)
 }
