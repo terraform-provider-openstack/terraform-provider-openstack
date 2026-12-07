@@ -85,13 +85,13 @@ The `encryption` block supports:
     as `luks` or `plain`.
 
 * `cipher` - (Optional) The encryption algorithm or mode, such as
-    `aes-xts-plain64`.
+    `aes-xts-plain64`. If omitted, the provider's default is used.
 
-* `key_size` - (Optional) Size of the encryption key, in bits.
+* `key_size` - (Optional) Size of the encryption key, in bits. If omitted,
+    the provider's default is used.
 
-* `control_location` - (Optional) Notional service where encryption is
-    performed. Valid values are `front-end` and `back-end`. Defaults to
-    `front-end`.
+* `control_location` - (Required) Notional service where encryption is
+    performed. Valid values are `front-end` and `back-end`.
 
 ## Attributes Reference
 

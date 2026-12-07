@@ -74,8 +74,7 @@ func resourceBlockStorageVolumeTypeV3() *schema.Resource {
 
 						"control_location": {
 							Type:         schema.TypeString,
-							Optional:     true,
-							Default:      "front-end",
+							Required:     true,
 							ValidateFunc: validation.StringInSlice([]string{"front-end", "back-end"}, false),
 						},
 					},
@@ -228,7 +227,7 @@ func resourceBlockStorageVolumeTypeV3Update(ctx context.Context, d *schema.Resou
 
 	if d.HasChange("encryption") {
 		if err := updateBlockStorageVolumeTypeV3Encryption(ctx, blockStorageClient, d); err != nil {
-			return diag.Errorf("Error updating encryption for openstack_blockstorage_volume_type_v3 %s: %s", d.Id(), err)
+			return diag.FromErr(err)
 		}
 	}
 
