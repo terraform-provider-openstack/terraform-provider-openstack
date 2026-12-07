@@ -125,6 +125,9 @@ func resourceDatabaseConfigurationV1Create(ctx context.Context, d *schema.Resour
 		return diag.Errorf("Error creating openstack_db_configuration_v1: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(cgroup.ID)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"BUILD"},
 		Target:     []string{"ACTIVE"},
@@ -138,9 +141,6 @@ func resourceDatabaseConfigurationV1Create(ctx context.Context, d *schema.Resour
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_db_configuration_v1 %s to become ready: %s", cgroup.ID, err)
 	}
-
-	// Store the ID now
-	d.SetId(cgroup.ID)
 
 	return resourceDatabaseConfigurationV1Read(ctx, d, meta)
 }
