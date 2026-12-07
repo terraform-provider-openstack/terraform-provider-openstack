@@ -91,5 +91,5 @@ attributes are exported:
 
 * `pools` - A list of pool IDs (UUIDs) associated with the loadbalancer.
 
-* `additional_vips` - A list of additional VIP IP addresses associated with
-  the loadbalancer.
+* `additional_vips` - A list of additional VIPs of the loadbalancer. Each
+  entry has a `subnet_id` and an `ip_address`.

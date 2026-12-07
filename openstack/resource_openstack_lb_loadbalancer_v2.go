@@ -138,6 +138,29 @@ func resourceLoadBalancerV2() *schema.Resource {
 				Set:      schema.HashString,
 			},
 
+			"additional_vips": {
+				Type:     schema.TypeList,
+				Optional: true,
+				Computed: true,
+				ForceNew: true,
+				Elem: &schema.Resource{
+					Schema: map[string]*schema.Schema{
+						"subnet_id": {
+							Type:     schema.TypeString,
+							Required: true,
+							ForceNew: true,
+						},
+
+						"ip_address": {
+							Type:     schema.TypeString,
+							Optional: true,
+							Computed: true,
+							ForceNew: true,
+						},
+					},
+				},
+			},
+
 			"tags": {
 				Type:     schema.TypeSet,
 				Optional: true,
@@ -196,6 +219,11 @@ func resourceLoadBalancerV2Create(ctx context.Context, d *schema.ResourceData, m
 	// vip_sg_ids requires octavia minor version 2.29. Only set when specified.
 	if v, ok := d.GetOk("vip_sg_ids"); ok {
 		createOpts.VipSecGroupIDs = expandToStringSlice(v.(*schema.Set).List())
+	}
+
+	// additional_vips requires octavia minor version 2.26. Only set when specified.
+	if v, ok := d.GetOk("additional_vips"); ok {
+		createOpts.AdditionalVips = expandLBAdditionalVIPsV2(v.([]any))
 	}
 
 	log.Printf("[DEBUG] openstack_lb_loadbalancer_v2 create options: %#v", createOpts)
@@ -264,6 +292,7 @@ func resourceLoadBalancerV2Read(ctx context.Context, d *schema.ResourceData, met
 	d.Set("region", GetRegion(d, config))
 	d.Set("tags", lb.Tags)
 	d.Set("vip_qos_policy_id", lb.VipQosPolicyID)
+	d.Set("additional_vips", flattenLBAdditionalVIPsV2(lb.AdditionalVips))
 	d.Set("vip_sg_ids", lb.VipSecGroupIDs)
 
 	vipPortID = lb.VipPortID

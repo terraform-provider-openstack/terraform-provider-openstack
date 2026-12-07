@@ -97,6 +97,17 @@ The following arguments are supported:
 * `tags` - (Optional) A list of simple strings assigned to the loadbalancer.
     Available only for Octavia **minor version 2.5 or later**.
 
+* `additional_vips` - (Optional) A list of additional VIPs for the
+    loadbalancer, for example to have both an IPv4 and an IPv6 VIP. The subnets
+    must be on the same network as the primary VIP. Changing this creates a
+    new loadbalancer. Available only for Octavia **minor version 2.26 or
+    later**. Each entry supports:
+
+  * `subnet_id` - (Required) The ID of the subnet for the additional VIP.
+
+  * `ip_address` - (Optional) The IP address of the additional VIP. If
+        omitted, an address is allocated from the subnet.
+
 ## Attributes Reference
 
 The following attributes are exported:
@@ -117,6 +128,7 @@ The following attributes are exported:
 * `vip_sg_ids` - See Argument Reference above.
 * `tags` - See Argument Reference above.
 * `vip_qos_policy_id`: See Argument Reference above.
+* `additional_vips` - See Argument Reference above.
 
 ## Import
 
