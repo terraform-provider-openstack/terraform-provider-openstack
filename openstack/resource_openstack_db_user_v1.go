@@ -79,6 +79,7 @@ func resourceDatabaseUserV1Create(ctx context.Context, d *schema.ResourceData, m
 	instanceID := d.Get("instance_id").(string)
 
 	var usersList users.BatchCreateOpts
+
 	usersList = append(usersList, users.CreateOpts{
 		Name:      userName,
 		Password:  d.Get("password").(string),
@@ -90,6 +91,9 @@ func resourceDatabaseUserV1Create(ctx context.Context, d *schema.ResourceData, m
 	if err != nil {
 		return diag.Errorf("Error creating openstack_db_user_v1: %s", err)
 	}
+
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(fmt.Sprintf("%s/%s", instanceID, userName))
 
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"BUILD"},
@@ -104,9 +108,6 @@ func resourceDatabaseUserV1Create(ctx context.Context, d *schema.ResourceData, m
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_db_user_v1 %s to be created: %s", userName, err)
 	}
-
-	// Store the ID now
-	d.SetId(fmt.Sprintf("%s/%s", instanceID, userName))
 
 	return resourceDatabaseUserV1Read(ctx, d, meta)
 }

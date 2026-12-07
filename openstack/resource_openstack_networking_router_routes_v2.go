@@ -165,6 +165,7 @@ func resourceNetworkingRouterRoutesV2Delete(ctx context.Context, d *schema.Resou
 	opts := extraroutes.Opts{
 		Routes: &routes,
 	}
+
 	_, err = extraroutes.Remove(ctx, networkingClient, d.Id(), opts).Extract()
 	if err != nil {
 		return diag.FromErr(CheckDeleted(d, err, "Error deleting openstack_networking_router_routes_v2"))

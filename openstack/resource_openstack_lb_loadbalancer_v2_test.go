@@ -19,7 +19,7 @@ func TestAccLBV2LoadBalancer_basic(t *testing.T) {
 
 	lbProvider := "octavia"
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -34,7 +34,19 @@ func TestAccLBV2LoadBalancer_basic(t *testing.T) {
 					testAccCheckLBV2LoadBalancerExists(t.Context(), "openstack_lb_loadbalancer_v2.loadbalancer_1", &lb),
 					testAccCheckLBV2LoadBalancerHasTag(t.Context(), "openstack_lb_loadbalancer_v2.loadbalancer_1", "tag1"),
 					testAccCheckLBV2LoadBalancerTagCount(t.Context(), "openstack_lb_loadbalancer_v2.loadbalancer_1", 1),
+					resource.TestCheckResourceAttr(
+						"openstack_lb_loadbalancer_v2.loadbalancer_1", "additional_vips.#", "1"),
+					resource.TestCheckResourceAttrPair(
+						"openstack_lb_loadbalancer_v2.loadbalancer_1", "additional_vips.0.subnet_id",
+						"openstack_networking_subnet_v2.subnet_2", "id"),
+					resource.TestCheckResourceAttrSet(
+						"openstack_lb_loadbalancer_v2.loadbalancer_1", "additional_vips.0.ip_address"),
 				),
+			},
+			{
+				ResourceName:      "openstack_lb_loadbalancer_v2.loadbalancer_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccLbV2LoadBalancerConfigUpdate(lbProvider),
@@ -58,7 +70,7 @@ func TestAccLBV2LoadBalancer_secGroup(t *testing.T) {
 
 	var sg1, sg2 groups.SecGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -79,6 +91,11 @@ func TestAccLBV2LoadBalancer_secGroup(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_lb_loadbalancer_v2.loadbalancer_1", "security_group_ids.#", "1"),
 					testAccCheckLBV2LoadBalancerHasSecGroup(t.Context(), &lb, &sg1),
+					resource.TestCheckResourceAttr(
+						"openstack_lb_loadbalancer_v2.loadbalancer_1", "vip_sg_ids.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(
+						"openstack_lb_loadbalancer_v2.loadbalancer_1", "vip_sg_ids.*",
+						"openstack_networking_secgroup_v2.secgroup_1", "id"),
 				),
 			},
 			{
@@ -94,6 +111,11 @@ func TestAccLBV2LoadBalancer_secGroup(t *testing.T) {
 						"openstack_lb_loadbalancer_v2.loadbalancer_1", "security_group_ids.#", "2"),
 					testAccCheckLBV2LoadBalancerHasSecGroup(t.Context(), &lb, &sg1),
 					testAccCheckLBV2LoadBalancerHasSecGroup(t.Context(), &lb, &sg2),
+					resource.TestCheckResourceAttr(
+						"openstack_lb_loadbalancer_v2.loadbalancer_1", "vip_sg_ids.#", "1"),
+					resource.TestCheckTypeSetElemAttrPair(
+						"openstack_lb_loadbalancer_v2.loadbalancer_1", "vip_sg_ids.*",
+						"openstack_networking_secgroup_v2.secgroup_2", "id"),
 				),
 			},
 			{
@@ -108,6 +130,8 @@ func TestAccLBV2LoadBalancer_secGroup(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_lb_loadbalancer_v2.loadbalancer_1", "security_group_ids.#", "1"),
 					testAccCheckLBV2LoadBalancerHasSecGroup(t.Context(), &lb, &sg2),
+					resource.TestCheckResourceAttr(
+						"openstack_lb_loadbalancer_v2.loadbalancer_1", "vip_sg_ids.#", "0"),
 				),
 			},
 		},
@@ -117,7 +141,7 @@ func TestAccLBV2LoadBalancer_secGroup(t *testing.T) {
 func TestAccLBV2LoadBalancer_vip_network(t *testing.T) {
 	var lb loadbalancers.LoadBalancer
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -141,7 +165,7 @@ func TestAccLBV2LoadBalancer_vip_port_id(t *testing.T) {
 
 	var port ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -336,11 +360,24 @@ func testAccLbV2LoadBalancerConfigBasic(lbProvider string) string {
       network_id = openstack_networking_network_v2.network_1.id
     }
 
+    resource "openstack_networking_subnet_v2" "subnet_2" {
+      name = "subnet_2"
+      cidr = "fd12:3456:789a::/64"
+      ip_version = 6
+      ipv6_address_mode = "slaac"
+      ipv6_ra_mode = "slaac"
+      network_id = openstack_networking_network_v2.network_1.id
+    }
+
     resource "openstack_lb_loadbalancer_v2" "loadbalancer_1" {
       name = "loadbalancer_1"
       loadbalancer_provider = "%s"
       vip_subnet_id = openstack_networking_subnet_v2.subnet_1.id
 	  tags = ["tag1"]
+
+      additional_vips {
+        subnet_id = openstack_networking_subnet_v2.subnet_2.id
+      }
 
       timeouts {
         create = "15m"
@@ -364,12 +401,25 @@ func testAccLbV2LoadBalancerConfigUpdate(lbProvider string) string {
       network_id = openstack_networking_network_v2.network_1.id
     }
 
+    resource "openstack_networking_subnet_v2" "subnet_2" {
+      name = "subnet_2"
+      cidr = "fd12:3456:789a::/64"
+      ip_version = 6
+      ipv6_address_mode = "slaac"
+      ipv6_ra_mode = "slaac"
+      network_id = openstack_networking_network_v2.network_1.id
+    }
+
     resource "openstack_lb_loadbalancer_v2" "loadbalancer_1" {
       name = "loadbalancer_1_updated"
       loadbalancer_provider = "%s"
       admin_state_up = "true"
       vip_subnet_id = openstack_networking_subnet_v2.subnet_1.id
 	  tags = ["tag1", "tag2"]
+
+      additional_vips {
+        subnet_id = openstack_networking_subnet_v2.subnet_2.id
+      }
 
       timeouts {
         create = "15m"
@@ -405,6 +455,9 @@ resource "openstack_lb_loadbalancer_v2" "loadbalancer_1" {
     name = "loadbalancer_1"
     vip_subnet_id = openstack_networking_subnet_v2.subnet_1.id
     security_group_ids = [
+      openstack_networking_secgroup_v2.secgroup_1.id
+    ]
+    vip_sg_ids = [
       openstack_networking_secgroup_v2.secgroup_1.id
     ]
 
@@ -445,6 +498,9 @@ resource "openstack_lb_loadbalancer_v2" "loadbalancer_1" {
     openstack_networking_secgroup_v2.secgroup_1.id,
     openstack_networking_secgroup_v2.secgroup_2.id
   ]
+  vip_sg_ids = [
+    openstack_networking_secgroup_v2.secgroup_2.id
+  ]
 
   timeouts {
     create = "15m"
@@ -482,6 +538,7 @@ resource "openstack_lb_loadbalancer_v2" "loadbalancer_1" {
   security_group_ids = [
     openstack_networking_secgroup_v2.secgroup_2.id
   ]
+  vip_sg_ids = []
   depends_on = ["openstack_networking_secgroup_v2.secgroup_1"]
 
   timeouts {

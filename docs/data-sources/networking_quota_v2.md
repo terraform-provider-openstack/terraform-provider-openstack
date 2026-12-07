@@ -26,7 +26,6 @@ data "openstack_networking_quota_v2" "quota" {
 
 * `project_id` - (Required) The id of the project to retrieve the quota.
 
-
 ## Attributes Reference
 
 The following attributes are exported:
@@ -41,4 +40,4 @@ The following attributes are exported:
 * `security_group` - The number of allowed security groups.
 * `security_group_rule` - The number of allowed security group rules.
 * `subnet` - The number of allowed subnets.
-* `subnetpool-` - The number of allowed subnet pools.
+* `subnetpool` - The number of allowed subnet pools.

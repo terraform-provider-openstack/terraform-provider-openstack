@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccIKEPolicyVPNaaSV2_basic(t *testing.T) {
+func TestAccVPNaaSV2IKEPolicy_basic(t *testing.T) {
 	var policy ikepolicies.Policy
 
 	resource.Test(t, resource.TestCase{
@@ -35,11 +35,16 @@ func TestAccIKEPolicyVPNaaSV2_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_ike_policy_v2.policy_1", "tenant_id", &policy.TenantID),
 				),
 			},
+			{
+				ResourceName:      "openstack_vpnaas_ike_policy_v2.policy_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }
 
-func TestAccIKEPolicyVPNaaSV2_withLifetime(t *testing.T) {
+func TestAccVPNaaSV2IKEPolicy_withLifetime(t *testing.T) {
 	var policy ikepolicies.Policy
 
 	resource.Test(t, resource.TestCase{
@@ -63,7 +68,7 @@ func TestAccIKEPolicyVPNaaSV2_withLifetime(t *testing.T) {
 	})
 }
 
-func TestAccIKEPolicyVPNaaSV2_Update(t *testing.T) {
+func TestAccVPNaaSV2IKEPolicy_Update(t *testing.T) {
 	var policy ikepolicies.Policy
 
 	resource.Test(t, resource.TestCase{
@@ -95,7 +100,7 @@ func TestAccIKEPolicyVPNaaSV2_Update(t *testing.T) {
 	})
 }
 
-func TestAccIKEPolicyVPNaaSV2_withLifetimeUpdate(t *testing.T) {
+func TestAccVPNaaSV2IKEPolicy_withLifetimeUpdate(t *testing.T) {
 	var policy ikepolicies.Policy
 
 	resource.Test(t, resource.TestCase{

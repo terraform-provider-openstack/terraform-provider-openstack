@@ -22,7 +22,7 @@ func TestAccNetworkingV2SecGroupRule_basic(t *testing.T) {
 
 	var secgroupRule2 rules.SecGroupRule
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -47,6 +47,11 @@ func TestAccNetworkingV2SecGroupRule_basic(t *testing.T) {
 						"openstack_networking_secgroup_rule_v2.secgroup_rule_2", "description", ""),
 				),
 			},
+			{
+				ResourceName:      "openstack_networking_secgroup_rule_v2.secgroup_rule_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }
@@ -56,7 +61,7 @@ func TestAccNetworkingV2SecGroupRule_lowerCaseCIDR(t *testing.T) {
 
 	var secgroupRule1 rules.SecGroupRule
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -84,7 +89,7 @@ func TestAccNetworkingV2SecGroupRule_timeout(t *testing.T) {
 
 	var secgroup2 groups.SecGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -144,7 +149,7 @@ func TestAccNetworkingV2SecGroupRule_protocols(t *testing.T) {
 
 	var secgroupRuleVrrp rules.SecGroupRule
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -240,7 +245,7 @@ func TestAccNetworkingV2SecGroupRule_numericProtocol(t *testing.T) {
 
 	var secgroupRule1 rules.SecGroupRule
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -266,7 +271,7 @@ func TestAccNetworkingV2SecGroupRule_numericProtocol(t *testing.T) {
 func TestAccNetworkingV2SecGroupRule_addressgroup(t *testing.T) {
 	var addressGroup addressgroups.AddressGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

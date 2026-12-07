@@ -37,6 +37,12 @@ func TestAccIdentityV3Ec2Credential_basic(t *testing.T) {
 						"openstack_identity_ec2_credential_v3.ec2_cred_1", "user_id"),
 				),
 			},
+			{
+				ResourceName:            "openstack_identity_ec2_credential_v3.ec2_cred_1",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"secret", "project_id"},
+			},
 		},
 	})
 }

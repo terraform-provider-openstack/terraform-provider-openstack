@@ -13,7 +13,7 @@ Manages a V3 User resource within OpenStack Keystone.
 
 ~> **Note:** All arguments including the user password will be stored in the
 raw state as plain-text. [Read more about sensitive data in
-state](https://www.terraform.io/docs/language/state/sensitive-data.html).
+state](https://developer.hashicorp.com/terraform/language/manage-sensitive-data).
 
 ~> **Note:** You _must_ have admin privileges in your OpenStack cloud to use
 this resource.
@@ -31,6 +31,45 @@ resource "openstack_identity_user_v3" "user_1" {
   description        = "A user"
 
   password = "password123"
+
+  ignore_change_password_upon_first_use = true
+
+  multi_factor_auth_enabled = true
+
+  multi_factor_auth_rule {
+    rule = ["password", "totp"]
+  }
+
+  multi_factor_auth_rule {
+    rule = ["password"]
+  }
+
+  extra = {
+    email = "user_1@foobar.com"
+  }
+}
+```
+
+Example with ephemerals using `password_wo` attribute
+
+```hcl
+resource "openstack_identity_project_v3" "project_1" {
+  name = "project_1"
+}
+
+ephemeral "random_password" "password" {
+  length           = 16
+  special          = true
+  override_special = "!#$%&*()-_=+[]{}<>:?"
+}
+
+resource "openstack_identity_user_v3" "user_1" {
+  default_project_id = openstack_identity_project_v3.project_1.id
+  name               = "user_1"
+  description        = "A user"
+
+  password_wo = "${ephemeral.random_password.password.result}"
+  password_wo_version = 1
 
   ignore_change_password_upon_first_use = true
 
@@ -86,6 +125,10 @@ The following arguments are supported:
 
 * `password` - (Optional) The password for the user.
 
+* `password_wo` - (Optional) The password using write only semantics in order to not be persisted in the state
+
+* `password_wo_version` - (Optional) Used in combination to the `password_wo` to persist the password version in the state, if changed will update the password of the user on Openstack
+
 * `region` - (Optional) The region in which to obtain the V3 Keystone client.
     If omitted, the `region` argument of the provider is used. Changing this
     creates a new User.
@@ -105,6 +148,6 @@ The following attributes are exported:
 
 Users can be imported using the `id`, e.g.
 
-```
-$ terraform import openstack_identity_user_v3.user_1 89c60255-9bd6-460c-822a-e2b959ede9d2
+```shell
+terraform import openstack_identity_user_v3.user_1 89c60255-9bd6-460c-822a-e2b959ede9d2
 ```

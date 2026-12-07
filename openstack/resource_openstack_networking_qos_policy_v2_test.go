@@ -14,7 +14,7 @@ import (
 func TestAccNetworkingV2QoSPolicyBasic(t *testing.T) {
 	var policy policies.Policy
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -32,6 +32,11 @@ func TestAccNetworkingV2QoSPolicyBasic(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_networking_qos_policy_v2.qos_policy_1", "description", "terraform qos policy acceptance test"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_qos_policy_v2.qos_policy_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccNetworkingV2QoSPolicyUpdate,

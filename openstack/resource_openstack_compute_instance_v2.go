@@ -430,6 +430,7 @@ func resourceComputeInstanceV2() *schema.Resource {
 					if err := d.Clear("network"); err != nil {
 						return err
 					}
+
 					if err := d.Clear("security_groups"); err != nil {
 						return err
 					}

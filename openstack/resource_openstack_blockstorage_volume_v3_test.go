@@ -4,10 +4,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
+	"os"
 	"regexp"
 	"testing"
+	"time"
 
+	"github.com/gophercloud/gophercloud/v2"
+	"github.com/gophercloud/gophercloud/v2/openstack/blockstorage/v3/backups"
 	"github.com/gophercloud/gophercloud/v2/openstack/blockstorage/v3/volumes"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -15,7 +21,7 @@ import (
 func TestAccBlockStorageV3Volume_basic(t *testing.T) {
 	var volume volumes.Volume
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -35,6 +41,11 @@ func TestAccBlockStorageV3Volume_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_blockstorage_volume_v3.volume_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccBlockStorageV3VolumeUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckBlockStorageV3VolumeExists(t.Context(), "openstack_blockstorage_volume_v3.volume_1", &volume),
@@ -50,7 +61,7 @@ func TestAccBlockStorageV3Volume_basic(t *testing.T) {
 }
 
 func TestAccBlockStorageV3Volume_online_resize(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -80,7 +91,7 @@ func TestAccBlockStorageV3Volume_online_resize(t *testing.T) {
 func TestAccBlockStorageV3Volume_image(t *testing.T) {
 	var volume volumes.Volume
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -96,6 +107,11 @@ func TestAccBlockStorageV3Volume_image(t *testing.T) {
 						"openstack_blockstorage_volume_v3.volume_1", "name", "volume_1"),
 				),
 			},
+			{
+				ResourceName:      "openstack_blockstorage_volume_v3.volume_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }
@@ -103,7 +119,7 @@ func TestAccBlockStorageV3Volume_image(t *testing.T) {
 func TestAccBlockStorageV3Volume_timeout(t *testing.T) {
 	var volume volumes.Volume
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -124,7 +140,7 @@ func TestAccBlockStorageV3Volume_timeout(t *testing.T) {
 func TestAccBlockStorageV3Volume_attachment(t *testing.T) {
 	var volume volumes.Volume
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -143,23 +159,30 @@ func TestAccBlockStorageV3Volume_attachment(t *testing.T) {
 	})
 }
 
-// Test fails as devstack does not configure backup service properly
-// It can be tested locally by creating a backup from a volume first
-// and then exporting its ID to `OS_BACKUP_ID` env var.
 func TestAccBlockStorageV3VolumeFromBackup(t *testing.T) {
 	var volume volumes.Volume
 
-	resource.Test(t, resource.TestCase{
+	var backupID string
+
+	// The backup has to exist before the config is built, so run the
+	// prechecks first to avoid creating it for skipped runs.
+	if os.Getenv("TF_ACC") != "" {
+		testAccPreCheck(t)
+		testAccPreCheckNonAdminOnly(t)
+
+		backupID = testAccBlockStorageV3CreateBackup(t)
+	}
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
-			t.Skip("Currently Cinder Backup is not configured properly on GH-A devstack")
 		},
 		ProviderFactories: testAccProviders,
 		CheckDestroy:      testAccCheckBlockStorageV3VolumeDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccBlockStorageV3VolumeFromBackup(),
+				Config: testAccBlockStorageV3VolumeFromBackup(backupID),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckBlockStorageV3VolumeExists(t.Context(), "openstack_blockstorage_volume_v3.volume_1", &volume),
 					resource.TestCheckResourceAttr(
@@ -167,6 +190,104 @@ func TestAccBlockStorageV3VolumeFromBackup(t *testing.T) {
 				),
 			},
 		},
+	})
+}
+
+// testAccBlockStorageV3CreateBackup creates a volume and a backup of it, and
+// registers their deletion as a test cleanup. It returns the backup ID.
+func testAccBlockStorageV3CreateBackup(t *testing.T) string {
+	t.Helper()
+
+	ctx := t.Context()
+
+	config, err := testAccAuthFromEnv(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	client, err := config.BlockStorageV3Client(ctx, osRegionName)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	volume, err := volumes.Create(ctx, client, volumes.CreateOpts{
+		Size: 1,
+		Name: acctest.RandomWithPrefix("tf-acc-volume"),
+	}, nil).Extract()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var backupID string
+
+	t.Cleanup(func() {
+		// t.Context() is canceled before cleanups run.
+		ctx, cancel := context.WithTimeout(context.WithoutCancel(t.Context()), 5*time.Minute)
+		defer cancel()
+
+		if backupID != "" {
+			err := backups.Delete(ctx, client, backupID).ExtractErr()
+			if err != nil && !gophercloud.ResponseCodeIs(err, http.StatusNotFound) {
+				t.Errorf("Error deleting backup %s: %s", backupID, err)
+			}
+
+			err = testAccBlockStorageV3BackupWaitForDelete(ctx, client, backupID)
+			if err != nil {
+				t.Errorf("Error waiting for backup %s to be deleted: %s", backupID, err)
+			}
+		}
+
+		err := volumes.Delete(ctx, client, volume.ID, nil).ExtractErr()
+		if err != nil && !gophercloud.ResponseCodeIs(err, http.StatusNotFound) {
+			t.Errorf("Error deleting volume %s: %s", volume.ID, err)
+		}
+	})
+
+	waitCtx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	defer cancel()
+
+	err = volumes.WaitForStatus(waitCtx, client, volume.ID, "available")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	backup, err := backups.Create(ctx, client, backups.CreateOpts{
+		VolumeID: volume.ID,
+		Name:     acctest.RandomWithPrefix("tf-acc-backup"),
+	}).Extract()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	backupID = backup.ID
+
+	err = gophercloud.WaitFor(waitCtx, func(ctx context.Context) (bool, error) {
+		b, err := backups.Get(ctx, client, backupID).Extract()
+		if err != nil {
+			return false, err
+		}
+
+		if b.Status == "error" {
+			return false, fmt.Errorf("backup %s went into error status", backupID)
+		}
+
+		return b.Status == "available", nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return backupID
+}
+
+func testAccBlockStorageV3BackupWaitForDelete(ctx context.Context, client *gophercloud.ServiceClient, id string) error {
+	return gophercloud.WaitFor(ctx, func(ctx context.Context) (bool, error) {
+		_, err := backups.Get(ctx, client, id).Extract()
+		if gophercloud.ResponseCodeIs(err, http.StatusNotFound) {
+			return true, nil
+		}
+
+		return false, err
 	})
 }
 
@@ -336,7 +457,7 @@ resource "openstack_compute_volume_attach_v2" "va_1" {
   instance_id = openstack_compute_instance_v2.basic.id
   volume_id   = openstack_blockstorage_volume_v3.volume_1.id
 }
-`, osFlavorName, osImageID)
+`, osFlavorName, osImageName)
 }
 
 func testAccBlockStorageV3VolumeOnlineResizeUpdate() string {
@@ -358,7 +479,7 @@ resource "openstack_compute_volume_attach_v2" "va_1" {
   instance_id = openstack_compute_instance_v2.basic.id
   volume_id   = openstack_blockstorage_volume_v3.volume_1.id
 }
-`, osFlavorName, osImageID)
+`, osFlavorName, osImageName)
 }
 
 const testAccBlockStorageV3VolumeUpdate = `
@@ -418,14 +539,14 @@ resource "openstack_compute_volume_attach_v2" "va_1" {
 `, osNetworkID)
 }
 
-func testAccBlockStorageV3VolumeFromBackup() string {
+func testAccBlockStorageV3VolumeFromBackup(backupID string) string {
 	return fmt.Sprintf(`
 resource "openstack_blockstorage_volume_v3" "volume_1" {
   name = "volume_1"
   backup_id = "%s"
   size = 2
 }
-`, osBackupID)
+`, backupID)
 }
 
 func testAccBlockStorageV3VolumeRetype() string {

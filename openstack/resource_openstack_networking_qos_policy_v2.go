@@ -131,6 +131,9 @@ func resourceNetworkingQoSPolicyV2Create(ctx context.Context, d *schema.Resource
 		return diag.Errorf("Error creating openstack_networking_qos_policy_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(p.ID)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_qos_policy_v2 %s to become available.", p.ID)
 
 	stateConf := &retry.StateChangeConf{
@@ -145,8 +148,6 @@ func resourceNetworkingQoSPolicyV2Create(ctx context.Context, d *schema.Resource
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_qos_policy_v2 %s to become available: %s", p.ID, err)
 	}
-
-	d.SetId(p.ID)
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {

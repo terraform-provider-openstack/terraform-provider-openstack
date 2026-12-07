@@ -13,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccBlockstorageV3VolumeTypeAccess_basic(t *testing.T) {
+func TestAccBlockStorageV3VolumeTypeAccess_basic(t *testing.T) {
 	var project projects.Project
 
 	projectName := "ACCPTTEST-" + acctest.RandString(5)
@@ -22,7 +22,7 @@ func TestAccBlockstorageV3VolumeTypeAccess_basic(t *testing.T) {
 
 	vtName := "ACCPTTEST-" + acctest.RandString(5)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -41,6 +41,11 @@ func TestAccBlockstorageV3VolumeTypeAccess_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPtr(
 						"openstack_blockstorage_volume_type_access_v3.volume_type_access", "volume_type_id", &vt.ID),
 				),
+			},
+			{
+				ResourceName:      "openstack_blockstorage_volume_type_access_v3.volume_type_access",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})

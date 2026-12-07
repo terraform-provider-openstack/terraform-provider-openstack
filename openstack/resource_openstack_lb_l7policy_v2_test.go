@@ -15,7 +15,7 @@ import (
 func TestAccLBV2L7Policy_basic(t *testing.T) {
 	var l7Policy l7policies.L7Policy
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -40,6 +40,11 @@ func TestAccLBV2L7Policy_basic(t *testing.T) {
 						"openstack_lb_l7policy_v2.l7policy_1", "listener_id",
 						regexp.MustCompile("^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-4[a-fA-F0-9]{3}-[8|9|aA|bB][a-fA-F0-9]{3}-[a-fA-F0-9]{12}$")),
 				),
+			},
+			{
+				ResourceName:      "openstack_lb_l7policy_v2.l7policy_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccCheckLbV2L7PolicyConfigUpdate1(),

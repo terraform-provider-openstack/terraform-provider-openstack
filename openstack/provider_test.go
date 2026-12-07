@@ -5,18 +5,18 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/gophercloud/gophercloud/v2"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/terraform-provider-openstack/terraform-provider-openstack/v3/openstack/internal/pathorcontents"
 	"github.com/terraform-provider-openstack/utils/v2/auth"
 	"github.com/terraform-provider-openstack/utils/v2/mutexkv"
 )
 
 var (
-	osBackupID                   = os.Getenv("OS_BACKUP_ID")
 	osDBEnvironment              = os.Getenv("OS_DB_ENVIRONMENT")
 	osDBDatastoreVersion         = os.Getenv("OS_DB_DATASTORE_VERSION")
 	osDBDatastoreType            = os.Getenv("OS_DB_DATASTORE_TYPE")
@@ -41,10 +41,12 @@ var (
 	osVpnEnvironment             = os.Getenv("OS_VPN_ENVIRONMENT")
 	osBgpVpnEnvironment          = os.Getenv("OS_BGPVPN_ENVIRONMENT")
 	osContainerInfraEnvironment  = os.Getenv("OS_CONTAINER_INFRA_ENVIRONMENT")
+	osMagnumClusterEnvironment   = os.Getenv("OS_MAGNUM_CLUSTER_ENVIRONMENT")
 	osSfsEnvironment             = os.Getenv("OS_SFS_ENVIRONMENT")
 	osTransparentVlanEnvironment = os.Getenv("OS_TRANSPARENT_VLAN_ENVIRONMENT")
 	osKeymanagerEnvironment      = os.Getenv("OS_KEYMANAGER_ENVIRONMENT")
 	osHypervisorEnvironment      = os.Getenv("OS_HYPERVISOR_HOSTNAME")
+	osComputeHostEnvironment     = os.Getenv("OS_COMPUTE_HOST")
 	osPortForwardingEnvironment  = os.Getenv("OS_PORT_FORWARDING_ENVIRONMENT")
 	osTaaSEnvironment            = os.Getenv("OS_TAAS_ENVIRONMENT")
 	osWorkflowEnvironment        = os.Getenv("OS_WORKFLOW_ENVIRONMENT")
@@ -52,6 +54,23 @@ var (
 	osMagnumHTTPSProxy           = os.Getenv("OS_MAGNUM_HTTPS_PROXY")
 	osMagnumNoProxy              = os.Getenv("OS_MAGNUM_NO_PROXY")
 	osMagnumLabels               = os.Getenv("OS_MAGNUM_LABELS")
+	osImageSourceURL             = testGetenvDefault("OS_IMAGE_SOURCE_URL", defaultImageSourceURL)
+	osImageSourceURLXZ           = testGetenvDefault("OS_IMAGE_SOURCE_URL_XZ", defaultImageSourceURLXZ)
+	osImageSourceURLZST          = testGetenvDefault("OS_IMAGE_SOURCE_URL_ZST", defaultImageSourceURLZST)
+)
+
+// Images downloaded by the image acceptance tests when the matching
+// OS_IMAGE_SOURCE_URL* variable is not set.
+const (
+	// Small qcow2 image used by most image tests.
+	defaultImageSourceURL = "https://github.com/cirros-dev/cirros/releases/download/0.6.3/cirros-0.6.3-x86_64-disk.img"
+
+	// xz- and zstd-compressed raw images for the "decompress" tests. Keep these
+	// small: they are decompressed on the runner and uploaded to Glance. Since
+	// Talos v1.8.0 the OpenStack image is no longer a GitHub release asset, so
+	// these are the last releases that published it in each format.
+	defaultImageSourceURLXZ  = "https://github.com/siderolabs/talos/releases/download/v1.6.6/openstack-amd64.raw.xz"
+	defaultImageSourceURLZST = "https://github.com/siderolabs/talos/releases/download/v1.8.0-alpha.1/openstack-amd64.raw.zst"
 )
 
 var (
@@ -193,6 +212,14 @@ func testAccPreCheckContainerInfra(t *testing.T) {
 	}
 }
 
+// testAccPreCheckContainerInfraCluster skips tests that deploy a Magnum
+// cluster, which does not work on the GitHub Actions devstack yet.
+func testAccPreCheckContainerInfraCluster(t *testing.T) {
+	if osMagnumClusterEnvironment == "" {
+		t.Skip("OS_MAGNUM_CLUSTER_ENVIRONMENT is not set; skipping tests that deploy a Magnum cluster")
+	}
+}
+
 func testAccPreCheckSFS(t *testing.T) {
 	testAccPreCheckRequiredEnvVars(t)
 
@@ -267,24 +294,72 @@ func testAccPreCheckHypervisor(t *testing.T) {
 	}
 }
 
+func testAccPreCheckComputeHost(t *testing.T) {
+	if osComputeHostEnvironment == "" {
+		t.Skip("OS_COMPUTE_HOST must be set for aggregate host tests")
+	}
+}
+
 func TestUnitProvider(t *testing.T) {
 	if err := Provider().InternalValidate(); err != nil {
 		t.Fatalf("err: %s", err)
 	}
 }
 
-// Steps for configuring OpenStack with SSL validation are here:
-// https://github.com/hashicorp/terraform/pull/6279#issuecomment-219020144
-func TestAccProvider_caCertFile(t *testing.T) {
+// The SSL tests configure the provider through a real Terraform run, so
+// Configure sees the same raw config as in production, and read a data source
+// to make sure the provider can authenticate.
+func testAccPreCheckSSL(t *testing.T, envVars ...string) {
+	t.Helper()
+
 	if os.Getenv("TF_ACC") == "" || os.Getenv("OS_SSL_TESTS") == "" {
 		t.Skip("TF_ACC or OS_SSL_TESTS not set, skipping OpenStack SSL test.")
 	}
 
-	if os.Getenv("OS_CACERT") == "" {
-		t.Skip("OS_CACERT is not set; skipping OpenStack CA test.")
+	for _, v := range envVars {
+		if os.Getenv(v) == "" {
+			t.Skipf("%s is not set, skipping OpenStack SSL test.", v)
+		}
+	}
+}
+
+func testAccProviderSSL(t *testing.T, providerArgs map[string]string) {
+	t.Helper()
+
+	var args strings.Builder
+
+	for k, v := range providerArgs {
+		fmt.Fprintf(&args, "  %s = %q\n", k, v)
 	}
 
-	p := Provider()
+	resource.Test(t, resource.TestCase{
+		// testAccPreCheck needs images, networks and flavors, which the
+		// Keystone-only TLS job doesn't have.
+		PreCheck: func() {
+			if os.Getenv("OS_AUTH_URL") == "" {
+				t.Fatal("OS_AUTH_URL must be set for acceptance tests")
+			}
+		},
+		ProviderFactories: testAccProviders,
+		Steps: []resource.TestStep{
+			{
+				Config: fmt.Sprintf(`
+provider "openstack" {
+%s}
+
+data "openstack_identity_auth_scope_v3" "scope" {
+  name = "ssl"
+}
+`, args.String()),
+				Check: resource.TestCheckResourceAttrSet(
+					"data.openstack_identity_auth_scope_v3.scope", "user_id"),
+			},
+		},
+	})
+}
+
+func TestAccProvider_caCertFile(t *testing.T) {
+	testAccPreCheckSSL(t, "OS_CACERT")
 
 	caFile, err := envVarFile("OS_CACERT")
 	if err != nil {
@@ -292,88 +367,47 @@ func TestAccProvider_caCertFile(t *testing.T) {
 	}
 	defer os.Remove(caFile)
 
-	raw := map[string]any{
+	testAccProviderSSL(t, map[string]string{
 		"cacert_file": caFile,
-	}
-
-	diag := p.Configure(t.Context(), terraform.NewResourceConfigRaw(raw))
-	if diag != nil {
-		t.Fatalf("Unexpected err when specifying OpenStack CA by file: %v", diag)
-	}
+	})
 }
 
 func TestAccProvider_caCertString(t *testing.T) {
-	if os.Getenv("TF_ACC") == "" || os.Getenv("OS_SSL_TESTS") == "" {
-		t.Skip("TF_ACC or OS_SSL_TESTS not set, skipping OpenStack SSL test.")
-	}
-
-	if os.Getenv("OS_CACERT") == "" {
-		t.Skip("OS_CACERT is not set; skipping OpenStack CA test.")
-	}
-
-	p := Provider()
+	testAccPreCheckSSL(t, "OS_CACERT")
 
 	caContents, err := envVarContents("OS_CACERT")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	raw := map[string]any{
+	testAccProviderSSL(t, map[string]string{
 		"cacert_file": caContents,
-	}
-
-	diag := p.Configure(t.Context(), terraform.NewResourceConfigRaw(raw))
-	if diag != nil {
-		t.Fatalf("Unexpected err when specifying OpenStack CA by string: %v", diag)
-	}
+	})
 }
 
 func TestAccProvider_clientCertFile(t *testing.T) {
-	if os.Getenv("TF_ACC") == "" || os.Getenv("OS_SSL_TESTS") == "" {
-		t.Skip("TF_ACC or OS_SSL_TESTS not set, skipping OpenStack SSL test.")
-	}
-
-	if os.Getenv("OS_CERT") == "" || os.Getenv("OS_KEY") == "" {
-		t.Skip("OS_CERT or OS_KEY is not set; skipping OpenStack client SSL auth test.")
-	}
-
-	p := Provider()
+	testAccPreCheckSSL(t, "OS_CERT", "OS_KEY")
 
 	certFile, err := envVarFile("OS_CERT")
 	if err != nil {
 		t.Fatal(err)
 	}
-
 	defer os.Remove(certFile)
 
 	keyFile, err := envVarFile("OS_KEY")
 	if err != nil {
 		t.Fatal(err)
 	}
-
 	defer os.Remove(keyFile)
 
-	raw := map[string]any{
+	testAccProviderSSL(t, map[string]string{
 		"cert": certFile,
 		"key":  keyFile,
-	}
-
-	diag := p.Configure(t.Context(), terraform.NewResourceConfigRaw(raw))
-	if diag != nil {
-		t.Fatalf("Unexpected err when specifying OpenStack Client keypair by file: %v", diag)
-	}
+	})
 }
 
 func TestAccProvider_clientCertString(t *testing.T) {
-	if os.Getenv("TF_ACC") == "" || os.Getenv("OS_SSL_TESTS") == "" {
-		t.Skip("TF_ACC or OS_SSL_TESTS not set, skipping OpenStack SSL test.")
-	}
-
-	if os.Getenv("OS_CERT") == "" || os.Getenv("OS_KEY") == "" {
-		t.Skip("OS_CERT or OS_KEY is not set; skipping OpenStack client SSL auth test.")
-	}
-
-	p := Provider()
+	testAccPreCheckSSL(t, "OS_CERT", "OS_KEY")
 
 	certContents, err := envVarContents("OS_CERT")
 	if err != nil {
@@ -385,15 +419,10 @@ func TestAccProvider_clientCertString(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	raw := map[string]any{
+	testAccProviderSSL(t, map[string]string{
 		"cert": certContents,
 		"key":  keyContents,
-	}
-
-	diag := p.Configure(t.Context(), terraform.NewResourceConfigRaw(raw))
-	if diag != nil {
-		t.Fatalf("Unexpected err when specifying OpenStack Client keypair by contents: %v", diag)
-	}
+	})
 }
 
 func envVarContents(varName string) (string, error) {
@@ -495,4 +524,12 @@ func testGetenvBool(env string) bool {
 	ret, _ := strconv.ParseBool(os.Getenv(env))
 
 	return ret
+}
+
+func testGetenvDefault(env, def string) string {
+	if v := os.Getenv(env); v != "" {
+		return v
+	}
+
+	return def
 }

@@ -83,8 +83,12 @@ The following arguments are supported:
     existing network.
 
 * `external` - (Optional) Specifies whether the network resource has the
-    external routing facility. Valid values are true and false. Defaults to
-    false. Changing this updates the external attribute of the existing network.
+    external routing facility. Valid values are true and false. If not set,
+    the value reported by Neutron is used (false for new networks). Changing
+    this updates the external attribute of the existing network. Don't set
+    this when sharing the network as external with specific projects using an
+    `access_as_external` `openstack_networking_rbac_policy_v2`, see the
+    note there.
 
 * `tenant_id` - (Optional) The owner of the network. Required if admin wants to
     create a network for another tenant. Changing this creates a new network.
@@ -126,7 +130,7 @@ The following arguments are supported:
     extension is enabled. The `dns_domain` of a network in conjunction with the
     `dns_name` attribute of its ports will be published in an external DNS
     service when Neutron is configured to integrate with such a service.
-    
+
 * `qos_policy_id` - (Optional) Reference to the associated QoS policy.
 
 The `segments` block supports:
@@ -161,6 +165,6 @@ The following attributes are exported:
 
 Networks can be imported using the `id`, e.g.
 
-```
-$ terraform import openstack_networking_network_v2.network_1 d90ce693-5ccf-4136-a0ed-152ce412b6b9
+```shell
+terraform import openstack_networking_network_v2.network_1 d90ce693-5ccf-4136-a0ed-152ce412b6b9
 ```

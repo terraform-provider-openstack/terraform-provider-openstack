@@ -25,8 +25,8 @@ resource "openstack_dns_zone_v2" "example_zone" {
 }
 
 resource "openstack_dns_transfer_request_v2" "request_1" {
-  zone_id           = openstack_dns_zone_v2.example_zone.id
-  description       = "a transfer request"
+  zone_id     = openstack_dns_zone_v2.example_zone.id
+  description = "a transfer request"
 }
 ```
 
@@ -36,7 +36,7 @@ The following arguments are supported:
 
 * `region` - (Optional) The region in which to obtain the V2 DNS client.
   If omitted, the `region` argument of the provider is used.
-  Changing this creates a new DNS zone zone transfer accept.
+  Changing this creates a new DNS zone transfer request.
 
 * `zone_id` - (Required) The ID of the zone for which to create the transfer
   request.
@@ -66,6 +66,6 @@ The following attributes are exported:
 
 This resource can be imported by specifying the transferRequest ID:
 
-```
-$ terraform import openstack_dns_transfer_request_v2.request_1 request_id
+```shell
+terraform import openstack_dns_transfer_request_v2.request_1 request_id
 ```

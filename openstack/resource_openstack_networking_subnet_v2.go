@@ -246,6 +246,7 @@ func resourceNetworkingSubnetV2Create(ctx context.Context, d *schema.ResourceDat
 	// Set CIDR if provided. Check if inferred subnet would match the provided cidr.
 	if v, ok := d.GetOk("cidr"); ok {
 		cidr := v.(string)
+
 		_, netAddr, err := net.ParseCIDR(cidr)
 		if err != nil {
 			return diag.Errorf("Invalid CIDR %s: %s", cidr, err)
@@ -291,6 +292,9 @@ func resourceNetworkingSubnetV2Create(ctx context.Context, d *schema.ResourceDat
 		return diag.Errorf("Error creating openstack_networking_subnet_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(s.ID)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_subnet_v2 %s to become available", s.ID)
 	stateConf := &retry.StateChangeConf{
 		Target:     []string{"ACTIVE"},
@@ -304,8 +308,6 @@ func resourceNetworkingSubnetV2Create(ctx context.Context, d *schema.ResourceDat
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_subnet_v2 %s to become available: %s", s.ID, err)
 	}
-
-	d.SetId(s.ID)
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {
@@ -491,10 +493,12 @@ func resourceNetworkingSubnetV2Delete(ctx context.Context, d *schema.ResourceDat
 		return diag.Errorf("Error creating OpenStack networking client: %s", err)
 	}
 
+	var lastConflict error
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"ACTIVE"},
 		Target:     []string{"DELETED"},
-		Refresh:    networkingSubnetV2StateRefreshFuncDelete(ctx, networkingClient, d.Id()),
+		Refresh:    networkingSubnetV2StateRefreshFuncDelete(ctx, networkingClient, d.Id(), &lastConflict),
 		Timeout:    d.Timeout(schema.TimeoutDelete),
 		Delay:      0,
 		MinTimeout: 3 * time.Second,
@@ -502,7 +506,7 @@ func resourceNetworkingSubnetV2Delete(ctx context.Context, d *schema.ResourceDat
 
 	_, err = stateConf.WaitForStateContext(ctx)
 	if err != nil {
-		return diag.Errorf("Error waiting for openstack_networking_subnet_v2 %s to become deleted: %s", d.Id(), err)
+		return diag.Errorf("Error waiting for openstack_networking_subnet_v2 %s to become deleted: %s", d.Id(), subnetDeleteWaitError(err, lastConflict))
 	}
 
 	return nil

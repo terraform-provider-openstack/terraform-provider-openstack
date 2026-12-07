@@ -245,6 +245,9 @@ func resourceDatabaseInstanceV1Create(ctx context.Context, d *schema.ResourceDat
 		return diag.Errorf("Error creating openstack_db_instance_v1: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(instance.ID)
+
 	// Wait for the instance to become available.
 	log.Printf("[DEBUG] Waiting for openstack_db_instance_v1 %s to become available", instance.ID)
 
@@ -271,9 +274,6 @@ func resourceDatabaseInstanceV1Create(ctx context.Context, d *schema.ResourceDat
 				configuration, instance.ID, err)
 		}
 	}
-
-	// Store the ID now
-	d.SetId(instance.ID)
 
 	return resourceDatabaseInstanceV1Read(ctx, d, meta)
 }

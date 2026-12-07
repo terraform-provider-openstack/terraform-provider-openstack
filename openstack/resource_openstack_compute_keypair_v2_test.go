@@ -8,14 +8,17 @@ import (
 	"testing"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/compute/v2/keypairs"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 func TestAccComputeV2Keypair_basic(t *testing.T) {
+	name := acctest.RandomWithPrefix("tf-acc-kp")
+
 	var keypair keypairs.KeyPair
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -24,22 +27,30 @@ func TestAccComputeV2Keypair_basic(t *testing.T) {
 		CheckDestroy:      testAccCheckComputeV2KeypairDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccComputeV2KeypairBasic,
+				Config: testAccComputeV2KeypairBasic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckComputeV2KeypairExists(t.Context(), "openstack_compute_keypair_v2.kp_1", &keypair),
 				),
+			},
+			{
+				ResourceName:            "openstack_compute_keypair_v2.kp_1",
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"private_key", "user_id"},
 			},
 		},
 	})
 }
 
 func TestAccComputeV2Keypair_generatePrivate(t *testing.T) {
+	name := acctest.RandomWithPrefix("tf-acc-kp")
+
 	var keypair keypairs.KeyPair
 
 	fingerprintRe := regexp.MustCompile(`[a-f0-9:]+`)
 	privateKeyRe := regexp.MustCompile(`.*BEGIN RSA PRIVATE KEY.*`)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -48,7 +59,7 @@ func TestAccComputeV2Keypair_generatePrivate(t *testing.T) {
 		CheckDestroy:      testAccCheckComputeV2KeypairDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccComputeV2KeypairGeneratePrivate,
+				Config: testAccComputeV2KeypairGeneratePrivate(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckComputeV2KeypairExists(t.Context(), "openstack_compute_keypair_v2.kp_1", &keypair),
 					resource.TestMatchResourceAttr(
@@ -118,15 +129,19 @@ func testAccCheckComputeV2KeypairExists(ctx context.Context, n string, kp *keypa
 	}
 }
 
-const testAccComputeV2KeypairBasic = `
+func testAccComputeV2KeypairBasic(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_compute_keypair_v2" "kp_1" {
-  name = "kp_1"
+  name = "%[1]s"
   public_key = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDAjpC1hwiOCCmKEWxJ4qzTTsJbKzndLo1BCz5PcwtUnflmU+gHJtWMZKpuEGVi29h0A/+ydKek1O18k10Ff+4tyFjiHDQAT9+OfgWf7+b1yK+qDip3X1C0UPMbwHlTfSGWLGZquwhvEFx9k3h/M+VtMvwR1lJ9LUyTAImnNjWG7TAIPmui30HvM2UiFEmqkr4ijq45MyX2+fLIePLRIFuu1p4whjHAQYufqyno3BS48icQb4p6iVEZPo4AE2o9oIyQvj2mx4dk5Y8CgSETOZTYDOR3rU2fZTRDRgPJDH9FWvQjF5tA0p3d9CoWWd2s6GKKbfoUIi8R/Db1BSPJwkqB jrp-hp-pc"
 }
-`
-
-const testAccComputeV2KeypairGeneratePrivate = `
-resource "openstack_compute_keypair_v2" "kp_1" {
-  name = "kp_1"
+`, name)
 }
-`
+
+func testAccComputeV2KeypairGeneratePrivate(name string) string {
+	return fmt.Sprintf(`
+resource "openstack_compute_keypair_v2" "kp_1" {
+  name = "%[1]s"
+}
+`, name)
+}

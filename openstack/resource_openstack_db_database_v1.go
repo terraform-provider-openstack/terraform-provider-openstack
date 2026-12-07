@@ -60,6 +60,7 @@ func resourceDatabaseDatabaseV1Create(ctx context.Context, d *schema.ResourceDat
 	instanceID := d.Get("instance_id").(string)
 
 	var dbs databases.BatchCreateOpts
+
 	dbs = append(dbs, databases.CreateOpts{
 		Name: dbName,
 	})
@@ -78,6 +79,9 @@ func resourceDatabaseDatabaseV1Create(ctx context.Context, d *schema.ResourceDat
 		return diag.Errorf("Error creating openstack_db_database_v1 %s on %s: %s", dbName, instanceID, err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(fmt.Sprintf("%s/%s", instanceID, dbName))
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"BUILD"},
 		Target:     []string{"ACTIVE"},
@@ -91,9 +95,6 @@ func resourceDatabaseDatabaseV1Create(ctx context.Context, d *schema.ResourceDat
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_db_database_v1 %s on %s to become ready: %s", dbName, instanceID, err)
 	}
-
-	// Store the ID now
-	d.SetId(fmt.Sprintf("%s/%s", instanceID, dbName))
 
 	return resourceDatabaseDatabaseV1Read(ctx, d, meta)
 }

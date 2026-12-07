@@ -57,14 +57,10 @@ are exported:
 * `availability_zone_hints` - The availability zone that is used to make router resources highly available.
 
 * `external_fixed_ip` - The external fixed IPs of the router.
+  * `subnet_id` - Subnet in which the fixed IP belongs to.
+  * `ip_address` - The IP address to set on the router.
 
 * `flavor_id` - The flavor ID of the router.
-
-The `external_fixed_ip` block supports:
-
-* `subnet_id`- Subnet in which the fixed IP belongs to.
-
-* `ip_address` - The IP address to set on the router.
 
 * `routes` - The list of static routes set on the router.
 

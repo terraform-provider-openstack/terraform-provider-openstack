@@ -16,7 +16,7 @@ func TestAccLBV2L7Rule_basic(t *testing.T) {
 
 	var l7Rule l7policies.Rule
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

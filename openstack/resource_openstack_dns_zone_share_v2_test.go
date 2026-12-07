@@ -12,11 +12,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccResourceDNSZoneShareV2_basic(t *testing.T) {
+func TestAccDNSV2ZoneShare_basic(t *testing.T) {
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 	targetProjectName := "ACPTTEST-Target-" + acctest.RandString(5)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheckAdminOnly(t)
 			testAccPreCheckDNS(t)
@@ -31,6 +31,18 @@ func TestAccResourceDNSZoneShareV2_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_dns_zone_v2.zone", "name", zoneName),
 					resource.TestCheckResourceAttrPair("openstack_dns_zone_share_v2.share", "target_project_id", "openstack_identity_project_v3.target", "id"),
 				),
+			},
+			{
+				ResourceName:      "openstack_dns_zone_share_v2.share",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateIdFunc: testAcckDNSZoneShareV2ImportID("openstack_dns_zone_v2.zone", "openstack_dns_zone_share_v2.share"),
+			},
+			{
+				ResourceName:      "openstack_dns_zone_share_v2.share",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateIdFunc: testAcckDNSZoneShareProjectV2ImportID("openstack_dns_zone_v2.zone", "openstack_dns_zone_share_v2.share", "openstack_identity_project_v3.target"),
 			},
 		},
 	})
@@ -121,4 +133,41 @@ resource "openstack_dns_zone_share_v2" "share" {
   target_project_id = openstack_identity_project_v3.target.id
 }
 `, zoneName, targetProjectName)
+}
+
+func testAcckDNSZoneShareV2ImportID(zoneResource, shareResource string) resource.ImportStateIdFunc {
+	return func(s *terraform.State) (string, error) {
+		zone, ok := s.RootModule().Resources[zoneResource]
+		if !ok {
+			return "", fmt.Errorf("DNS zone not found: %s", zoneResource)
+		}
+
+		share, ok := s.RootModule().Resources[shareResource]
+		if !ok {
+			return "", fmt.Errorf("DNS zone share not found: %s", shareResource)
+		}
+
+		return fmt.Sprintf("%s/%s", zone.Primary.ID, share.Primary.ID), nil
+	}
+}
+
+func testAcckDNSZoneShareProjectV2ImportID(zoneResource, shareResource, projectResource string) resource.ImportStateIdFunc {
+	return func(s *terraform.State) (string, error) {
+		zone, ok := s.RootModule().Resources[zoneResource]
+		if !ok {
+			return "", fmt.Errorf("DNS zone not found: %s", zoneResource)
+		}
+
+		share, ok := s.RootModule().Resources[shareResource]
+		if !ok {
+			return "", fmt.Errorf("DNS zone share not found: %s", shareResource)
+		}
+
+		project, ok := s.RootModule().Resources[projectResource]
+		if !ok {
+			return "", fmt.Errorf("Project not found: %s", projectResource)
+		}
+
+		return fmt.Sprintf("%s/%s/%s", zone.Primary.ID, share.Primary.ID, project.Primary.ID), nil
+	}
 }

@@ -33,6 +33,11 @@ func TestAccNetworkingV2Segment_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_segment_v2.segment_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2SegmentUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(

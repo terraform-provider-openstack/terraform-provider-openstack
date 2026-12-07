@@ -155,6 +155,7 @@ func resourceObjectstorageTempurlV1Read(_ context.Context, d *schema.ResourceDat
 	d.Set("region", GetRegion(d, config))
 
 	turl := d.Get("url").(string)
+
 	u, err := url.Parse(turl)
 	if err != nil {
 		return diag.Errorf("Failed to read the temporary url %s: %s", turl, err)
@@ -166,6 +167,7 @@ func resourceObjectstorageTempurlV1Read(_ context.Context, d *schema.ResourceDat
 	}
 
 	tempURLExpires := qp.Get("temp_url_expires")
+
 	expiry, err := strconv.ParseInt(tempURLExpires, 10, 64)
 	if err != nil {
 		return diag.Errorf(

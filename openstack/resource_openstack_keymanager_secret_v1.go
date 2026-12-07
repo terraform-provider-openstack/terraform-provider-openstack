@@ -208,6 +208,9 @@ func resourceKeyManagerSecretV1Create(ctx context.Context, d *schema.ResourceDat
 
 	uuid := keyManagerSecretV1GetUUIDfromSecretRef(secret.SecretRef)
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(uuid)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"PENDING"},
 		Target:     []string{"ACTIVE"},
@@ -221,8 +224,6 @@ func resourceKeyManagerSecretV1Create(ctx context.Context, d *schema.ResourceDat
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_keymanager_secret_v1: %s", err)
 	}
-
-	d.SetId(uuid)
 
 	d.Partial(true)
 
@@ -410,6 +411,7 @@ func resourceKeyManagerSecretV1Update(ctx context.Context, d *schema.ResourceDat
 
 		for _, key := range metadataToUpdate {
 			var metadatumOpts secrets.MetadatumOpts
+
 			metadatumOpts.Key = key
 			metadatumOpts.Value = newMetadata[key].(string)
 
@@ -423,6 +425,7 @@ func resourceKeyManagerSecretV1Update(ctx context.Context, d *schema.ResourceDat
 
 		for _, key := range metadataToAdd {
 			var metadatumOpts secrets.MetadatumOpts
+
 			metadatumOpts.Key = key
 			metadatumOpts.Value = newMetadata[key].(string)
 

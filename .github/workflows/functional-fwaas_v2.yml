@@ -6,18 +6,18 @@ concurrency:
 on:
   pull_request:
     paths:
-    - '.github/workflows/functional-fwaas.yml'
+    - '.github/workflows/functional-fwaas_v2.yml'
     - 'go.mod'
     - 'openstack/**_fw_**'
     - '!**v1**'
-    - 'CHANGELOG.md'
     - 'scripts/*'
   schedule:
   - cron: '0 0 */3 * *'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  functional-basic:
+  functional-fwaas:
     strategy:
       fail-fast: false
       matrix:
@@ -38,9 +38,11 @@ jobs:
     name: fwaas on OpenStack ${{ matrix.name }}
     steps:
     - name: Checkout TPO
-      uses: actions/checkout@v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Deploy devstack
-      uses: gophercloud/devstack-action@v0.19
+      uses: gophercloud/devstack-action@fc61cc16ba19c4224a70b0b4d7e3e4907fac51e7 # v0.20
       with:
         branch: ${{ matrix.openstack_version }}
         conf_overrides: |
@@ -52,22 +54,26 @@ jobs:
           Q_TUNNEL_TYPES=vxlan,gre
         enabled_services: 'q-svc,q-agt,q-dhcp,q-l3,q-meta,q-fwaas-v2,-cinder,-horizon,-tempest,-swift,-c-sch,-c-api,-c-vol,-c-bak,-ovn,-ovn-controller,-ovn-northd,-q-ovn-metadata-agent'
     - name: Checkout go
-      uses: actions/setup-go@v6
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version-file: 'go.mod'
         cache: true
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      with:
+        terraform_wrapper: false
     - name: Run TPO acceptance tests
       run: OS_FW_ENVIRONMENT="1" ./scripts/acceptancetest.sh
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
-        ACCEPTANCE_TESTS_FILTER: "^.*FW.*V2.*$"
-        OS_BRANCH: ${{ matrix.openstack_version }}
+        ACCEPTANCE_SUITE: "fwaas"
+        ACCEPTANCE_TESTS_PARALLELISM: 4
     - name: Generate logs on failure
       run: ./scripts/collectlogs.sh
       if: failure()
     - name: Upload logs artifacts on failure
       if: failure()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: functional-fwaas_v2-${{ matrix.name }}
         path: /tmp/devstack-logs/*

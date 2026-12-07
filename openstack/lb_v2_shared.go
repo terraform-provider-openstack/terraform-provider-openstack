@@ -198,6 +198,23 @@ func flattenLBPoolLoadbalancerIDsV2(loadbalancerIDs []pools.LoadBalancerID) []ma
 	return l
 }
 
+func expandLBAdditionalVIPsV2(raw []any) []loadbalancers.AdditionalVip {
+	vips := make([]loadbalancers.AdditionalVip, len(raw))
+
+	for i, v := range raw {
+		m := v.(map[string]any)
+		vips[i] = loadbalancers.AdditionalVip{
+			SubnetID: m["subnet_id"].(string),
+		}
+
+		if ip := m["ip_address"].(string); ip != "" {
+			vips[i].IPAddress = ip
+		}
+	}
+
+	return vips
+}
+
 func flattenLBAdditionalVIPsV2(additionalVIPs []loadbalancers.AdditionalVip) []map[string]any {
 	a := make([]map[string]any, len(additionalVIPs))
 

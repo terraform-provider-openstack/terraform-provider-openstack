@@ -14,7 +14,7 @@ import (
 func TestAccSFSV2ShareType_basic(t *testing.T) {
 	var sharetype sharetypes.ShareType
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -38,6 +38,11 @@ func TestAccSFSV2ShareType_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_sharedfilesystem_sharetype_v2.sharetype_1", "extra_specs.driver_handles_share_servers", "false"),
 				),
+			},
+			{
+				ResourceName:      "openstack_sharedfilesystem_sharetype_v2.sharetype_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccSFSV2ShareTypeConfigUpdate,

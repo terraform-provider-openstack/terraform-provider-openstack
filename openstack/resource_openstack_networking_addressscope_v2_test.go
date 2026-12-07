@@ -18,7 +18,7 @@ func TestAccNetworkingV2AddressScope_basic(t *testing.T) {
 	name := acctest.RandomWithPrefix("tf-acc-addrscope")
 	newName := acctest.RandomWithPrefix("tf-acc-addrscope")
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -34,6 +34,11 @@ func TestAccNetworkingV2AddressScope_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_networking_addressscope_v2.addressscope_1", "ip_version", "4"),
 					resource.TestCheckResourceAttr("openstack_networking_addressscope_v2.addressscope_1", "shared", "false"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_addressscope_v2.addressscope_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccNetworkingV2AddressScopeBasic(newName),

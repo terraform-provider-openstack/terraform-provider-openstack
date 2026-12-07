@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackIdentityV3EndpointDataSource_basic(t *testing.T) {
+func TestAccIdentityV3EndpointDataSource_basic(t *testing.T) {
 	serviceName := "keystone"
 	serviceType := "identity"
 

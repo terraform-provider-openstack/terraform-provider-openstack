@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"strconv"
 	"testing"
 
 	"github.com/gophercloud/gophercloud/v2"
@@ -14,7 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccServiceVPNaaSV2_basic(t *testing.T) {
+func TestAccVPNaaSV2Service_basic(t *testing.T) {
 	var service services.Service
 
 	resource.Test(t, resource.TestCase{
@@ -22,7 +21,6 @@ func TestAccServiceVPNaaSV2_basic(t *testing.T) {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
 			testAccPreCheckVPN(t)
-			t.Skip("Currently failing in GH-A")
 		},
 		ProviderFactories: testAccProviders,
 		CheckDestroy:      testAccCheckServiceV2Destroy(t.Context()),
@@ -33,8 +31,13 @@ func TestAccServiceVPNaaSV2_basic(t *testing.T) {
 					testAccCheckServiceV2Exists(t.Context(),
 						"openstack_vpnaas_service_v2.service_1", &service),
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_service_v2.service_1", "router_id", &service.RouterID),
-					resource.TestCheckResourceAttr("openstack_vpnaas_service_v2.service_1", "admin_state_up", strconv.FormatBool(service.AdminStateUp)),
+					resource.TestCheckResourceAttr("openstack_vpnaas_service_v2.service_1", "admin_state_up", "false"),
 				),
+			},
+			{
+				ResourceName:      "openstack_vpnaas_service_v2.service_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})

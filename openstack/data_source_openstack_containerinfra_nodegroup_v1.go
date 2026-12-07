@@ -101,6 +101,7 @@ func dataSourceContainerInfraNodeGroupRead(ctx context.Context, d *schema.Resour
 
 	clusterID := d.Get("cluster_id").(string)
 	name := d.Get("name").(string)
+
 	nodeGroup, err := nodegroups.Get(ctx, containerInfraClient, clusterID, name).Extract()
 	if err != nil {
 		return diag.Errorf("Error getting openstack_containerinfra_nodegroup_v1 %s: %s", name, err)

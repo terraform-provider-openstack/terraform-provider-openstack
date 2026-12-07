@@ -160,6 +160,12 @@ func resourceComputeVolumeAttachV2Create(ctx context.Context, d *schema.Resource
 		return diag.Errorf("Error creating openstack_compute_volume_attach_v2 %s: %s", instanceID, err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	// Use the instance ID and attachment ID as the resource ID.
+	// This is because an attachment cannot be retrieved just by its ID alone.
+	id := fmt.Sprintf("%s/%s", instanceID, attachment.ID)
+	d.SetId(id)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"ATTACHING"},
 		Target:     []string{"ATTACHED"},
@@ -172,12 +178,6 @@ func resourceComputeVolumeAttachV2Create(ctx context.Context, d *schema.Resource
 	if _, err = stateConf.WaitForStateContext(ctx); err != nil {
 		return diag.Errorf("Error attaching openstack_compute_volume_attach_v2 %s: %s", instanceID, err)
 	}
-
-	// Use the instance ID and attachment ID as the resource ID.
-	// This is because an attachment cannot be retrieved just by its ID alone.
-	id := fmt.Sprintf("%s/%s", instanceID, attachment.ID)
-
-	d.SetId(id)
 
 	return resourceComputeVolumeAttachV2Read(ctx, d, meta)
 }

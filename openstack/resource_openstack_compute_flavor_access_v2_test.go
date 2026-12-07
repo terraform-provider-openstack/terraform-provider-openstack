@@ -27,7 +27,7 @@ func TestAccComputeV2FlavorAccess_basic(t *testing.T) {
 
 	var flavorAccess flavors.FlavorAccess
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -46,6 +46,11 @@ func TestAccComputeV2FlavorAccess_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPtr(
 						"openstack_compute_flavor_access_v2.access_1", "tenant_id", &project.ID),
 				),
+			},
+			{
+				ResourceName:      "openstack_compute_flavor_access_v2.access_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})

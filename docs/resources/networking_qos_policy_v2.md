@@ -60,7 +60,7 @@ The following attributes are exported:
 * `name` - See Argument Reference above.
 * `project_id` - See Argument Reference above.
 * `created_at` - The time at which QoS policy was created.
-* `updated_at` - The time at which QoS policy was created.
+* `updated_at` - The time at which QoS policy was last updated.
 * `shared` - See Argument Reference above.
 * `description` - See Argument Reference above.
 * `is_default` - See Argument Reference above.
@@ -74,6 +74,6 @@ The following attributes are exported:
 
 QoS Policies can be imported using the `id`, e.g.
 
-```
-$ terraform import openstack_networking_qos_policy_v2.qos_policy_1 d6ae28ce-fcb5-4180-aa62-d260a27e09ae
+```shell
+terraform import openstack_networking_qos_policy_v2.qos_policy_1 d6ae28ce-fcb5-4180-aa62-d260a27e09ae
 ```

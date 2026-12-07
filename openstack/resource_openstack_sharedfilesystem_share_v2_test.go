@@ -14,7 +14,7 @@ import (
 func TestAccSFSV2Share_basic(t *testing.T) {
 	var share shares.Share
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -31,6 +31,11 @@ func TestAccSFSV2Share_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_sharedfilesystem_share_v2.share_1", "description", "test share description"),
 					resource.TestCheckResourceAttr("openstack_sharedfilesystem_share_v2.share_1", "share_proto", "NFS"),
 				),
+			},
+			{
+				ResourceName:      "openstack_sharedfilesystem_share_v2.share_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccSFSV2ShareConfigUpdate,
@@ -69,7 +74,7 @@ func TestAccSFSV2Share_basic(t *testing.T) {
 func TestAccSFSV2Share_update(t *testing.T) {
 	var share shares.Share
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -122,7 +127,7 @@ func TestAccSFSV2Share_update(t *testing.T) {
 func TestAccSFSV2Share_admin(t *testing.T) {
 	var share shares.Share
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheckSFS(t)
 			testAccPreCheckAdminOnly(t)

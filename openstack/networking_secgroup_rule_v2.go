@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"net/netip"
 	"strconv"
+	"strings"
 
 	"github.com/gophercloud/gophercloud/v2"
 	"github.com/gophercloud/gophercloud/v2/openstack/networking/v2/extensions/security/rules"
@@ -87,4 +89,20 @@ func resourceNetworkingSecGroupRuleV2Protocol(v any, k string) ([]string, []erro
 	}
 
 	return nil, nil
+}
+
+func resourceNetworkingSecGroupRuleV2RemoteIPPrefix(v any) string {
+	s := strings.ToLower(v.(string))
+
+	// Neutron returns IPv6 prefixes canonicalized
+	if prefix, err := netip.ParsePrefix(s); err == nil {
+		return prefix.String()
+	}
+
+	// Neutron returns single IPs canonicalized and with their CIDR length
+	if addr, err := netip.ParseAddr(s); err == nil {
+		return netip.PrefixFrom(addr, addr.BitLen()).String()
+	}
+
+	return s
 }

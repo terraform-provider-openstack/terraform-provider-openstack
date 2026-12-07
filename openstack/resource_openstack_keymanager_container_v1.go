@@ -160,6 +160,9 @@ func resourceKeyManagerContainerV1Create(ctx context.Context, d *schema.Resource
 
 	uuid := keyManagerContainerV1GetUUIDfromContainerRef(container.ContainerRef)
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(uuid)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"PENDING"},
 		Target:     []string{"ACTIVE"},
@@ -173,8 +176,6 @@ func resourceKeyManagerContainerV1Create(ctx context.Context, d *schema.Resource
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_keymanager_container_v1: %s", err)
 	}
-
-	d.SetId(uuid)
 
 	d.Partial(true)
 

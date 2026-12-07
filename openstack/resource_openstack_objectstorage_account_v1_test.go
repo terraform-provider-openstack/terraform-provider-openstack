@@ -32,6 +32,14 @@ func TestAccObjectStorageV1Account_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_objectstorage_account_v1.account_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"headers",
+				},
+			},
+			{
 				Config: testAccObjectStorageV1AccountUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(

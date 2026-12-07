@@ -27,7 +27,10 @@ func TestAccBlockStorageQuotasetV3_basic(t *testing.T) {
 			testAccPreCheckAdminOnly(t)
 		},
 		ProviderFactories: testAccProviders,
-		CheckDestroy:      testAccCheckBlockStorageQuotasetV3Destroy(t.Context()),
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testAccCheckBlockStorageQuotasetV3Destroy(t.Context()),
+			testAccCheckIdentityV3ProjectDestroy(t.Context()),
+		),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccBlockStorageQuotasetV3Basic,
@@ -49,6 +52,11 @@ func TestAccBlockStorageQuotasetV3_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_blockstorage_quotaset_v3.quotaset_1", "groups", "1"),
 				),
+			},
+			{
+				ResourceName:      "openstack_blockstorage_quotaset_v3.quotaset_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccBlockStorageQuotasetV3Update1,

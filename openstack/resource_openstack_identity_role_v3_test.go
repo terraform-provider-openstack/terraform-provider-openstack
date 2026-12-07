@@ -20,7 +20,10 @@ func TestAccIdentityV3Role_basic(t *testing.T) {
 			testAccPreCheckAdminOnly(t)
 		},
 		ProviderFactories: testAccProviders,
-		CheckDestroy:      testAccCheckIdentityV3RoleDestroy(t.Context()),
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testAccCheckIdentityV3RoleDestroy(t.Context()),
+			testAccCheckIdentityV3UserDestroy(t.Context()),
+		),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccIdentityV3RoleBasic,
@@ -29,6 +32,11 @@ func TestAccIdentityV3Role_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPtr(
 						"openstack_identity_role_v3.role_1", "name", &role.Name),
 				),
+			},
+			{
+				ResourceName:      "openstack_identity_role_v3.role_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccIdentityV3RoleUpdate,

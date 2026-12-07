@@ -144,6 +144,9 @@ func resourceIKEPolicyV2Create(ctx context.Context, d *schema.ResourceData, meta
 		return diag.FromErr(err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(policy.ID)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"PENDING_CREATE"},
 		Target:     []string{"ACTIVE"},
@@ -160,8 +163,6 @@ func resourceIKEPolicyV2Create(ctx context.Context, d *schema.ResourceData, meta
 	}
 
 	log.Printf("[DEBUG] IKE policy created: %#v", policy)
-
-	d.SetId(policy.ID)
 
 	return resourceIKEPolicyV2Read(ctx, d, meta)
 }
@@ -198,9 +199,7 @@ func resourceIKEPolicyV2Read(ctx context.Context, d *schema.ResourceData, meta a
 	lifetimeMap["units"] = policy.Lifetime.Units
 	lifetimeMap["value"] = policy.Lifetime.Value
 
-	var lifetime []map[string]any
-
-	lifetime = append(lifetime, lifetimeMap)
+	lifetime := []map[string]any{lifetimeMap}
 	if err := d.Set("lifetime", &lifetime); err != nil {
 		log.Printf("[WARN] unable to set IKE policy lifetime")
 	}

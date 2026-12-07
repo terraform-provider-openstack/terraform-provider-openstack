@@ -305,13 +305,14 @@ func resourceListenerV2Create(ctx context.Context, d *schema.ResourceData, meta 
 		return diag.Errorf("Error creating openstack_lb_listener_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(listener.ID)
+
 	// Wait for the listener to become ACTIVE.
 	err = waitForLBV2Listener(ctx, lbClient, listener, "ACTIVE", getLbPendingStatuses(), timeout)
 	if err != nil {
 		return diag.FromErr(err)
 	}
-
-	d.SetId(listener.ID)
 
 	return resourceListenerV2Read(ctx, d, meta)
 }

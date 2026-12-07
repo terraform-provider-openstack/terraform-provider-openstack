@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/loadbalancer/v2/flavors"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -14,7 +15,9 @@ import (
 func TestAccLBV2Flavor_basic(t *testing.T) {
 	var fp flavors.Flavor
 
-	resource.Test(t, resource.TestCase{
+	name := "ACPTTEST-" + acctest.RandString(5)
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -24,11 +27,11 @@ func TestAccLBV2Flavor_basic(t *testing.T) {
 		CheckDestroy:      testAccCheckLBV2FlavorDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCheckLbV2Flavor,
+				Config: testAccCheckLbV2Flavor(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckLBV2FlavorExists(t.Context(), "openstack_lb_flavor_v2.flavor_1", &fp),
 					resource.TestCheckResourceAttr(
-						"openstack_lb_flavor_v2.flavor_1", "name", "test"),
+						"openstack_lb_flavor_v2.flavor_1", "name", name),
 					resource.TestCheckResourceAttr(
 						"openstack_lb_flavor_v2.flavor_1", "description", "test"),
 					resource.TestCheckResourceAttr(
@@ -36,11 +39,16 @@ func TestAccLBV2Flavor_basic(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccCheckLbV2FlavorUpdate,
+				ResourceName:      "openstack_lb_flavor_v2.flavor_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccCheckLbV2FlavorUpdate(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckLBV2FlavorExists(t.Context(), "openstack_lb_flavor_v2.flavor_1", &fp),
 					resource.TestCheckResourceAttr(
-						"openstack_lb_flavor_v2.flavor_1", "name", "test-disabled"),
+						"openstack_lb_flavor_v2.flavor_1", "name", name+"-disabled"),
 					resource.TestCheckResourceAttr(
 						"openstack_lb_flavor_v2.flavor_1", "description", "test-disabled"),
 					resource.TestCheckResourceAttr(
@@ -108,9 +116,10 @@ func testAccCheckLBV2FlavorExists(ctx context.Context, n string, fp *flavors.Fla
 	}
 }
 
-const testAccCheckLbV2Flavor = `
+func testAccCheckLbV2Flavor(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_lb_flavorprofile_v2" "fp_1" {
-	name          = "test"
+	name          = "%s"
 	provider_name = "amphora"
 	flavor_data   = jsonencode({
 	  "loadbalancer_topology": "ACTIVE_STANDBY",
@@ -118,15 +127,17 @@ resource "openstack_lb_flavorprofile_v2" "fp_1" {
 }
 
 resource "openstack_lb_flavor_v2" "flavor_1" {
-	name              = "test"
+	name              = "%s"
 	description       = "test"
 	flavor_profile_id = openstack_lb_flavorprofile_v2.fp_1.id
 }
-`
+`, name, name)
+}
 
-const testAccCheckLbV2FlavorUpdate = `
+func testAccCheckLbV2FlavorUpdate(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_lb_flavorprofile_v2" "fp_1" {
-	name          = "test"
+	name          = "%s"
 	provider_name = "amphora"
 	flavor_data   = jsonencode({
 		"loadbalancer_topology": "ACTIVE_STANDBY",
@@ -134,9 +145,10 @@ resource "openstack_lb_flavorprofile_v2" "fp_1" {
 }
 
 resource "openstack_lb_flavor_v2" "flavor_1" {
-	name              = "test-disabled"
+	name              = "%s-disabled"
 	description       = "test-disabled"
 	enabled           = false
 	flavor_profile_id = openstack_lb_flavorprofile_v2.fp_1.id
 }
-`
+`, name, name)
+}

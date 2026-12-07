@@ -16,7 +16,7 @@ import (
 func TestAccNetworkingV2FloatingIPAssociate_basic(t *testing.T) {
 	var fip floatingips.FloatingIP
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -35,6 +35,11 @@ func TestAccNetworkingV2FloatingIPAssociate_basic(t *testing.T) {
 						"openstack_networking_floatingip_associate_v2.fip_1", "port_id", &fip.PortID),
 				),
 			},
+			{
+				ResourceName:      "openstack_networking_floatingip_associate_v2.fip_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }
@@ -42,7 +47,7 @@ func TestAccNetworkingV2FloatingIPAssociate_basic(t *testing.T) {
 func TestAccNetworkingV2FloatingIPAssociate_twoFixedIPs(t *testing.T) {
 	var fip floatingips.FloatingIP
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

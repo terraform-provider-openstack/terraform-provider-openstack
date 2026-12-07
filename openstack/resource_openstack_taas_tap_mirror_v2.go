@@ -122,6 +122,10 @@ func resourceTapMirrorV2Create(ctx context.Context, d *schema.ResourceData, meta
 
 	d.SetId(tapMirror.ID)
 
+	// The create response always has the project; GET sometimes doesn't.
+	d.Set("tenant_id", tapMirror.TenantID)
+	d.Set("project_id", tapMirror.ProjectID)
+
 	return resourceTapMirrorV2Read(ctx, d, meta)
 }
 
@@ -144,12 +148,20 @@ func resourceTapMirrorV2Read(ctx context.Context, d *schema.ResourceData, meta a
 
 	d.Set("name", tapMirror.Name)
 	d.Set("description", tapMirror.Description)
-	d.Set("tenant_id", tapMirror.TenantID)
-	d.Set("project_id", tapMirror.ProjectID)
 	d.Set("port_id", tapMirror.PortID)
 	d.Set("mirror_type", tapMirror.MirrorType)
 	d.Set("remote_ip", tapMirror.RemoteIP)
 	d.Set("directions", resourceTapMirrorV2DirectionsToMap(tapMirror.Directions))
+
+	// TaaS doesn't always include the project when showing a tap mirror, so
+	// don't clear a value we already have.
+	if tapMirror.TenantID != "" {
+		d.Set("tenant_id", tapMirror.TenantID)
+	}
+
+	if tapMirror.ProjectID != "" {
+		d.Set("project_id", tapMirror.ProjectID)
+	}
 
 	return nil
 }

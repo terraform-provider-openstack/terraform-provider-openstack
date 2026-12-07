@@ -14,7 +14,7 @@ import (
 func TestAccNetworkingV2SubnetPool_Basic(t *testing.T) {
 	var subnetPool subnetpools.SubnetPool
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -28,6 +28,11 @@ func TestAccNetworkingV2SubnetPool_Basic(t *testing.T) {
 					testAccCheckNetworkingV2SubnetPoolExists(t.Context(), "openstack_networking_subnetpool_v2.subnetpool_1", &subnetPool),
 					testAccCheckNetworkingV2SubnetPoolPrefixesConsistency("openstack_networking_subnetpool_v2.subnetpool_1", &subnetPool),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_subnetpool_v2.subnetpool_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccNetworkingV2SubnetPoolPrefixLengths,

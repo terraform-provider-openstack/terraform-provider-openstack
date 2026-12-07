@@ -11,7 +11,7 @@ import (
 )
 
 func TestAccComputeV2FlavorDataSource_basic(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -39,7 +39,7 @@ func TestAccComputeV2FlavorDataSource_basic(t *testing.T) {
 }
 
 func TestAccComputeV2FlavorDataSource_testQueries(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -117,7 +117,7 @@ func TestAccComputeV2FlavorDataSource_testQueries(t *testing.T) {
 func TestAccComputeV2FlavorDataSource_extraSpecs(t *testing.T) {
 	flavorName := acctest.RandomWithPrefix("tf-acc-flavor")
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -148,7 +148,7 @@ func TestAccComputeV2FlavorDataSource_extraSpecs(t *testing.T) {
 func TestAccComputeV2FlavorDataSource_flavorID(t *testing.T) {
 	flavorName := acctest.RandomWithPrefix("tf-acc-flavor")
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)

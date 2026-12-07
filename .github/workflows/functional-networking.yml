@@ -9,14 +9,14 @@ on:
     - '.github/workflows/functional-networking.yml'
     - 'go.mod'
     - 'openstack/**networking**'
-    - 'CHANGELOG.md'
     - 'scripts/*'
   schedule:
   - cron: '0 0 */3 * *'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  functional-basic:
+  functional-networking:
     strategy:
       fail-fast: false
       matrix:
@@ -37,7 +37,9 @@ jobs:
     name: Neutron on OpenStack ${{ matrix.name }}
     steps:
     - name: Checkout TPO
-      uses: actions/checkout@v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
     - name: Create additional neutron policies
       run: |
         mkdir /tmp/neutron-policies
@@ -47,11 +49,11 @@ jobs:
         "update_port:binding:profile": "rule:admin_only or rule:service_api"
         EOF
     - name: Deploy devstack
-      uses: gophercloud/devstack-action@v0.19
+      uses: gophercloud/devstack-action@fc61cc16ba19c4224a70b0b4d7e3e4907fac51e7 # v0.20
       with:
         branch: ${{ matrix.openstack_version }}
         conf_overrides: |
-          Q_ML2_PLUGIN_EXT_DRIVERS=qos,port_security,dns_domain_keywords
+          enable_plugin neutron https://github.com/openstack/neutron ${{ matrix.openstack_version }}
           enable_plugin neutron-dynamic-routing https://github.com/openstack/neutron-dynamic-routing ${{ matrix.openstack_version }}
 
           [[post-config|\$NEUTRON_CONF]]
@@ -63,22 +65,28 @@ jobs:
           service_provider = L3_ROUTER_NAT:user-defined:neutron.services.ovn_l3.service_providers.user_defined.UserDefined
         enabled_services: 'neutron-dhcp,neutron-dns,neutron-qos,neutron-segments,neutron-trunk,neutron-uplink-status-propagation,neutron-network-segment-range,neutron-port-forwarding,q-dr,q-dr-agent'
     - name: Checkout go
-      uses: actions/setup-go@v6
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
       with:
         go-version-file: 'go.mod'
         cache: true
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      with:
+        terraform_wrapper: false
     - name: Run TPO acceptance tests
       run: ./scripts/acceptancetest.sh
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
-        ACCEPTANCE_TESTS_FILTER: "networking"
-        OS_BRANCH: ${{ matrix.openstack_version }}
+        ACCEPTANCE_SUITE: "networking"
+        ACCEPTANCE_TESTS_PARALLELISM: 4
+        OS_PORT_FORWARDING_ENVIRONMENT: "true"
+        OS_TRANSPARENT_VLAN_ENVIRONMENT: "true"
     - name: Generate logs on failure
       run: ./scripts/collectlogs.sh
       if: failure()
     - name: Upload logs artifacts on failure
       if: failure()
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
-        name: functional-basic-${{ matrix.name }}
+        name: functional-networking-${{ matrix.name }}
         path: /tmp/devstack-logs/*

@@ -14,7 +14,7 @@ import (
 func TestAccNetworkingV2SecGroup_basic(t *testing.T) {
 	var securityGroup groups.SecGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -31,6 +31,11 @@ func TestAccNetworkingV2SecGroup_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_networking_secgroup_v2.secgroup_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccNetworkingV2SecGroupUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttrPtr("openstack_networking_secgroup_v2.secgroup_1", "id", &securityGroup.ID),
@@ -45,7 +50,7 @@ func TestAccNetworkingV2SecGroup_basic(t *testing.T) {
 func TestAccNetworkingV2SecGroup_noDefaultRules(t *testing.T) {
 	var securityGroup groups.SecGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -66,7 +71,7 @@ func TestAccNetworkingV2SecGroup_noDefaultRules(t *testing.T) {
 }
 
 func TestAccNetworkingV2SecGroup_statefulNotSet(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 		},
@@ -92,7 +97,7 @@ func TestAccNetworkingV2SecGroup_statefulNotSet(t *testing.T) {
 }
 
 func TestAccNetworkingV2SecGroup_statefulSetTrue(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -119,7 +124,7 @@ func TestAccNetworkingV2SecGroup_statefulSetTrue(t *testing.T) {
 }
 
 func TestAccNetworkingV2SecGroup_statefulSetFalse(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 		},
@@ -147,7 +152,7 @@ func TestAccNetworkingV2SecGroup_statefulSetFalse(t *testing.T) {
 func TestAccNetworkingV2SecGroup_timeout(t *testing.T) {
 	var securityGroup groups.SecGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 		},

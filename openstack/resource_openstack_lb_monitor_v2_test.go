@@ -4,17 +4,52 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"testing"
 
+	"github.com/gophercloud/gophercloud/v2"
 	"github.com/gophercloud/gophercloud/v2/openstack/loadbalancer/v2/monitors"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
+func TestUnitCheckForLBV2MonitorCreateRetryableError(t *testing.T) {
+	newErr := func(code int, body string) error {
+		return gophercloud.ErrUnexpectedResponseCode{
+			Method:   http.MethodPost,
+			URL:      "/v2/lbaas/healthmonitors",
+			Expected: []int{http.StatusCreated},
+			Actual:   code,
+			Body:     []byte(body),
+		}
+	}
+
+	testCases := []struct {
+		name      string
+		err       error
+		retryable bool
+	}{
+		{"transient octavia type error", newErr(http.StatusBadRequest, `{"faultstring": "TCP is not a valid option for type"}`), true},
+		{"other bad request", newErr(http.StatusBadRequest, `{"faultstring": "url_path is not a valid option for health monitors of type TCP"}`), false},
+		{"conflict", newErr(http.StatusConflict, ""), true},
+		{"not found", newErr(http.StatusNotFound, ""), false},
+		{"non-HTTP error", errors.New("is not a valid option for type"), false},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := checkForLBV2MonitorCreateRetryableError(tc.err)
+			if got.Retryable != tc.retryable {
+				t.Errorf("expected retryable=%t, got %t", tc.retryable, got.Retryable)
+			}
+		})
+	}
+}
+
 func TestAccLBV2Monitor_basic(t *testing.T) {
 	var monitor monitors.Monitor
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

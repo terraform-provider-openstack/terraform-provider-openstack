@@ -6,12 +6,8 @@ terraform.tfplan
 terraform.tfstate
 .terraform.lock.hcl
 bin/
-modules-dev/
+/terraform-provider-openstack
 /pkg/
-website/.vagrant
-website/.bundle
-website/build
-website/node_modules
 .vagrant/
 *.backup
 ./*.tfstate
@@ -23,10 +19,4 @@ website/node_modules
 .idea
 *.iml
 *.test
-*.iml
-
-website/vendor
-
-# Test exclusions
-!command/test-fixtures/**/*.tfstate
-!command/test-fixtures/**/.terraform/
+dist/

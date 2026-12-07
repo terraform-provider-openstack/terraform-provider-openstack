@@ -43,6 +43,11 @@ func TestAccIdentityV3Endpoint_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_identity_endpoint_v3.endpoint_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccIdentityV3EndpointUpdate(endpointName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3EndpointExists(t.Context(), "openstack_identity_endpoint_v3.endpoint_1", &endpoint),

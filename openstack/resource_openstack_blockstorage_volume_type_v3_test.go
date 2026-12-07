@@ -35,6 +35,11 @@ func TestAccBlockStorageVolumeTypeV3_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_blockstorage_volume_type_v3.volume_type_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccBlockStorageVolumeTypeV3Update1,
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckBlockStorageVolumeTypeV3Exists(t.Context(), "openstack_blockstorage_volume_type_v3.volume_type_1", &volumetype),

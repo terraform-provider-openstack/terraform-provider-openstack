@@ -21,7 +21,7 @@ func TestAccSFSV2ShareTypeAccess_basic(t *testing.T) {
 	projectName := "ACCPTTEST-" + acctest.RandString(5)
 	shareTypeName := "ACCPTTEST-" + acctest.RandString(5)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -41,6 +41,11 @@ func TestAccSFSV2ShareTypeAccess_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPtr(
 						"openstack_sharedfilesystem_sharetype_access_v2.access_1", "share_type_id", &sharetype.ID),
 				),
+			},
+			{
+				ResourceName:      "openstack_sharedfilesystem_sharetype_access_v2.access_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 		},
 	})

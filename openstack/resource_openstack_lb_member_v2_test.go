@@ -16,7 +16,7 @@ func TestAccLBV2Member_basic(t *testing.T) {
 
 	var member2 pools.Member
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -39,6 +39,12 @@ func TestAccLBV2Member_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_lb_member_v2.member_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateIdFunc: testAccLBV2MemberImportID("openstack_lb_pool_v2.pool_1", "openstack_lb_member_v2.member_1"),
+			},
+			{
 				Config: TestAccLbV2MemberConfigUpdate,
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr("openstack_lb_member_v2.member_1", "weight", "10"),
@@ -59,7 +65,7 @@ func TestAccLBV2Member_monitor(t *testing.T) {
 
 	var member2 pools.Member
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -514,3 +520,19 @@ resource "openstack_lb_member_v2" "member_2" {
   }
 }
 `
+
+func testAccLBV2MemberImportID(poolResource, memberResource string) resource.ImportStateIdFunc {
+	return func(s *terraform.State) (string, error) {
+		pool, ok := s.RootModule().Resources[poolResource]
+		if !ok {
+			return "", fmt.Errorf("Pool not found: %s", poolResource)
+		}
+
+		member, ok := s.RootModule().Resources[memberResource]
+		if !ok {
+			return "", fmt.Errorf("Member not found: %s", memberResource)
+		}
+
+		return fmt.Sprintf("%s/%s", pool.Primary.ID, member.Primary.ID), nil
+	}
+}

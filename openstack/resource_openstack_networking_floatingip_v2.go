@@ -134,6 +134,7 @@ func resourceNetworkFloatingIPV2Create(ctx context.Context, d *schema.ResourceDa
 	}
 
 	poolName := d.Get("pool").(string)
+
 	poolID, err := networkingNetworkV2ID(ctx, d, meta, poolName)
 	if err != nil {
 		return diag.Errorf("Error retrieving ID for openstack_networking_floatingip_v2 pool name %s: %s", poolName, err)
@@ -168,6 +169,7 @@ func resourceNetworkFloatingIPV2Create(ctx context.Context, d *schema.ResourceDa
 	}
 
 	var finalCreateOpts floatingips.CreateOptsBuilder
+
 	finalCreateOpts = FloatingIPCreateOpts{
 		createOpts,
 		MapValueSpecs(d),
@@ -218,6 +220,9 @@ func resourceNetworkFloatingIPV2Create(ctx context.Context, d *schema.ResourceDa
 		}
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(fip.ID)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_floatingip_v2 %s to become available.", fip.ID)
 
 	stateConf := &retry.StateChangeConf{
@@ -232,8 +237,6 @@ func resourceNetworkFloatingIPV2Create(ctx context.Context, d *schema.ResourceDa
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_floatingip_v2 %s to become available: %s", fip.ID, err)
 	}
-
-	d.SetId(fip.ID)
 
 	if createOpts.SubnetID != "" {
 		// resourceNetworkFloatingIPV2Read doesn't handle this, since FIP GET request doesn't provide this info.

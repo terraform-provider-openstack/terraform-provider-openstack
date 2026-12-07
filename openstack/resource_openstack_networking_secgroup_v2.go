@@ -110,6 +110,7 @@ func resourceNetworkingSecGroupV2Create(ctx context.Context, d *schema.ResourceD
 	deleteDefaultRules := d.Get("delete_default_rules").(bool)
 	if deleteDefaultRules {
 		sgID := sg.ID
+
 		sg, err := groups.Get(ctx, networkingClient, sgID).Extract()
 		if err != nil {
 			return diag.Errorf("Error retrieving the created openstack_networking_secgroup_v2 %s: %s", sgID, err)

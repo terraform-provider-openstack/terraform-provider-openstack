@@ -17,9 +17,9 @@ Manages a V1 Magnum node group resource within OpenStack.
 
 ```hcl
 resource "openstack_containerinfra_nodegroup_v1" "nodegroup_1" {
-  name                = "nodegroup_1"
-  cluster_id          = "b9a45c5c-cd03-4958-82aa-b80bf93cb922"
-  node_count          = 5
+  name       = "nodegroup_1"
+  cluster_id = "b9a45c5c-cd03-4958-82aa-b80bf93cb922"
+  node_count = 5
 }
 ```
 
@@ -71,7 +71,6 @@ The following arguments are supported:
 * `role` - (Optional) The role of nodes in the node group. Changing this
     creates a new node group.
 
-
 ## Attributes reference
 
 The following attributes are exported:
@@ -80,7 +79,7 @@ The following attributes are exported:
 * `name` - See Argument Reference above.
 * `project_id` - See Argument Reference above.
 * `created_at` - The time at which node group was created.
-* `updated_at` - The time at which node group was created.
+* `updated_at` - The time at which node group was last updated.
 * `docker_volume_size` - See Argument Reference above.
 * `role` - See Argument Reference above.
 * `image_id` - See Argument Reference above.
@@ -89,12 +88,11 @@ The following attributes are exported:
 * `node_count` - See Argument Reference above.
 * `min_node_count` - See Argument Reference above.
 * `max_node_count` - See Argument Reference above.
-* `role` - See Argument Reference above.
 
 ## Import
 
 Node groups can be imported using the `id` (cluster_id/nodegroup_id), e.g.
 
-```
-$ terraform import openstack_containerinfra_nodegroup_v1.nodegroup_1 b9a45c5c-cd03-4958-82aa-b80bf93cb922/ce0f9463-dd25-474b-9fe8-94de63e5e42b
+```shell
+terraform import openstack_containerinfra_nodegroup_v1.nodegroup_1 b9a45c5c-cd03-4958-82aa-b80bf93cb922/ce0f9463-dd25-474b-9fe8-94de63e5e42b
 ```

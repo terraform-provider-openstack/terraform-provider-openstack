@@ -14,7 +14,7 @@ import (
 func TestAccNetworkingV2AddressGroup_basic(t *testing.T) {
 	var addressGroup addressgroups.AddressGroup
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -31,6 +31,13 @@ func TestAccNetworkingV2AddressGroup_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_networking_address_group_v2.group_1", "description", "test"),
 					resource.TestCheckResourceAttr("openstack_networking_address_group_v2.group_1", "addresses.#", "2"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_address_group_v2.group_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				// Some OpenStack deployments may not return a project_id.
+				ImportStateVerifyIgnore: []string{"project_id"},
 			},
 			{
 				Config: testAccNetworkingV2AddressGroupUpdate1,

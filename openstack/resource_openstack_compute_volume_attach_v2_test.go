@@ -14,7 +14,7 @@ import (
 func TestAccComputeV2VolumeAttach_basic(t *testing.T) {
 	var va volumeattach.VolumeAttachment
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -28,6 +28,11 @@ func TestAccComputeV2VolumeAttach_basic(t *testing.T) {
 					testAccCheckComputeV2VolumeAttachExists(t.Context(), "openstack_compute_volume_attach_v2.va_1", &va),
 				),
 			},
+			{
+				ResourceName:      "openstack_compute_volume_attach_v2.va_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }
@@ -35,7 +40,7 @@ func TestAccComputeV2VolumeAttach_basic(t *testing.T) {
 func TestAccComputeV2VolumeAttach_device(t *testing.T) {
 	var va volumeattach.VolumeAttachment
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -57,7 +62,7 @@ func TestAccComputeV2VolumeAttach_device(t *testing.T) {
 func TestAccComputeV2VolumeAttach_ignore_volume_confirmation(t *testing.T) {
 	var va volumeattach.VolumeAttachment
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

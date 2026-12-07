@@ -17,7 +17,7 @@ func TestAccDNSV2TransferAccept_basic(t *testing.T) {
 
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -33,6 +33,15 @@ func TestAccDNSV2TransferAccept_basic(t *testing.T) {
 						"openstack_dns_transfer_accept_v2.accept_1", &transferAccept),
 				),
 			},
+			{
+				ResourceName:      "openstack_dns_transfer_accept_v2.accept_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"key",
+					"disable_status_check",
+				},
+			},
 		},
 	})
 }
@@ -42,7 +51,7 @@ func TestAccDNSV2TransferAccept_ignoreStatusCheck(t *testing.T) {
 
 	zoneName := fmt.Sprintf("ACPTTEST%s.com.", acctest.RandString(5))
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

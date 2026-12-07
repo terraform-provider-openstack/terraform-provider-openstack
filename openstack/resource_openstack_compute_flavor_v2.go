@@ -163,6 +163,7 @@ func resourceComputeFlavorV2Read(ctx context.Context, d *schema.ResourceData, me
 
 	// try and read flavor using microversion that includes description
 	computeClient.Microversion = computeV2FlavorDescriptionMicroversion
+
 	fl, err = flavors.Get(ctx, computeClient, d.Id()).Extract()
 	if err != nil {
 		// reset microversion to 2.1 and try again

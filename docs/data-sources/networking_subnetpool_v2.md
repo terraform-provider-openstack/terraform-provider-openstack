@@ -65,7 +65,7 @@ are exported:
 * `default_quota` - See Argument Reference above.
 * `project_id` - See Argument Reference above.
 * `created_at` - The time at which subnetpool was created.
-* `updated_at` - The time at which subnetpool was created.
+* `updated_at` - The time at which subnetpool was last updated.
 * `prefixes` - See Argument Reference above.
 * `default_prefixlen` - See Argument Reference above.
 * `min_prefixlen` - See Argument Reference above.

@@ -6,7 +6,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-func TestLBV2FlavorCreateOpts(t *testing.T) {
+func TestUnitLBV2FlavorCreateOpts(t *testing.T) {
 	opts := flavorsCreateOpts{
 		Name:            "name",
 		Description:     "description",

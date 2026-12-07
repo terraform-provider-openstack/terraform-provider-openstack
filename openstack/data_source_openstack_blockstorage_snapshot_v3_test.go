@@ -35,7 +35,7 @@ func TestAccBlockStorageV3SnapshotDataSource_basic(t *testing.T) {
 		defer testAccBlockStorageV3DeleteVolumeAndSnapshot(t, volumeID, snapshotID)
 	}
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

@@ -75,6 +75,9 @@ attributes are exported:
 
 * `vip_qos_policy_id` - The QoS policy ID associated with the VIP, if any.
 
+* `vip_sg_ids` - The list of custom security group IDs Octavia applies to the
+  VIP, if any. Requires Octavia **minor version 2.29 or later**.
+
 * `flavor_id` - The flavor ID used by the loadbalancer.
 
 * `availability_zone` - The availability zone of the loadbalancer.
@@ -88,5 +91,5 @@ attributes are exported:
 
 * `pools` - A list of pool IDs (UUIDs) associated with the loadbalancer.
 
-* `additional_vips` - A list of additional VIP IP addresses associated with
-  the loadbalancer.
+* `additional_vips` - A list of additional VIPs of the loadbalancer. Each
+  entry has a `subnet_id` and an `ip_address`.

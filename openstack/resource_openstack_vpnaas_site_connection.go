@@ -195,6 +195,9 @@ func resourceSiteConnectionV2Create(ctx context.Context, d *schema.ResourceData,
 		return diag.FromErr(err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(conn.ID)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"NOT_CREATED"},
 		Target:     []string{"PENDING_CREATE"},
@@ -210,8 +213,6 @@ func resourceSiteConnectionV2Create(ctx context.Context, d *schema.ResourceData,
 	}
 
 	log.Printf("[DEBUG] SiteConnection created: %#v", conn)
-
-	d.SetId(conn.ID)
 
 	return resourceSiteConnectionV2Read(ctx, d, meta)
 }
@@ -257,9 +258,7 @@ func resourceSiteConnectionV2Read(ctx context.Context, d *schema.ResourceData, m
 	dpdMap["interval"] = conn.DPD.Interval
 	dpdMap["timeout"] = conn.DPD.Timeout
 
-	var dpd []map[string]any
-
-	dpd = append(dpd, dpdMap)
+	dpd := []map[string]any{dpdMap}
 	if err := d.Set("dpd", &dpd); err != nil {
 		log.Printf("[WARN] unable to set Site connection DPD")
 	}

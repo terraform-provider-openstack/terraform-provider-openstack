@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/loadbalancer/v2/flavorprofiles"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -14,7 +15,9 @@ import (
 func TestAccLBV2FlavorProfile_basic(t *testing.T) {
 	var fp flavorprofiles.FlavorProfile
 
-	resource.Test(t, resource.TestCase{
+	name := "ACPTTEST-" + acctest.RandString(5)
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -24,11 +27,11 @@ func TestAccLBV2FlavorProfile_basic(t *testing.T) {
 		CheckDestroy:      testAccCheckLBV2FlavorProfileDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCheckLbV2FlavorProfile,
+				Config: testAccCheckLbV2FlavorProfile(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckLBV2FlavorProfileExists(t.Context(), "openstack_lb_flavorprofile_v2.fp_1", &fp),
 					resource.TestCheckResourceAttr(
-						"openstack_lb_flavorprofile_v2.fp_1", "name", "test"),
+						"openstack_lb_flavorprofile_v2.fp_1", "name", name),
 					resource.TestCheckResourceAttr(
 						"openstack_lb_flavorprofile_v2.fp_1", "provider_name", "amphora"),
 					resource.TestCheckResourceAttr(
@@ -36,11 +39,16 @@ func TestAccLBV2FlavorProfile_basic(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccCheckLbV2FlavorProfileUpdate,
+				ResourceName:      "openstack_lb_flavorprofile_v2.fp_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccCheckLbV2FlavorProfileUpdate(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckLBV2FlavorProfileExists(t.Context(), "openstack_lb_flavorprofile_v2.fp_1", &fp),
 					resource.TestCheckResourceAttr(
-						"openstack_lb_flavorprofile_v2.fp_1", "name", "test-2"),
+						"openstack_lb_flavorprofile_v2.fp_1", "name", name+"-2"),
 					resource.TestCheckResourceAttr(
 						"openstack_lb_flavorprofile_v2.fp_1", "provider_name", "amphora"),
 					resource.TestCheckResourceAttr(
@@ -108,22 +116,26 @@ func testAccCheckLBV2FlavorProfileExists(ctx context.Context, n string, fp *flav
 	}
 }
 
-const testAccCheckLbV2FlavorProfile = `
+func testAccCheckLbV2FlavorProfile(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_lb_flavorprofile_v2" "fp_1" {
-	name          = "test"
+	name          = "%s"
 	provider_name = "amphora"
 	flavor_data   = jsonencode({
 	  "loadbalancer_topology": "ACTIVE_STANDBY",
 	})
   }
-`
+`, name)
+}
 
-const testAccCheckLbV2FlavorProfileUpdate = `
+func testAccCheckLbV2FlavorProfileUpdate(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_lb_flavorprofile_v2" "fp_1" {
-	name          = "test-2"
+	name          = "%s-2"
 	provider_name = "amphora"
 	flavor_data   = jsonencode({
 	  "loadbalancer_topology": "SINGLE",
 	})
   }
-`
+`, name)
+}

@@ -7,7 +7,7 @@ import (
 )
 
 func TestAccNetworkingV2RouterRoutes_basic(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -22,6 +22,11 @@ func TestAccNetworkingV2RouterRoutes_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"data.openstack_networking_router_v2.router_1", "routes.#", "2"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_router_routes_v2.router_routes_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccNetworkingV2RouterRoutesUpdate,

@@ -4,9 +4,11 @@ import (
 	"context"
 	"errors"
 	"log"
+	"net/http"
 	"strings"
 	"time"
 
+	"github.com/gophercloud/gophercloud/v2"
 	"github.com/gophercloud/gophercloud/v2/openstack/loadbalancer/v2/monitors"
 	"github.com/gophercloud/gophercloud/v2/openstack/loadbalancer/v2/pools"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -163,6 +165,7 @@ func resourceMonitorV2Create(ctx context.Context, d *schema.ResourceData, meta a
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent openstack_lb_pool_v2 %s: %s", poolID, err)
@@ -183,7 +186,7 @@ func resourceMonitorV2Create(ctx context.Context, d *schema.ResourceData, meta a
 	err = retry.RetryContext(ctx, timeout, func() *retry.RetryError {
 		monitor, err = monitors.Create(ctx, lbClient, createOpts).Extract()
 		if err != nil {
-			return checkForRetryableError(err)
+			return checkForLBV2MonitorCreateRetryableError(err)
 		}
 
 		return nil
@@ -192,13 +195,14 @@ func resourceMonitorV2Create(ctx context.Context, d *schema.ResourceData, meta a
 		return diag.Errorf("Unable to create openstack_lb_monitor_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(monitor.ID)
+
 	// Wait for monitor to become active before continuing
 	err = waitForLBV2Monitor(ctx, lbClient, parentPool, monitor, "ACTIVE", getLbPendingStatuses(), timeout)
 	if err != nil {
 		return diag.FromErr(err)
 	}
-
-	d.SetId(monitor.ID)
 
 	return resourceMonitorV2Read(ctx, d, meta)
 }
@@ -320,6 +324,7 @@ func resourceMonitorV2Update(ctx context.Context, d *schema.ResourceData, meta a
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent openstack_lb_pool_v2 %s: %s", poolID, err)
@@ -378,6 +383,7 @@ func resourceMonitorV2Delete(ctx context.Context, d *schema.ResourceData, meta a
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent openstack_lb_pool_v2 (%s)"+
@@ -436,4 +442,20 @@ func resourceMonitorV2Import(_ context.Context, d *schema.ResourceData, _ any) (
 	}
 
 	return []*schema.ResourceData{d}, nil
+}
+
+// checkForLBV2MonitorCreateRetryableError retries the usual transient errors
+// and a 400 that Octavia returns as "<type> is not a valid option for type"
+// when inserting the monitor fails a database foreign key check, which can
+// happen right after the pool was created. The type is validated by the
+// schema, so a real invalid type never reaches the API.
+func checkForLBV2MonitorCreateRetryableError(err error) *retry.RetryError {
+	if gophercloud.ResponseCodeIs(err, http.StatusBadRequest) &&
+		strings.Contains(err.Error(), "is not a valid option for type") {
+		log.Printf("[DEBUG] Retrying openstack_lb_monitor_v2 create after transient Octavia error: %s", err)
+
+		return retry.RetryableError(err)
+	}
+
+	return checkForRetryableError(err)
 }

@@ -14,7 +14,7 @@ import (
 func TestAccComputeV2InterfaceAttach_basic(t *testing.T) {
 	var ai attachinterfaces.Interface
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -28,6 +28,14 @@ func TestAccComputeV2InterfaceAttach_basic(t *testing.T) {
 					testAccCheckComputeV2InterfaceAttachExists(t.Context(), "openstack_compute_interface_attach_v2.ai_1", &ai),
 				),
 			},
+			{
+				ResourceName:      "openstack_compute_interface_attach_v2.ai_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"admin_pass",
+				},
+			},
 		},
 	})
 }
@@ -35,7 +43,7 @@ func TestAccComputeV2InterfaceAttach_basic(t *testing.T) {
 func TestAccComputeV2InterfaceAttach_IP(t *testing.T) {
 	var ai attachinterfaces.Interface
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

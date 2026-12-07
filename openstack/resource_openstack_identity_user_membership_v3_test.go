@@ -42,6 +42,11 @@ func TestAccIdentityV3UserMembership_basic(t *testing.T) {
 						"openstack_identity_user_membership_v3.user_membership_1", "group_id", &group.ID),
 				),
 			},
+			{
+				ResourceName:      "openstack_identity_user_membership_v3.user_membership_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }

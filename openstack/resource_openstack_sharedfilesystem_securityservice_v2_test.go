@@ -14,7 +14,7 @@ import (
 func TestAccSFSV2SecurityService_basic(t *testing.T) {
 	var securityservice securityservices.SecurityService
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -46,6 +46,14 @@ func TestAccSFSV2SecurityService_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_sharedfilesystem_securityservice_v2.securityservice_1", "password", "s8cret"),
 				),
+			},
+			{
+				ResourceName:      "openstack_sharedfilesystem_securityservice_v2.securityservice_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"password",
+				},
 			},
 			{
 				Config: testAccSFSV2SecurityServiceConfigUpdate,

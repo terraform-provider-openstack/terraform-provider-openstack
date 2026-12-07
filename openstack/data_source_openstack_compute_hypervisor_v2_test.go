@@ -18,9 +18,10 @@ data "openstack_compute_hypervisor_v2" "host01" {
 }
 
 func TestAccComputeHypervisorV2DataSource(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheckAdminOnly(t)
+			testAccPreCheckHypervisor(t)
 		},
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{

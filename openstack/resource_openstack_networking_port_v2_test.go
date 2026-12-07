@@ -29,7 +29,7 @@ func TestAccNetworkingV2Port_basic(t *testing.T) {
 
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -45,6 +45,14 @@ func TestAccNetworkingV2Port_basic(t *testing.T) {
 					testAccCheckNetworkingV2PortExists(t.Context(), "openstack_networking_port_v2.port_1", &port),
 				),
 			},
+			{
+				ResourceName:      "openstack_networking_port_v2.port_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"fixed_ip",
+				},
+			},
 		},
 	})
 }
@@ -56,7 +64,7 @@ func TestAccNetworkingV2Port_noIP(t *testing.T) {
 
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -93,7 +101,7 @@ func TestAccNetworkingV2Port_multipleNoIP(t *testing.T) {
 
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -121,7 +129,7 @@ func TestAccNetworkingV2Port_allowedAddressPairs(t *testing.T) {
 
 	var vrrpPort1, vrrpPort2, instancePort ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -140,6 +148,14 @@ func TestAccNetworkingV2Port_allowedAddressPairs(t *testing.T) {
 					testAccCheckNetworkingV2PortCountAllowedAddressPairs(&instancePort, 2),
 					resource.TestCheckResourceAttr("openstack_networking_port_v2.vrrp_port_1", "description", "test vrrp port"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_port_v2.instance_port",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"fixed_ip",
+				},
 			},
 			{
 				Config: testAccNetworkingV2PortAllowedAddressPairs2,
@@ -197,7 +213,7 @@ func TestAccNetworkingV2Port_allowedAddressPairsNoMAC(t *testing.T) {
 
 	var vrrpPort1, vrrpPort2, instancePort ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -216,6 +232,14 @@ func TestAccNetworkingV2Port_allowedAddressPairsNoMAC(t *testing.T) {
 					testAccCheckNetworkingV2PortCountAllowedAddressPairs(&instancePort, 2),
 				),
 			},
+			{
+				ResourceName:      "openstack_networking_port_v2.instance_port",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"fixed_ip",
+				},
+			},
 		},
 	})
 }
@@ -227,7 +251,7 @@ func TestAccNetworkingV2Port_multipleFixedIPs(t *testing.T) {
 
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -255,7 +279,7 @@ func TestAccNetworkingV2Port_timeout(t *testing.T) {
 
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -276,7 +300,7 @@ func TestAccNetworkingV2Port_timeout(t *testing.T) {
 }
 
 func TestAccNetworkingV2Port_fixedIPs(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -306,7 +330,7 @@ func TestAccNetworkingV2Port_updateSecurityGroups(t *testing.T) {
 
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -392,7 +416,7 @@ func TestAccNetworkingV2Port_noSecurityGroups(t *testing.T) {
 
 	var subnet subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -459,7 +483,7 @@ func TestAccNetworkingV2Port_noSecurityGroups(t *testing.T) {
 func TestAccNetworkingV2Port_noFixedIP(t *testing.T) {
 	var port ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -526,7 +550,7 @@ func TestAccNetworkingV2Port_createExtraDHCPOpts(t *testing.T) {
 
 	var port ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -544,6 +568,14 @@ func TestAccNetworkingV2Port_createExtraDHCPOpts(t *testing.T) {
 						"openstack_networking_port_v2.port_1", "extra_dhcp_option.#", "2"),
 				),
 			},
+			{
+				ResourceName:      "openstack_networking_port_v2.port_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"fixed_ip",
+				},
+			},
 		},
 	})
 }
@@ -555,7 +587,7 @@ func TestAccNetworkingV2Port_updateExtraDHCPOpts(t *testing.T) {
 
 	var port ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -638,7 +670,7 @@ func TestAccNetworkingV2Port_updateExtraDHCPOpts(t *testing.T) {
 func TestAccNetworkingV2Port_adminStateUp_omit(t *testing.T) {
 	var port ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -662,7 +694,7 @@ func TestAccNetworkingV2Port_adminStateUp_omit(t *testing.T) {
 func TestAccNetworkingV2Port_adminStateUp_true(t *testing.T) {
 	var port ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -686,7 +718,7 @@ func TestAccNetworkingV2Port_adminStateUp_true(t *testing.T) {
 func TestAccNetworkingV2Port_adminStateUp_false(t *testing.T) {
 	var port ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -710,7 +742,7 @@ func TestAccNetworkingV2Port_adminStateUp_false(t *testing.T) {
 func TestAccNetworkingV2Port_adminStateUp_update(t *testing.T) {
 	var port ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -743,7 +775,7 @@ func TestAccNetworkingV2Port_adminStateUp_update(t *testing.T) {
 func TestAccNetworkingV2Port_portSecurity_omit(t *testing.T) {
 	var port testPortWithExtensions
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -785,7 +817,7 @@ func TestAccNetworkingV2Port_portSecurity_omit(t *testing.T) {
 func TestAccNetworkingV2Port_portSecurity_disabled(t *testing.T) {
 	var port testPortWithExtensions
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -818,7 +850,7 @@ func TestAccNetworkingV2Port_portSecurity_disabled(t *testing.T) {
 func TestAccNetworkingV2Port_portSecurity_enabled(t *testing.T) {
 	var port testPortWithExtensions
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -851,7 +883,7 @@ func TestAccNetworkingV2Port_portSecurity_enabled(t *testing.T) {
 func TestAccNetworkingV2Port_portBinding_create(t *testing.T) {
 	var port ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -878,7 +910,7 @@ func TestAccNetworkingV2Port_portBinding_create(t *testing.T) {
 func TestAccNetworkingV2Port_portBinding_update(t *testing.T) {
 	var port ports.Port
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -974,7 +1006,7 @@ func TestAccNetworkingV2Port_qos_policy_create(t *testing.T) {
 		qosPolicy policies.Policy
 	)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -1003,7 +1035,7 @@ func TestAccNetworkingV2Port_qos_policy_update(t *testing.T) {
 		qosPolicy policies.Policy
 	)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)

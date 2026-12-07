@@ -15,7 +15,7 @@ Use this resource to control the share access lists.
 be stored *unencrypted* in your Terraform state file. If you use this resource
 in production, please make sure your state file is sufficiently protected.
 [Read more about sensitive data in
-state](https://www.terraform.io/docs/language/state/sensitive-data.html).
+state](https://developer.hashicorp.com/terraform/language/manage-sensitive-data).
 
 ## Example Usage
 
@@ -139,6 +139,10 @@ The following arguments are supported:
 
 * `access_level` - (Required) The access level to the share. Can either be `rw` or `ro`.
 
+* `metadata` - (Optional) One or more metadata key and value pairs for the share
+  access rule as a dictionary of strings. Requires an OpenStack environment that
+  supports Shared Filesystem microversion 2.45 (Antelope) or later.
+
 ## Attributes Reference
 
 * `id` - The unique ID for the Share Access.
@@ -149,12 +153,13 @@ The following arguments are supported:
 * `access_level` - See Argument Reference above.
 * `access_key` - The access credential of the entity granted access.
 * `state` - The share access state.
+* `metadata` - See Argument Reference above.
 
 ## Import
 
 This resource can be imported by specifying the ID of the share and the ID of the
 share access, separated by a slash, e.g.:
 
-```
-$ terraform import openstack_sharedfilesystem_share_access_v2.share_access_1 share_id/share_access_id
+```shell
+terraform import openstack_sharedfilesystem_share_access_v2.share_access_1 share_id/share_access_id
 ```

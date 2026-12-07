@@ -14,7 +14,7 @@ import (
 func TestAccNetworkingV2BGPPeer_basic(t *testing.T) {
 	var bgpPeer peers.BGPPeer
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -29,6 +29,14 @@ func TestAccNetworkingV2BGPPeer_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_networking_bgp_peer_v2.peer_1", "name", "peer_1"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_bgp_peer_v2.peer_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"password",
+				},
 			},
 			{
 				Config: testAccNetworkingV2BGPPeerUpdate,

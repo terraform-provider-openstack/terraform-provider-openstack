@@ -42,6 +42,11 @@ func TestAccIdentityV3Service_basic(t *testing.T) {
 				),
 			},
 			{
+				ResourceName:      "openstack_identity_service_v3.service_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
 				Config: testAccIdentityV3ServiceUpdate(serviceName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ServiceExists(t.Context(), "openstack_identity_service_v3.service_1", &service, &name, &description),

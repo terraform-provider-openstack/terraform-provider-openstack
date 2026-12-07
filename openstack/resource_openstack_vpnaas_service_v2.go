@@ -118,6 +118,9 @@ func resourceServiceV2Create(ctx context.Context, d *schema.ResourceData, meta a
 		return diag.FromErr(err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(service.ID)
+
 	stateConf := &retry.StateChangeConf{
 		Pending:    []string{"NOT_CREATED"},
 		Target:     []string{"PENDING_CREATE"},
@@ -133,8 +136,6 @@ func resourceServiceV2Create(ctx context.Context, d *schema.ResourceData, meta a
 	}
 
 	log.Printf("[DEBUG] Service created: %#v", service)
-
-	d.SetId(service.ID)
 
 	return resourceServiceV2Read(ctx, d, meta)
 }

@@ -9,8 +9,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackNetworkingFloatingIPV2DataSource_address(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+func TestAccNetworkingV2FloatingIPDataSource_address(t *testing.T) {
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

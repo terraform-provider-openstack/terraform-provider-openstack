@@ -18,7 +18,7 @@ func TestAccNetworkingV2Trunk_nosubports(t *testing.T) {
 
 	var trunk1 trunks.Trunk
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -72,7 +72,7 @@ func TestAccNetworkingV2Trunk_tags(t *testing.T) {
 
 	var trunk1 trunks.Trunk
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

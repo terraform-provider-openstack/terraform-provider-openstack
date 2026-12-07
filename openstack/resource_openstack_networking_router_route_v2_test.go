@@ -21,12 +21,13 @@ func TestAccNetworkingV2RouterRoute_basic(t *testing.T) {
 
 	var subnet [2]subnets.Subnet
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
 		},
 		ProviderFactories: testAccProviders,
+		CheckDestroy:      testAccCheckNetworkingV2RouterRouteDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
 				Config: testAccNetworkingV2RouterRouteCreate,
@@ -40,6 +41,11 @@ func TestAccNetworkingV2RouterRoute_basic(t *testing.T) {
 					testAccCheckNetworkingV2RouterInterfaceExists(t.Context(), "openstack_networking_router_interface_v2.int_2"),
 					testAccCheckNetworkingV2RouterRouteExists(t.Context(), "openstack_networking_router_route_v2.router_route_1"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_router_route_v2.router_route_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccNetworkingV2RouterRouteUpdate,
@@ -61,7 +67,7 @@ func TestAccNetworkingV2RouterRoute_basic(t *testing.T) {
 func TestAccNetworkingV2RouterRoute_deleted(t *testing.T) {
 	var router routers.Router
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -97,6 +103,7 @@ func testAccNetworkingV2RouterRouteManualDelete(t *testing.T, router *routers.Ro
 		opts := extraroutes.Opts{
 			Routes: &router.Routes,
 		}
+
 		_, err = extraroutes.Remove(ctx, networkingClient, router.ID, opts).Extract()
 		if err != nil {
 			t.Errorf("Error removing route from router %s: %v", router.ID, err)

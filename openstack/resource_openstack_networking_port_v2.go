@@ -330,6 +330,7 @@ func resourceNetworkingPortV2Create(ctx context.Context, d *schema.ResourceData,
 	// Declare a finalCreateOpts interface to hold either the
 	// base create options or the extended DHCP options.
 	var finalCreateOpts ports.CreateOptsBuilder
+
 	finalCreateOpts = createOpts
 
 	dhcpOpts := d.Get("extra_dhcp_option").(*schema.Set)
@@ -398,6 +399,9 @@ func resourceNetworkingPortV2Create(ctx context.Context, d *schema.ResourceData,
 		return diag.Errorf("Error creating openstack_networking_port_v2: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(port.ID)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_port_v2 %s to become available.", port.ID)
 
 	stateConf := &retry.StateChangeConf{
@@ -412,8 +416,6 @@ func resourceNetworkingPortV2Create(ctx context.Context, d *schema.ResourceData,
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_port_v2 %s to become available: %s", port.ID, err)
 	}
-
-	d.SetId(port.ID)
 
 	tags := networkingV2AttributesTags(d)
 	if len(tags) > 0 {
@@ -562,6 +564,7 @@ func resourceNetworkingPortV2Update(ctx context.Context, d *schema.ResourceData,
 	}
 
 	var finalUpdateOpts ports.UpdateOptsBuilder
+
 	finalUpdateOpts = updateOpts
 
 	if d.HasChange("port_security_enabled") {

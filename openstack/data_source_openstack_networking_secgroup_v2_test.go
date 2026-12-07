@@ -5,12 +5,15 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackNetworkingSecGroupV2DataSource_basic(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+func TestAccNetworkingV2SecGroupDataSource_basic(t *testing.T) {
+	name := acctest.RandomWithPrefix("tf-acc-secgroup")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -18,14 +21,14 @@ func TestAccOpenStackNetworkingSecGroupV2DataSource_basic(t *testing.T) {
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingSecGroupV2DataSourceGroup,
+				Config: testAccOpenStackNetworkingSecGroupV2DataSourceGroup(name),
 			},
 			{
-				Config: testAccOpenStackNetworkingSecGroupV2DataSourceBasic(),
+				Config: testAccOpenStackNetworkingSecGroupV2DataSourceBasic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSecGroupV2DataSourceID("data.openstack_networking_secgroup_v2.secgroup_1"),
 					resource.TestCheckResourceAttr(
-						"data.openstack_networking_secgroup_v2.secgroup_1", "name", "secgroup_1"),
+						"data.openstack_networking_secgroup_v2.secgroup_1", "name", name),
 					resource.TestCheckResourceAttr(
 						"data.openstack_networking_secgroup_v2.secgroup_1", "description", "My neutron security group"),
 					resource.TestCheckResourceAttr(
@@ -38,8 +41,10 @@ func TestAccOpenStackNetworkingSecGroupV2DataSource_basic(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingSecGroupV2DataSource_secGroupID(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+func TestAccNetworkingV2SecGroupDataSource_secGroupID(t *testing.T) {
+	name := acctest.RandomWithPrefix("tf-acc-secgroup")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -47,14 +52,14 @@ func TestAccOpenStackNetworkingSecGroupV2DataSource_secGroupID(t *testing.T) {
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingSecGroupV2DataSourceGroup,
+				Config: testAccOpenStackNetworkingSecGroupV2DataSourceGroup(name),
 			},
 			{
-				Config: testAccOpenStackNetworkingSecGroupV2DataSourceSecGroupID(),
+				Config: testAccOpenStackNetworkingSecGroupV2DataSourceSecGroupID(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSecGroupV2DataSourceID("data.openstack_networking_secgroup_v2.secgroup_1"),
 					resource.TestCheckResourceAttr(
-						"data.openstack_networking_secgroup_v2.secgroup_1", "name", "secgroup_1"),
+						"data.openstack_networking_secgroup_v2.secgroup_1", "name", name),
 					resource.TestCheckResourceAttr(
 						"data.openstack_networking_secgroup_v2.secgroup_1", "tags.#", "1"),
 					resource.TestCheckResourceAttr(
@@ -65,15 +70,17 @@ func TestAccOpenStackNetworkingSecGroupV2DataSource_secGroupID(t *testing.T) {
 	})
 }
 
-func TestAccOpenStackNetworkingSecGroupV2DataSource_stateful(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+func TestAccNetworkingV2SecGroupDataSource_stateful(t *testing.T) {
+	name := acctest.RandomWithPrefix("tf-acc-secgroup")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 		},
 		ProviderFactories: testAccProviders,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccOpenStackNetworkingSecGroupV2DataSourceStatefulNotSet,
+				Config: testAccOpenStackNetworkingSecGroupV2DataSourceStatefulNotSet(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSecGroupV2DataSourceID("data.openstack_networking_secgroup_v2.secgroup_1"),
 					resource.TestCheckResourceAttr(
@@ -81,7 +88,7 @@ func TestAccOpenStackNetworkingSecGroupV2DataSource_stateful(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccOpenStackNetworkingSecGroupV2DataSourceStatefulSetFalse,
+				Config: testAccOpenStackNetworkingSecGroupV2DataSourceStatefulSetFalse(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSecGroupV2DataSourceID("data.openstack_networking_secgroup_v2.secgroup_1"),
 					resource.TestCheckResourceAttr(
@@ -89,7 +96,7 @@ func TestAccOpenStackNetworkingSecGroupV2DataSource_stateful(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccOpenStackNetworkingSecGroupV2DataSourceStatefulSetTrue,
+				Config: testAccOpenStackNetworkingSecGroupV2DataSourceStatefulSetTrue(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckNetworkingSecGroupV2DataSourceID("data.openstack_networking_secgroup_v2.secgroup_1"),
 					resource.TestCheckResourceAttr(
@@ -115,18 +122,20 @@ func testAccCheckNetworkingSecGroupV2DataSourceID(n string) resource.TestCheckFu
 	}
 }
 
-const testAccOpenStackNetworkingSecGroupV2DataSourceGroup = `
+func testAccOpenStackNetworkingSecGroupV2DataSourceGroup(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_networking_secgroup_v2" "secgroup_1" {
-  name        = "secgroup_1"
+  name        = "%[1]s"
   description = "My neutron security group"
   tags = [
     "foo",
     "bar",
   ]
 }
-`
+`, name)
+}
 
-func testAccOpenStackNetworkingSecGroupV2DataSourceBasic() string {
+func testAccOpenStackNetworkingSecGroupV2DataSourceBasic(name string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -136,10 +145,10 @@ data "openstack_networking_secgroup_v2" "secgroup_1" {
     "bar",
   ]
 }
-`, testAccOpenStackNetworkingSecGroupV2DataSourceGroup)
+`, testAccOpenStackNetworkingSecGroupV2DataSourceGroup(name))
 }
 
-func testAccOpenStackNetworkingSecGroupV2DataSourceSecGroupID() string {
+func testAccOpenStackNetworkingSecGroupV2DataSourceSecGroupID(name string) string {
 	return fmt.Sprintf(`
 %s
 
@@ -149,23 +158,26 @@ data "openstack_networking_secgroup_v2" "secgroup_1" {
     "foo",
   ]
 }
-`, testAccOpenStackNetworkingSecGroupV2DataSourceGroup)
+`, testAccOpenStackNetworkingSecGroupV2DataSourceGroup(name))
 }
 
-const testAccOpenStackNetworkingSecGroupV2DataSourceStatefulNotSet = `
+func testAccOpenStackNetworkingSecGroupV2DataSourceStatefulNotSet(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_networking_secgroup_v2" "secgroup_1" {
-  name        = "secgroup_not_stateful_1"
+  name        = "%[1]s"
   description = "My neutron security group"
 }
 
 data "openstack_networking_secgroup_v2" "secgroup_1" {
   name = openstack_networking_secgroup_v2.secgroup_1.name
 }
-`
+`, name)
+}
 
-const testAccOpenStackNetworkingSecGroupV2DataSourceStatefulSetFalse = `
+func testAccOpenStackNetworkingSecGroupV2DataSourceStatefulSetFalse(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_networking_secgroup_v2" "secgroup_1" {
-  name        = "secgroup_not_stateful_1"
+  name        = "%[1]s"
   description = "My neutron security group"
   stateful    = false
 }
@@ -174,17 +186,19 @@ data "openstack_networking_secgroup_v2" "secgroup_1" {
   name     = openstack_networking_secgroup_v2.secgroup_1.name
   stateful = false
 }
-`
+`, name)
+}
 
-const testAccOpenStackNetworkingSecGroupV2DataSourceStatefulSetTrue = `
+func testAccOpenStackNetworkingSecGroupV2DataSourceStatefulSetTrue(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_networking_secgroup_v2" "secgroup_1" {
-  name        = "secgroup_stateful_1"
+  name        = "%[1]s-stateful"
   description = "My neutron security group"
   stateful    = true
 }
 
 resource "openstack_networking_secgroup_v2" "secgroup_2" {
-  name        = "secgroup_stateful_1"
+  name        = "%[1]s-stateful"
   description = "My neutron security group"
   stateful    = false
 }
@@ -194,4 +208,5 @@ data "openstack_networking_secgroup_v2" "secgroup_1" {
   description = openstack_networking_secgroup_v2.secgroup_1.description
   stateful = false
 }
-`
+`, name)
+}

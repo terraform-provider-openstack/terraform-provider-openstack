@@ -138,6 +138,10 @@ func resourceDNSRecordSetV2Create(ctx context.Context, d *schema.ResourceData, m
 		return diag.Errorf("Error creating openstack_dns_recordset_v2: %s", err)
 	}
 
+	// Store the ID before waiting, so that a recordset which fails to become
+	// active is kept in the state (and tainted) instead of being orphaned.
+	d.SetId(fmt.Sprintf("%s/%s", zoneID, n.ID))
+
 	if !d.Get("disable_status_check").(bool) {
 		stateConf := &retry.StateChangeConf{
 			Target:     []string{"ACTIVE"},
@@ -154,9 +158,6 @@ func resourceDNSRecordSetV2Create(ctx context.Context, d *schema.ResourceData, m
 				"Error waiting for openstack_dns_recordset_v2 %s to become active: %s", d.Id(), err)
 		}
 	}
-
-	id := fmt.Sprintf("%s/%s", zoneID, n.ID)
-	d.SetId(id)
 
 	log.Printf("[DEBUG] Created openstack_dns_recordset_v2 %s: %#v", n.ID, n)
 

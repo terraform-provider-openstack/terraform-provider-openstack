@@ -173,6 +173,7 @@ func resourceMemberV2Create(ctx context.Context, d *schema.ResourceData, meta an
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent pool %s: %s", poolID, err)
@@ -202,13 +203,14 @@ func resourceMemberV2Create(ctx context.Context, d *schema.ResourceData, meta an
 		return diag.Errorf("Error creating member: %s", err)
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(member.ID)
+
 	// Wait for member to become active before continuing
 	err = waitForLBV2Member(ctx, lbClient, parentPool, member, "ACTIVE", getLbPendingStatuses(), timeout)
 	if err != nil {
 		return diag.FromErr(err)
 	}
-
-	d.SetId(member.ID)
 
 	return resourceMemberV2Read(ctx, d, meta)
 }
@@ -298,6 +300,7 @@ func resourceMemberV2Update(ctx context.Context, d *schema.ResourceData, meta an
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent pool %s: %s", poolID, err)
@@ -356,6 +359,7 @@ func resourceMemberV2Delete(ctx context.Context, d *schema.ResourceData, meta an
 
 	// Get a clean copy of the parent pool.
 	poolID := d.Get("pool_id").(string)
+
 	parentPool, err := pools.Get(ctx, lbClient, poolID).Extract()
 	if err != nil {
 		return diag.Errorf("Unable to retrieve parent pool (%s) for the member: %s", poolID, err)

@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccIPSecPolicyVPNaaSV2_basic(t *testing.T) {
+func TestAccVPNaaSV2IPSecPolicy_basic(t *testing.T) {
 	var policy ipsecpolicies.Policy
 
 	resource.Test(t, resource.TestCase{
@@ -42,11 +42,16 @@ func TestAccIPSecPolicyVPNaaSV2_basic(t *testing.T) {
 					resource.TestCheckResourceAttrPtr("openstack_vpnaas_ipsec_policy_v2.policy_1", "encryption_algorithm", &policy.EncryptionAlgorithm),
 				),
 			},
+			{
+				ResourceName:      "openstack_vpnaas_ipsec_policy_v2.policy_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }
 
-func TestAccIPSecPolicyVPNaaSV2_withLifetime(t *testing.T) {
+func TestAccVPNaaSV2IPSecPolicy_withLifetime(t *testing.T) {
 	var policy ipsecpolicies.Policy
 
 	resource.Test(t, resource.TestCase{
@@ -70,7 +75,7 @@ func TestAccIPSecPolicyVPNaaSV2_withLifetime(t *testing.T) {
 	})
 }
 
-func TestAccIPSecPolicyVPNaaSV2_Update(t *testing.T) {
+func TestAccVPNaaSV2IPSecPolicy_Update(t *testing.T) {
 	var policy ipsecpolicies.Policy
 
 	resource.Test(t, resource.TestCase{
@@ -102,7 +107,7 @@ func TestAccIPSecPolicyVPNaaSV2_Update(t *testing.T) {
 	})
 }
 
-func TestAccIPSecPolicyVPNaaSV2_withLifetimeUpdate(t *testing.T) {
+func TestAccVPNaaSV2IPSecPolicy_withLifetimeUpdate(t *testing.T) {
 	var policy ipsecpolicies.Policy
 
 	resource.Test(t, resource.TestCase{

@@ -1,16 +1,20 @@
 package openstack
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/identity/v3/projects"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccLBQuotaV2_basic(t *testing.T) {
 	var project projects.Project
 
-	resource.Test(t, resource.TestCase{
+	projectName := "ACPTTEST-" + acctest.RandString(5)
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckLB(t)
@@ -20,7 +24,7 @@ func TestAccLBQuotaV2_basic(t *testing.T) {
 		CheckDestroy:      testAccCheckIdentityV3ProjectDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccLBQuotaV2Basic,
+				Config: testAccLBQuotaV2Basic(projectName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ProjectExists(t.Context(), "openstack_identity_project_v3.project_1", &project),
 					resource.TestCheckResourceAttr(
@@ -40,7 +44,12 @@ func TestAccLBQuotaV2_basic(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccLBQuotaV2Update1,
+				ResourceName:      "openstack_lb_quota_v2.quota_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccLBQuotaV2Update1(projectName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ProjectExists(t.Context(), "openstack_identity_project_v3.project_1", &project),
 					resource.TestCheckResourceAttr(
@@ -60,7 +69,7 @@ func TestAccLBQuotaV2_basic(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccLBQuotaV2Update2,
+				Config: testAccLBQuotaV2Update2(projectName),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckIdentityV3ProjectExists(t.Context(), "openstack_identity_project_v3.project_1", &project),
 					resource.TestCheckResourceAttr(
@@ -83,9 +92,10 @@ func TestAccLBQuotaV2_basic(t *testing.T) {
 	})
 }
 
-const testAccLBQuotaV2Basic = `
+func testAccLBQuotaV2Basic(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_identity_project_v3" "project_1" {
-  name = "project_1"
+  name = "%s"
 }
 
 resource "openstack_lb_quota_v2" "quota_1" {
@@ -98,11 +108,13 @@ resource "openstack_lb_quota_v2" "quota_1" {
   l7_rule             = 40
   l7_policy           = 41
 }
-`
+`, name)
+}
 
-const testAccLBQuotaV2Update1 = `
+func testAccLBQuotaV2Update1(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_identity_project_v3" "project_1" {
-  name = "project_1"
+  name = "%s"
 }
 
 resource "openstack_lb_quota_v2" "quota_1" {
@@ -115,11 +127,13 @@ resource "openstack_lb_quota_v2" "quota_1" {
   l7_rule             = 42
   l7_policy           = 43
 }
-`
+`, name)
+}
 
-const testAccLBQuotaV2Update2 = `
+func testAccLBQuotaV2Update2(name string) string {
+	return fmt.Sprintf(`
 resource "openstack_identity_project_v3" "project_1" {
-  name = "project_1"
+  name = "%s"
 }
 
 resource "openstack_lb_quota_v2" "quota_1" {
@@ -132,4 +146,5 @@ resource "openstack_lb_quota_v2" "quota_1" {
   l7_rule             = -1
   l7_policy           = -1
 }
-`
+`, name)
+}

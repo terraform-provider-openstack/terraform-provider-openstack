@@ -1,3 +1,50 @@
+## 3.5.1 (1 December 2026)
+
+NOTES
+
+* Bump gophercloud to v2.16.0 ([#2105](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2105))
+* Bump `gophercloud/utils` and `terraform-provider-openstack/utils`, adding support for trust-scoped authentication via `trust_id` in `clouds.yaml` or `OS_TRUST_ID`. When set, the trust takes precedence over project scope ([#2106](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2106))
+* Lint provider Markdown documentation ([#1995](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/1995))
+* CI: Allow functional workflows to be triggered manually ([#2101](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2101))
+* Bump Go to 1.26.11 and fix vulnerable modules (`golang.org/x/net` v0.62.0, `github.com/klauspost/compress` v1.20.2); Go 1.25 no longer receives security backports ([#2090](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2090))
+* Deprecate SHA1 and 3DES crypto algorithms in VPNaaS resources ([#2045](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2045))
+* Add `linux/s390x` build target for IBM Z / LinuxONE ([#2074](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2074))
+* CI: Add `gazpacho` jobs and remove `dalmatian` ([#2027](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2027))
+* CI: Add `hibiscus` jobs and remove `epoxy` ([#2089](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2089))
+* CI: Fix failing jobs and harden workflow permissions ([#2097](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2097))
+* CI: Grant `contents: write` to the release job ([#2113](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2113))
+
+IMPROVEMENTS
+
+* Add `openstack_blockstorage_volume_type_v3` data source ([#2103](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2103))
+* Add `internal_port_range` and `external_port_range` to `openstack_networking_portforwarding_v2` ([#2104](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2104))
+* Add write-only `password_wo` and `password_wo_version` to `openstack_identity_user_v3`, and `secret_wo` and `secret_wo_version` to `openstack_identity_application_credential_v3` ([#2069](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2069))
+* Retry GET and HEAD requests on HTTP 408 (Request Timeout) responses ([#2086](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2086))
+* Add support for Manila share types and share type access ([#2076](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2076))
+* Add BGP speaker DR-agent association and BGP data sources ([#2028](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2028))
+* Add `openstack_workflow_cron_trigger_v2` resource ([#1996](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/1996))
+* Add `openstack_workflow_cron_trigger_v2` data source ([#2011](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2011))
+* Add data source for LB Monitor ([#2001](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2001))
+* Add data source for LB Member ([#1968](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/1968))
+* Add router flavor ID option for networking routers ([#1991](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/1991))
+* Improve compute resource microversion handling ([#2008](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2008))
+* Clarify when `config_drive` is required on `openstack_compute_instance_v2` ([#2025](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2025))
+* Document `name_regex` for `openstack_networking_subnet_ids_v2` ([#2067](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2067))
+
+BUG FIXES
+
+* Store the ID of `openstack_dns_zone_v2` and `openstack_dns_recordset_v2` before waiting for `ACTIVE`, so a failed wait taints the resource instead of orphaning it ([#2108](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2108))
+* Retry transient Magnum errors while waiting for `openstack_containerinfra_cluster_v1` creation ([#2107](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2107))
+* Report the last Neutron 409 error when `openstack_networking_subnet_v2` deletion times out ([#2092](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2092))
+* Normalize `remote_ip_prefix` in `openstack_networking_secgroup_rule_v2` for single hosts and canonical IPv6 representation ([#2094](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2094))
+* Correctly handle nodegroup status during `openstack_containerinfra_nodegroup_v1` deletion ([#2082](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2082))
+* Fix zero-value handling in `openstack_compute_flavor_v2` data source ([#2051](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2051))
+* Fix read-only image properties check ([#1998](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/1998))
+
+## 3.5.0 (1 December 2026)
+
+`3.5.0` was tagged but not released due to a release workflow failure.
+
 ## 3.4.0 (11 November, 2025)
 
 NOTES

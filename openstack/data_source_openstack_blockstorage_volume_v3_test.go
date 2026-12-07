@@ -34,7 +34,7 @@ func TestAccBlockStorageV3VolumeDataSource_basic(t *testing.T) {
 		defer testAccBlockStorageV3DeleteVolume(t, volumeID)
 	}
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -136,9 +136,11 @@ func testAccBlockStorageV3VolumeDataSourceBasic(snapshotName string) string {
 }
 
 func TestAccBlockStorageV3VolumeDataSource_attachment(t *testing.T) {
+	name := acctest.RandomWithPrefix("tf-acc-volume")
+
 	var dataVolume volumes.Volume
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -147,7 +149,7 @@ func TestAccBlockStorageV3VolumeDataSource_attachment(t *testing.T) {
 		CheckDestroy:      testAccCheckBlockStorageV3VolumeDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccBlockStorageV3VolumeDataSourceAttachment(),
+				Config: testAccBlockStorageV3VolumeDataSourceAttachment(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckBlockStorageV3VolumeExists(t.Context(), "data.openstack_blockstorage_volume_v3.volume_1", &dataVolume),
 					resource.TestCheckResourceAttrPair("data.openstack_blockstorage_volume_v3.volume_1", "attachment", "openstack_blockstorage_volume_v3.volume_1", "attachment"),
@@ -158,10 +160,10 @@ func TestAccBlockStorageV3VolumeDataSource_attachment(t *testing.T) {
 	})
 }
 
-func testAccBlockStorageV3VolumeDataSourceAttachment() string {
+func testAccBlockStorageV3VolumeDataSourceAttachment(name string) string {
 	return fmt.Sprintf(`
 resource "openstack_blockstorage_volume_v3" "volume_1" {
-  name = "volume_1"
+  name = "%[2]s"
   size = 1
 }
 
@@ -169,7 +171,7 @@ resource "openstack_compute_instance_v2" "instance_1" {
   name = "instance_1"
   security_groups = ["default"]
   network {
-    uuid = "%s"
+    uuid = "%[1]s"
   }
 }
 
@@ -180,8 +182,8 @@ resource "openstack_compute_volume_attach_v2" "va_1" {
 }
 
 data "openstack_blockstorage_volume_v3" "volume_1" {
-  name = "volume_1"
+  name = "%[2]s"
   depends_on = [ openstack_compute_volume_attach_v2.va_1 ]
 }
-`, osNetworkID)
+`, osNetworkID, name)
 }

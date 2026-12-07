@@ -16,7 +16,7 @@ import (
 func TestAccBlockStorageVolumeAttachV3_basic(t *testing.T) {
 	var va volumes.Attachment
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -37,7 +37,7 @@ func TestAccBlockStorageVolumeAttachV3_basic(t *testing.T) {
 func TestAccBlockStorageVolumeAttachV3_timeout(t *testing.T) {
 	var va volumes.Attachment
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)

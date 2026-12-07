@@ -14,7 +14,7 @@ import (
 func TestAccLBV2Pool_basic(t *testing.T) {
 	var pool pools.Pool
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -37,6 +37,11 @@ func TestAccLBV2Pool_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_lb_pool_v2.pool_1", "alpn_protocols.#", "1"),
 					resource.TestCheckResourceAttr("openstack_lb_pool_v2.pool_1", "tls_ciphers", "TLS13-CHACHA20-POLY1305-SHA256"),
 				),
+			},
+			{
+				ResourceName:      "openstack_lb_pool_v2.pool_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: TestAccLbV2PoolConfigUpdate,
@@ -133,7 +138,7 @@ func testAccCheckLBV2PoolTagCount(ctx context.Context, n string, expected int) r
 func TestAccLBV2Pool_octavia_udp(t *testing.T) {
 	var pool pools.Pool
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

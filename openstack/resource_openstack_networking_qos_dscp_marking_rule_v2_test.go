@@ -18,7 +18,7 @@ func TestAccNetworkingV2QoSDSCPMarkingRule_basic(t *testing.T) {
 		rule   rules.DSCPMarkingRule
 	)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -38,6 +38,11 @@ func TestAccNetworkingV2QoSDSCPMarkingRule_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_networking_qos_dscp_marking_rule_v2.dscp_marking_rule_1", "dscp_mark", "26"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_qos_dscp_marking_rule_v2.dscp_marking_rule_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccNetworkingV2QoSDSCPMarkingRuleUpdate,

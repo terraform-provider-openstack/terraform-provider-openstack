@@ -71,14 +71,21 @@ The following attributes are exported:
 * `object_id` - See Argument Reference above.
 * `object_type` - See Argument Reference above.
 * `target_tenant` - See Argument Reference above.
-* `tenant_id` - The owner of the RBAC policy.
+* `project_id` - The owner of the RBAC policy.
 
 ## Notes
+
+~> **Note:** Neutron automatically makes a network external when an
+`access_as_external` policy is created for it, and setting `external = false`
+on the network deletes all of its `access_as_external` policies. When using
+this action, don't set `external` on the `openstack_networking_network_v2`
+resource: `external = false` removes the policy again on the next apply, and
+`external = true` also makes the network external for all projects.
 
 ## Import
 
 RBAC policies can be imported using the `id`, e.g.
 
-```
-$ terraform import openstack_networking_rbac_policy_v2.rbac_policy_1 eae26a3e-1c33-4cc1-9c31-0cd729c438a1
+```shell
+terraform import openstack_networking_rbac_policy_v2.rbac_policy_1 eae26a3e-1c33-4cc1-9c31-0cd729c438a1
 ```

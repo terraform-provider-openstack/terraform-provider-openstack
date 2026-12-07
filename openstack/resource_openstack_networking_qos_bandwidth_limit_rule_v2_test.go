@@ -18,7 +18,7 @@ func TestAccNetworkingV2QoSBandwidthLimitRule_basic(t *testing.T) {
 		rule   rules.BandwidthLimitRule
 	)
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -42,6 +42,11 @@ func TestAccNetworkingV2QoSBandwidthLimitRule_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(
 						"openstack_networking_qos_bandwidth_limit_rule_v2.bw_limit_rule_1", "direction", "egress"),
 				),
+			},
+			{
+				ResourceName:      "openstack_networking_qos_bandwidth_limit_rule_v2.bw_limit_rule_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccNetworkingV2QoSBandwidthLimitRuleUpdate,

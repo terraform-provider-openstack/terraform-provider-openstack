@@ -1,0 +1,76 @@
+name: Feature request
+description: Suggest a new resource, data source or argument.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The provider talks to OpenStack through [gophercloud](https://github.com/gophercloud/gophercloud). If the API you need isn't supported there yet, it has to be added to gophercloud first.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before opening
+      options:
+        - label: I searched existing issues and this hasn't been requested yet.
+          required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type of request
+      options:
+        - New resource
+        - New data source
+        - New argument or attribute on an existing resource
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: service
+    attributes:
+      label: OpenStack service and resource
+      placeholder: "Neutron, openstack_networking_port_v2"
+    validations:
+      required: false
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case
+      description: What are you trying to do, and why can't you do it today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed configuration
+      description: How you'd like to use it, if you have an idea.
+      render: hcl
+
+  - type: input
+    id: api-ref
+    attributes:
+      label: OpenStack API reference
+      description: Link to the relevant section of the API docs.
+      placeholder: "https://docs.openstack.org/api-ref/network/v2/"
+
+  - type: dropdown
+    id: gophercloud
+    attributes:
+      label: Is the API supported by gophercloud?
+      options:
+        - "Yes"
+        - "No"
+        - "Don't know"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to implement this myself.

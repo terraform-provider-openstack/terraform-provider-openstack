@@ -17,7 +17,7 @@ import (
 func TestAccFWGroupV2_basic(t *testing.T) {
 	var policyID *string
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -31,6 +31,11 @@ func TestAccFWGroupV2_basic(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckFWGroupV2(t.Context(), "openstack_fw_group_v2.group_1", "", "", policyID),
 				),
+			},
+			{
+				ResourceName:      "openstack_fw_group_v2.group_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: testAccFWGroupV2Basic2,
@@ -60,7 +65,7 @@ func TestAccFWGroupV2_basic(t *testing.T) {
 func TestAccFWGroupV2_shared(t *testing.T) {
 	var policyID *string
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckAdminOnly(t)
@@ -84,7 +89,7 @@ func TestAccFWGroupV2_shared(t *testing.T) {
 func TestAccFWGroupV2_port(t *testing.T) {
 	var group groups.Group
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -107,7 +112,7 @@ func TestAccFWGroupV2_port(t *testing.T) {
 func TestAccFWGroupV2_no_port(t *testing.T) {
 	var group groups.Group
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -131,7 +136,7 @@ func TestAccFWGroupV2_no_port(t *testing.T) {
 func TestAccFWGroupV2_port_update(t *testing.T) {
 	var group groups.Group
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -161,7 +166,7 @@ func TestAccFWGroupV2_port_update(t *testing.T) {
 func TestAccFWGroupV2_port_remove(t *testing.T) {
 	var group groups.Group
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)

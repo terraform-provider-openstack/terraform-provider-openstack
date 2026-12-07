@@ -38,7 +38,7 @@ func TestAccLBV2Members_basic(t *testing.T) {
 
 	var idx2 int
 
-	resource.Test(t, resource.TestCase{
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -63,6 +63,11 @@ func TestAccLBV2Members_basic(t *testing.T) {
 					resource.TestCheckResourceAttr("openstack_lb_members_v2.members_1", "member.0.monitor_port", "8088"),
 					resource.TestCheckResourceAttr("openstack_lb_members_v2.members_1", "member.1.monitor_port", "8088"),
 				),
+			},
+			{
+				ResourceName:      "openstack_lb_members_v2.members_1",
+				ImportState:       true,
+				ImportStateVerify: true,
 			},
 			{
 				Config: TestAccLbV2MembersConfigUpdate,

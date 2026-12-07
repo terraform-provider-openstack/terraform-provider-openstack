@@ -12,7 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackObjectStorageTempurlV1_basic(t *testing.T) {
+func TestAccObjectStorageV1Tempurl_basic(t *testing.T) {
 	objectName := "object/with/slashes"
 	containerName := "container"
 	ttl := 60

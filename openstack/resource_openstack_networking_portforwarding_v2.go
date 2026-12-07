@@ -9,6 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 )
 
 func resourceNetworkingPortForwardingV2() *schema.Resource {
@@ -48,13 +49,35 @@ func resourceNetworkingPortForwardingV2() *schema.Resource {
 			},
 
 			"internal_port": {
-				Type:     schema.TypeInt,
-				Required: true,
+				Type:         schema.TypeInt,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validation.IsPortNumber,
+				ExactlyOneOf: []string{"internal_port", "internal_port_range"},
+			},
+
+			"internal_port_range": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateNetworkingPortForwardingV2PortRange,
+				ExactlyOneOf: []string{"internal_port", "internal_port_range"},
 			},
 
 			"external_port": {
-				Type:     schema.TypeInt,
-				Required: true,
+				Type:         schema.TypeInt,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validation.IsPortNumber,
+				ExactlyOneOf: []string{"external_port", "external_port_range"},
+			},
+
+			"external_port_range": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				ValidateFunc: validateNetworkingPortForwardingV2PortRange,
+				ExactlyOneOf: []string{"external_port", "external_port_range"},
 			},
 
 			"protocol": {
@@ -82,7 +105,9 @@ func resourceNetworkPortForwardingV2Create(ctx context.Context, d *schema.Resour
 	createOpts := portforwarding.CreateOpts{
 		InternalIPAddress: d.Get("internal_ip_address").(string),
 		ExternalPort:      d.Get("external_port").(int),
+		ExternalPortRange: d.Get("external_port_range").(string),
 		InternalPort:      d.Get("internal_port").(int),
+		InternalPortRange: d.Get("internal_port_range").(string),
 		InternalPortID:    d.Get("internal_port_id").(string),
 		Protocol:          d.Get("protocol").(string),
 		Description:       d.Get("description").(string),
@@ -94,6 +119,9 @@ func resourceNetworkPortForwardingV2Create(ctx context.Context, d *schema.Resour
 	if err != nil {
 		return diag.Errorf("Error creating openstack_networking_portforwarding_v2: %s", err)
 	}
+
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(pf.ID)
 
 	log.Printf("[DEBUG] Waiting for openstack_networking_portforwarding_v2 %s to become available.", pf.ID)
 
@@ -109,8 +137,6 @@ func resourceNetworkPortForwardingV2Create(ctx context.Context, d *schema.Resour
 	if err != nil {
 		return diag.Errorf("Error waiting for openstack_networking_portforwarding_v2 %s to become available: %s", pf.ID, err)
 	}
-
-	d.SetId(pf.ID)
 
 	log.Printf("[DEBUG] Created openstack_networking_portforwarding_v2 %s: %#v", pf.ID, pf)
 
@@ -134,12 +160,15 @@ func resourceNetworkPortForwardingV2Read(ctx context.Context, d *schema.Resource
 
 	log.Printf("[DEBUG] Retrieved openstack_networking_portforwarding_v2 %s: %#v", d.Id(), pf)
 
-	d.Set("id", pf.ID)
 	d.Set("description", pf.Description)
 	d.Set("internal_port_id", pf.InternalPortID)
 	d.Set("internal_ip_address", pf.InternalIPAddress)
+	// Neutron returns both forms for a single port (22 and "22:22"), and
+	// only the range for a range of ports, so all four are computed.
 	d.Set("internal_port", pf.InternalPort)
+	d.Set("internal_port_range", pf.InternalPortRange)
 	d.Set("external_port", pf.ExternalPort)
+	d.Set("external_port_range", pf.ExternalPortRange)
 	d.Set("protocol", pf.Protocol)
 	d.Set("region", GetRegion(d, config))
 
@@ -176,6 +205,16 @@ func resourceNetworkPortForwardingV2Update(ctx context.Context, d *schema.Resour
 		hasChange = true
 		internalPort := d.Get("internal_port").(int)
 		updateOpts.InternalPort = internalPort
+	}
+
+	if d.HasChange("external_port_range") {
+		hasChange = true
+		updateOpts.ExternalPortRange = d.Get("external_port_range").(string)
+	}
+
+	if d.HasChange("internal_port_range") {
+		hasChange = true
+		updateOpts.InternalPortRange = d.Get("internal_port_range").(string)
 	}
 
 	if d.HasChange("protocol") {

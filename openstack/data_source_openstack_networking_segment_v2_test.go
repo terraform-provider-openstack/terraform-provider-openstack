@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccOpenStackNetworkingSegmentV2DataSource_basic(t *testing.T) {
+func TestAccNetworkingV2SegmentDataSource_basic(t *testing.T) {
 	var network networks.Network
 
 	resource.Test(t, resource.TestCase{

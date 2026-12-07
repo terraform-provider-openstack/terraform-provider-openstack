@@ -281,6 +281,9 @@ func resourceNetworkingRouterV2Create(ctx context.Context, d *schema.ResourceDat
 		}
 	}
 
+	// Store the ID now, so a failed wait taints the resource instead of orphaning it.
+	d.SetId(router.ID)
+
 	log.Printf("[DEBUG] Waiting for openstack_networking_router_v2 %s to become available.", router.ID)
 
 	stateConf := &retry.StateChangeConf{
@@ -297,14 +300,13 @@ func resourceNetworkingRouterV2Create(ctx context.Context, d *schema.ResourceDat
 		return diag.Errorf("Error waiting for openstack_networking_router_v2 %s to become available: %s", router.ID, err)
 	}
 
-	d.SetId(router.ID)
-
 	// If the vendorUpdateGateway flag was specified and if an external network
 	// was specified, then set the gateway information after router creation.
 	if vendorUpdateGateway && externalNetworkID != "" {
 		log.Printf("[DEBUG] Adding external_network %s to openstack_networking_router_v2 %s", externalNetworkID, router.ID)
 
 		var updateOpts routers.UpdateOpts
+
 		updateOpts.GatewayInfo = &gatewayInfo
 
 		_, err = routers.Update(ctx, networkingClient, router.ID, updateOpts).Extract()
@@ -339,6 +341,7 @@ func resourceNetworkingRouterV2Read(ctx context.Context, d *schema.ResourceData,
 	}
 
 	var router routerExtended
+
 	err = routers.Get(ctx, networkingClient, d.Id()).ExtractIntoStructPtr(&router, "router")
 	if err != nil {
 		if gophercloud.ResponseCodeIs(err, http.StatusNotFound) {

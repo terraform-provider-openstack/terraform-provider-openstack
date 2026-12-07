@@ -15,7 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
-func TestAccGroupVPNaaSV2_basic(t *testing.T) {
+func TestAccVPNaaSV2Group_basic(t *testing.T) {
 	var group endpointgroups.EndpointGroup
 
 	resource.Test(t, resource.TestCase{
@@ -37,11 +37,16 @@ func TestAccGroupVPNaaSV2_basic(t *testing.T) {
 					testAccCheckEndpoints(t, "openstack_vpnaas_endpoint_group_v2.group_1", &group.Endpoints),
 				),
 			},
+			{
+				ResourceName:      "openstack_vpnaas_endpoint_group_v2.group_1",
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
 		},
 	})
 }
 
-func TestAccGroupVPNaaSV2_update(t *testing.T) {
+func TestAccVPNaaSV2Group_update(t *testing.T) {
 	var group endpointgroups.EndpointGroup
 
 	resource.Test(t, resource.TestCase{

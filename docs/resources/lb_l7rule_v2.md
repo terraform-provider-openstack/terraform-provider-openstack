@@ -75,8 +75,6 @@ The following arguments are supported:
     the L7 Rule.  Only administrative users can specify a tenant UUID
     other than their own. Changing this creates a new L7 Rule.
 
-* `description` - (Optional) Human-readable description for the L7 Rule.
-
 * `type` - (Required) The L7 Rule type - can either be COOKIE, FILE\_TYPE, HEADER,
     HOST\_NAME, PATH, SSL\_CONN\_HAS\_CERT, SSL\_VERIFY\_RESULT or SSL\_DN\_FIELD.
 
@@ -119,6 +117,6 @@ The following attributes are exported:
 Load Balancer L7 Rule can be imported using the L7 Policy ID and L7 Rule ID
 separated by a slash, e.g.:
 
-```
-$ terraform import openstack_lb_l7rule_v2.l7rule_1 e0bd694a-abbe-450e-b329-0931fd1cc5eb/4086b0c9-b18c-4d1c-b6b8-4c56c3ad2a9e
+```shell
+terraform import openstack_lb_l7rule_v2.l7rule_1 e0bd694a-abbe-450e-b329-0931fd1cc5eb/4086b0c9-b18c-4d1c-b6b8-4c56c3ad2a9e
 ```
