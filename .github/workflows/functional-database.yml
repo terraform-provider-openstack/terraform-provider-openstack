@@ -1,0 +1,105 @@
+name: functional-database
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+on:
+  pull_request:
+    paths:
+    - '.github/workflows/functional-database.yml'
+    - 'go.mod'
+    - 'openstack/**db_**'
+    - 'scripts/*'
+  schedule:
+  - cron: '0 0 */3 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  functional-database:
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [ "master" ]
+        openstack_version: [ "master" ]
+        ubuntu_version: [ "24.04" ]
+        include:
+        - name: "hibiscus"
+          openstack_version: "stable/2026.2"
+          ubuntu_version: "24.04"
+        - name: "gazpacho"
+          openstack_version: "stable/2026.1"
+          ubuntu_version: "24.04"
+        - name: "flamingo"
+          openstack_version: "stable/2025.2"
+          ubuntu_version: "24.04"
+    runs-on: ubuntu-${{ matrix.ubuntu_version }}
+    name: Trove on OpenStack ${{ matrix.name }}
+    steps:
+    - name: Checkout TPO
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Free disk space
+      # The Trove guest image is built locally and is about 2.5 GB.
+      run: |
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h /
+    - name: Install Ubuntu's docker
+      # devstack installs Ubuntu's runc, which removes the runner's
+      # containerd.io and stops docker. The Trove plugin on master installs
+      # docker.io itself, stable branches expect a running docker for the
+      # local registry.
+      run: |
+        sudo apt-get update
+        sudo apt-get remove -y --allow-change-held-packages containerd.io docker-ce docker-ce-cli
+        sudo apt-get install -y docker.io
+        sudo systemctl enable --now docker
+    - name: Create an SSH key for the Trove keypair
+      run: |
+        [[ -f ~/.ssh/id_rsa ]] || ssh-keygen -t rsa -N '' -f ~/.ssh/id_rsa
+    - name: Deploy devstack
+      uses: gophercloud/devstack-action@fc61cc16ba19c4224a70b0b4d7e3e4907fac51e7 # v0.20
+      with:
+        branch: ${{ matrix.openstack_version }}
+        conf_overrides: |
+          enable_plugin trove https://github.com/openstack/trove ${{ matrix.openstack_version }}
+          # The trove plugin always pip installs trove-tempest-plugin in its
+          # test-config phase, even without tempest. It's branchless.
+          enable_plugin trove-tempest-plugin https://github.com/openstack/trove-tempest-plugin
+
+          # Only build and register what the tests use.
+          TROVE_DATASTORES="mysql:8.4"
+          TROVE_DATASTORE_TYPE=mysql
+          TROVE_DATASTORE_VERSION=8.4
+          TROVE_BUILD_BACKUP_IMAGES=False
+          # The guest always pulls the datastore image, even when it is
+          # embedded, and it has no internet access here. Serve the images
+          # from a registry on the host instead.
+          TROVE_ENABLE_LOCAL_REGISTRY=True
+          TROVE_EMBED_DATASTORE_IMAGES=False
+        enabled_services: 'trove,tr-api,tr-tmgr,tr-cond'
+    - name: Checkout go
+      uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: 'go.mod'
+        cache: true
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+      with:
+        terraform_wrapper: false
+    - name: Run TPO acceptance tests
+      run: OS_DB_ENVIRONMENT=true ./scripts/acceptancetest.sh
+      env:
+        DEVSTACK_PATH: ${{ github.workspace }}/devstack
+        ACCEPTANCE_SUITE: "database"
+        # Each test boots a Trove guest VM, one at a time.
+        ACCEPTANCE_TESTS_TIMEOUT: 120m
+    - name: Generate logs on failure
+      run: ./scripts/collectlogs.sh
+      if: failure()
+    - name: Upload logs artifacts on failure
+      if: failure()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: functional-database-${{ matrix.name }}
+        path: /tmp/devstack-logs/*

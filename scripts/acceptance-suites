@@ -14,6 +14,7 @@ bgpvpn             ^TestAccBGPVPN
 blockstorage       ^TestAccBlockStorage
 compute            ^TestAccCompute
 containerinfra     ^TestAccContainerInfra
+database           ^TestAccDatabase
 dns                ^TestAccDNS
 fwaas              ^TestAccFW
 identity           ^TestAccIdentity
@@ -28,4 +29,3 @@ sharedfilesystem   ^TestAccSFS
 taas               ^TestAccTaas
 vpnaas             ^TestAccVPNaaS
 workflow           ^TestAccWorkflow
-database           ^TestAccDatabase          no-ci

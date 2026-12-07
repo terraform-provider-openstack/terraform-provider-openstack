@@ -37,6 +37,14 @@ func TestAccDatabaseV1Database_basic(t *testing.T) {
 						"openstack_db_database_v1.basic", "name", &db.Name),
 				),
 			},
+			{
+				ResourceName:      "openstack_db_database_v1.basic",
+				ImportState:       true,
+				ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{
+					"region",
+				},
+			},
 		},
 	})
 }
@@ -135,8 +143,10 @@ func testAccCheckDatabaseV1DatabaseDestroy(ctx context.Context) resource.TestChe
 func testAccDatabaseV1DatabaseBasic() string {
 	return fmt.Sprintf(`
 resource "openstack_db_instance_v1" "basic" {
-  name = "basic"
-  size = 10
+  name        = "basic"
+  flavor_id   = "%s"
+  size        = 10
+  volume_type = "lvmdriver-1"
 
   datastore {
     version = "%s"
@@ -152,5 +162,5 @@ resource "openstack_db_database_v1" "basic" {
   name        = "basic"
   instance_id = openstack_db_instance_v1.basic.id
 }
-`, osDBDatastoreVersion, osDBDatastoreType, osNetworkID)
+`, osDBFlavorID, osDBDatastoreVersion, osDBDatastoreType, osNetworkID)
 }

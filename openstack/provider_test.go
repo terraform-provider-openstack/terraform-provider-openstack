@@ -20,6 +20,7 @@ var (
 	osDBEnvironment              = os.Getenv("OS_DB_ENVIRONMENT")
 	osDBDatastoreVersion         = os.Getenv("OS_DB_DATASTORE_VERSION")
 	osDBDatastoreType            = os.Getenv("OS_DB_DATASTORE_TYPE")
+	osDBFlavorID                 = os.Getenv("OS_DB_FLAVOR_ID")
 	osDNSEnvironment             = os.Getenv("OS_DNS_ENVIRONMENT")
 	osExtGwID                    = os.Getenv("OS_EXTGW_ID")
 	osNetworkFlavorID            = os.Getenv("OS_NETWORK_FLAVOR_ID")
@@ -149,6 +150,10 @@ func testAccPreCheckDatabase(t *testing.T) {
 
 	if osDBEnvironment == "" {
 		t.Skip("This environment does not support Database tests")
+	}
+
+	if osDBFlavorID == "" {
+		t.Fatal("OS_DB_FLAVOR_ID must be set for Database tests")
 	}
 }
 
