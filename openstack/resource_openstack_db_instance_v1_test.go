@@ -122,6 +122,7 @@ func testAccDatabaseV1InstanceBasic() string {
 	return fmt.Sprintf(`
 resource "openstack_db_instance_v1" "basic" {
   name             = "basic"
+  flavor_id        = "%[4]s"
   configuration_id = openstack_db_configuration_v1.basic.id
 
   datastore {
@@ -181,5 +182,5 @@ resource "openstack_db_configuration_v1" "basic" {
     value = 200
   }
 }
-`, osDBDatastoreVersion, osDBDatastoreType, osNetworkID)
+`, osDBDatastoreVersion, osDBDatastoreType, osNetworkID, osDBFlavorID)
 }

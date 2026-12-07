@@ -88,8 +88,8 @@ func testAccCheckDatabaseV1ConfigurationDestroy(ctx context.Context) resource.Te
 			}
 
 			_, err := configurations.Get(ctx, databaseV1Client, rs.Primary.ID).Extract()
-			if err.Error() != "Resource not found" {
-				return fmt.Errorf("Destroy check failed: %w", err)
+			if err == nil {
+				return errors.New("Configuration still exists")
 			}
 		}
 

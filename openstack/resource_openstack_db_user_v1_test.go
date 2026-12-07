@@ -135,7 +135,8 @@ func testAccCheckDatabaseV1UserDestroy(ctx context.Context) resource.TestCheckFu
 func testAccDatabaseV1UserBasic() string {
 	return fmt.Sprintf(`
 resource "openstack_db_instance_v1" "basic" {
-  name = "basic"
+  name        = "basic"
+  flavor_id   = "%s"
 
   datastore {
     version = "%s"
@@ -146,7 +147,8 @@ resource "openstack_db_instance_v1" "basic" {
     uuid = "%s"
   }
 
-  size = 10
+  size        = 10
+  volume_type = "lvmdriver-1"
 }
 
 resource "openstack_db_user_v1" "basic" {
@@ -155,5 +157,5 @@ resource "openstack_db_user_v1" "basic" {
   password    = "password"
   databases   = ["testdb"]
 }
-`, osDBDatastoreVersion, osDBDatastoreType, osNetworkID)
+`, osDBFlavorID, osDBDatastoreVersion, osDBDatastoreType, osNetworkID)
 }
