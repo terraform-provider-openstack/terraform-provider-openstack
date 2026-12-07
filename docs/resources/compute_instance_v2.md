@@ -454,7 +454,11 @@ The `network` block supports:
     name of the network. Changing this creates a new server.
 
 * `port` - (Required unless `uuid` or `name` is provided) The port UUID of a
-    network to attach to the server. Changing this creates a new server.
+    network to attach to the server. Changing this creates a new server. A
+    change to the port itself, such as `mac_address`, replaces the port and
+    therefore the server; attach the port with
+    `openstack_compute_interface_attach_v2` to replace it without recreating
+    the server.
 
 * `fixed_ip_v4` - (Optional) Specifies a fixed IPv4 address to be used on this
     network. Changing this creates a new server.
