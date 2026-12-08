@@ -121,7 +121,11 @@ The following arguments are supported:
     `admin_state_up` of an existing port.
 
 * `mac_address` - (Optional) Specify a specific MAC address for the port. Changing
-    this creates a new port.
+    this creates a new port. Neutron rejects MAC changes on a bound port
+    (`PortBound`), and the default policy limits `update_port:mac_address` to
+    the admin and network-owner manager roles. Use
+    `openstack_compute_interface_attach_v2` to replace the port without
+    recreating the instance.
 
 * `tenant_id` - (Optional) The owner of the port. Required if admin wants
     to create a port for another tenant. Changing this creates a new port.
