@@ -294,8 +294,7 @@ func resourceDatabaseInstanceV1Read(ctx context.Context, d *schema.ResourceData,
 	log.Printf("[DEBUG] Retrieved openstack_db_instance_v1 %s: %#v", d.Id(), instance)
 
 	d.Set("name", instance.Name)
-	d.Set("flavor_id", instance.Flavor)
-	d.Set("datastore", instance.Datastore)
+	d.Set("flavor_id", instance.Flavor.ID)
 	d.Set("addresses", instance.IP)
 	d.Set("region", GetRegion(d, config))
 
