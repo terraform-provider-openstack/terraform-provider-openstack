@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/db/v1/configurations"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -14,7 +15,9 @@ import (
 func TestAccDatabaseV1Configuration_basic(t *testing.T) {
 	var configuration configurations.Config
 
-	resource.Test(t, resource.TestCase{
+	name := acctest.RandomWithPrefix("tf-acc-db-config")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
@@ -24,12 +27,12 @@ func TestAccDatabaseV1Configuration_basic(t *testing.T) {
 		CheckDestroy:      testAccCheckDatabaseV1ConfigurationDestroy(t.Context()),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccDatabaseV1ConfigurationBasic(),
+				Config: testAccDatabaseV1ConfigurationBasic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatabaseV1ConfigurationExists(t.Context(),
 						"openstack_db_configuration_v1.basic", &configuration),
 					resource.TestCheckResourceAttr(
-						"openstack_db_configuration_v1.basic", "name", "basic"),
+						"openstack_db_configuration_v1.basic", "name", name),
 					resource.TestCheckResourceAttr(
 						"openstack_db_configuration_v1.basic", "configuration.2.name", "max_connections"),
 					resource.TestCheckResourceAttr(
@@ -97,10 +100,10 @@ func testAccCheckDatabaseV1ConfigurationDestroy(ctx context.Context) resource.Te
 	}
 }
 
-func testAccDatabaseV1ConfigurationBasic() string {
+func testAccDatabaseV1ConfigurationBasic(name string) string {
 	return fmt.Sprintf(`
 resource "openstack_db_configuration_v1" "basic" {
-  name        = "basic"
+  name        = "%s"
   description = "test"
 
   datastore {
@@ -123,5 +126,5 @@ resource "openstack_db_configuration_v1" "basic" {
     value = 200
   }
 }
-`, osDBDatastoreVersion, osDBDatastoreType)
+`, name, osDBDatastoreVersion, osDBDatastoreType)
 }

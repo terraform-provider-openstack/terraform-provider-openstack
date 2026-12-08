@@ -8,6 +8,7 @@ import (
 
 	"github.com/gophercloud/gophercloud/v2/openstack/db/v1/configurations"
 	"github.com/gophercloud/gophercloud/v2/openstack/db/v1/instances"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -17,17 +18,22 @@ func TestAccDatabaseV1Instance_basic(t *testing.T) {
 
 	var configuration configurations.Config
 
-	resource.Test(t, resource.TestCase{
+	name := acctest.RandomWithPrefix("tf-acc-db")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
 			testAccPreCheckDatabase(t)
 		},
 		ProviderFactories: testAccProviders,
-		CheckDestroy:      testAccCheckDatabaseV1InstanceDestroy(t.Context()),
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testAccCheckDatabaseV1InstanceDestroy(t.Context()),
+			testAccCheckDatabaseV1ConfigurationDestroy(t.Context()),
+		),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccDatabaseV1InstanceBasic(),
+				Config: testAccDatabaseV1InstanceBasic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatabaseV1InstanceExists(t.Context(),
 						"openstack_db_instance_v1.basic", &instance),
@@ -118,10 +124,10 @@ func testAccCheckDatabaseV1InstanceDestroy(ctx context.Context) resource.TestChe
 	}
 }
 
-func testAccDatabaseV1InstanceBasic() string {
+func testAccDatabaseV1InstanceBasic(name string) string {
 	return fmt.Sprintf(`
 resource "openstack_db_instance_v1" "basic" {
-  name             = "basic"
+  name             = "%[5]s"
   flavor_id        = "%[4]s"
   configuration_id = openstack_db_configuration_v1.basic.id
 
@@ -159,7 +165,7 @@ resource "openstack_db_instance_v1" "basic" {
 }
 
 resource "openstack_db_configuration_v1" "basic" {
-  name        = "basic"
+  name        = "%[5]s"
   description = "test"
 
   datastore {
@@ -182,5 +188,5 @@ resource "openstack_db_configuration_v1" "basic" {
     value = 200
   }
 }
-`, osDBDatastoreVersion, osDBDatastoreType, osNetworkID, osDBFlavorID)
+`, osDBDatastoreVersion, osDBDatastoreType, osNetworkID, osDBFlavorID, name)
 }
