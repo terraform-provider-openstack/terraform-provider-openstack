@@ -86,8 +86,9 @@ jobs:
       env:
         DEVSTACK_PATH: ${{ github.workspace }}/devstack
         ACCEPTANCE_SUITE: "database"
-        # Each test boots a Trove guest VM, one at a time.
         ACCEPTANCE_TESTS_TIMEOUT: 120m
+        # Three tests boot a Trove guest VM (2 GB each).
+        ACCEPTANCE_TESTS_PARALLELISM: 2
     - name: Generate logs on failure
       run: ./scripts/collectlogs.sh
       if: failure()

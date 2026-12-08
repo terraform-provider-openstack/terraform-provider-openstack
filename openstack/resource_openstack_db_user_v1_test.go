@@ -8,6 +8,7 @@ import (
 
 	"github.com/gophercloud/gophercloud/v2/openstack/db/v1/instances"
 	"github.com/gophercloud/gophercloud/v2/openstack/db/v1/users"
+	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
@@ -17,17 +18,22 @@ func TestAccDatabaseV1User_basic(t *testing.T) {
 
 	var instance instances.Instance
 
-	resource.Test(t, resource.TestCase{
+	name := acctest.RandomWithPrefix("tf-acc-db")
+
+	resource.ParallelTest(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
 			testAccPreCheckNonAdminOnly(t)
 			testAccPreCheckDatabase(t)
 		},
 		ProviderFactories: testAccProviders,
-		CheckDestroy:      testAccCheckDatabaseV1UserDestroy(t.Context()),
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testAccCheckDatabaseV1UserDestroy(t.Context()),
+			testAccCheckDatabaseV1InstanceDestroy(t.Context()),
+		),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccDatabaseV1UserBasic(),
+				Config: testAccDatabaseV1UserBasic(name),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatabaseV1InstanceExists(t.Context(),
 						"openstack_db_instance_v1.basic", &instance),
@@ -132,10 +138,10 @@ func testAccCheckDatabaseV1UserDestroy(ctx context.Context) resource.TestCheckFu
 	}
 }
 
-func testAccDatabaseV1UserBasic() string {
+func testAccDatabaseV1UserBasic(name string) string {
 	return fmt.Sprintf(`
 resource "openstack_db_instance_v1" "basic" {
-  name        = "basic"
+  name        = "%s"
   flavor_id   = "%s"
 
   datastore {
@@ -157,5 +163,5 @@ resource "openstack_db_user_v1" "basic" {
   password    = "password"
   databases   = ["testdb"]
 }
-`, osDBFlavorID, osDBDatastoreVersion, osDBDatastoreType, osNetworkID)
+`, name, osDBFlavorID, osDBDatastoreVersion, osDBDatastoreType, osNetworkID)
 }
