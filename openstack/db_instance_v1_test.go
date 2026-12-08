@@ -52,6 +52,7 @@ func TestUnitDatabaseInstanceV1SizePlan(t *testing.T) {
 			}
 			data := schema.TestResourceDataRaw(t, resource.Schema, config)
 			data.SetId("instance-1")
+
 			state := data.State()
 			if tt.create {
 				state = nil
@@ -265,6 +266,7 @@ func TestUnitDatabaseInstanceV1VolumeResizeStateRefresh(t *testing.T) {
 
 			refresh := databaseInstanceV1VolumeResizeStateRefreshFunc(t.Context(), thclient.ServiceClient(fakeServer), "instance-1", 11)
 			result, state, err := refresh()
+
 			if tt.wantError {
 				require.Error(t, err)
 			} else {

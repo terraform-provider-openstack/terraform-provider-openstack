@@ -73,6 +73,8 @@ func TestAccDatabaseV1Instance_resizeVolume(t *testing.T) {
 		instanceID string
 	)
 
+	name := acctest.RandomWithPrefix("tf-acc-db")
+
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
 			testAccPreCheck(t)
@@ -80,10 +82,13 @@ func TestAccDatabaseV1Instance_resizeVolume(t *testing.T) {
 			testAccPreCheckDatabase(t)
 		},
 		ProviderFactories: testAccProviders,
-		CheckDestroy:      testAccCheckDatabaseV1InstanceDestroy(t.Context()),
+		CheckDestroy: resource.ComposeTestCheckFunc(
+			testAccCheckDatabaseV1InstanceDestroy(t.Context()),
+			testAccCheckDatabaseV1ConfigurationDestroy(t.Context()),
+		),
 		Steps: []resource.TestStep{
 			{
-				Config: testAccDatabaseV1InstanceBasicWithSize(10),
+				Config: testAccDatabaseV1InstanceBasicWithSize(name, 10),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatabaseV1InstanceExists(t.Context(),
 						"openstack_db_instance_v1.basic", &instance),
@@ -92,7 +97,7 @@ func TestAccDatabaseV1Instance_resizeVolume(t *testing.T) {
 				),
 			},
 			{
-				Config: testAccDatabaseV1InstanceBasicWithSize(11),
+				Config: testAccDatabaseV1InstanceBasicWithSize(name, 11),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatabaseV1InstanceExists(t.Context(),
 						"openstack_db_instance_v1.basic", &instance),
