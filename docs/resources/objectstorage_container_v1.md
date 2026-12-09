@@ -162,7 +162,14 @@ The following arguments are supported:
 
 * `force_destroy` - (Optional, Default:false ) A boolean that indicates all
   objects should be deleted from the container so that the container can be
-  destroyed without error. These objects are not recoverable.
+  destroyed without error. These objects are not recoverable. Unless disabled
+  via the provider-level `objectstorage_bulk_delete` option, the objects are
+  deleted in batches of up to 10,000 using the Swift bulk-delete middleware,
+  which is considerably faster for containers with many objects. For
+  [versioned](https://docs.openstack.org/swift/latest/api/object_versioning.html)
+  containers all object versions are deleted with individual, concurrent
+  requests by their version ID, since the bulk-delete middleware cannot address
+  object versions; objects without versions are deleted in bulk.
 
 The `versioning_legacy` block supports:
 

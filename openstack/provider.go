@@ -19,6 +19,10 @@ var version = "dev"
 // Config struct.
 type Config struct {
 	auth.Config
+
+	// ObjectStorageBulkDelete controls whether the Swift bulk-delete
+	// middleware is used when purging containers with force_destroy.
+	ObjectStorageBulkDelete bool
 }
 
 // Provider returns a schema.Provider for OpenStack.
@@ -81,6 +85,10 @@ func Provider() *schema.Provider {
 
 		"swauth": "Use Swift's authentication system instead of Keystone. Only used for\n" +
 			"interaction with Swift.",
+
+		"objectstorage_bulk_delete": "Use the Swift bulk-delete middleware to purge objects of containers with\n" +
+			"`force_destroy` enabled in batches of up to 10,000 objects. Set to `false`\n" +
+			"to fall back to individual object delete requests. Defaults to `true`.",
 
 		"disable_no_cache_header": "If set to `true`, the HTTP `Cache-Control: no-cache` header will not be added by default to all API requests.",
 
@@ -279,6 +287,13 @@ func Provider() *schema.Provider {
 				Optional:    true,
 				DefaultFunc: schema.EnvDefaultFunc("OS_SWAUTH", false),
 				Description: descriptions["swauth"],
+			},
+
+			"objectstorage_bulk_delete": {
+				Type:        schema.TypeBool,
+				Optional:    true,
+				DefaultFunc: schema.EnvDefaultFunc("OS_OBJECTSTORAGE_BULK_DELETE", true),
+				Description: descriptions["objectstorage_bulk_delete"],
 			},
 
 			"delayed_auth": {
@@ -568,7 +583,7 @@ func configureProvider(ctx context.Context, provider *schema.Provider, d *schema
 	}
 
 	config := Config{
-		auth.Config{
+		Config: auth.Config{
 			CACertFile:                  d.Get("cacert_file").(string),
 			ClientCertFile:              d.Get("cert").(string),
 			ClientKeyFile:               d.Get("key").(string),
@@ -606,6 +621,8 @@ func configureProvider(ctx context.Context, provider *schema.Provider, d *schema
 			EnableLogger:                enableLogging,
 		},
 	}
+
+	config.ObjectStorageBulkDelete = d.Get("objectstorage_bulk_delete").(bool)
 
 	v, ok := getOkExists(d, "insecure")
 	if ok {
