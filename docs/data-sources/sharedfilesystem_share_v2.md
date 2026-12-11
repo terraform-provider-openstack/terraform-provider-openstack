@@ -71,3 +71,5 @@ are exported:
 * `export_locations` - A list of export locations. For example, when a share
     server has more than one network interface, it can have multiple export
     locations.
+  * `path` - The export location path, used to mount the share.
+  * `preferred` - Whether the export location is preferred.

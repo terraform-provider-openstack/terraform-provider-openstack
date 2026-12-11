@@ -62,7 +62,8 @@ are exported:
 
 * `default_pool` - The default pool with which the Listener is associated.
 
-* `loadbalancers` - A list of load balancer IDs.
+* `loadbalancers` - The load balancers of the listener.
+  * `id` - The ID of the load balancer.
 
 * `connection_limit` - The maximum number of connections allowed for the Loadbalancer.
 
@@ -72,9 +73,11 @@ are exported:
 
 * `admin_state_up` - The administrative state of the Listener.
 
-* `pools` - Pools are the pools which are part of this listener.
+* `pools` - The pools of the listener.
+  * `id` - The ID of the pool.
 
-* `l7policies` - L7policies are the L7 policies which are part of this listener.
+* `l7policies` - The L7 policies of the listener.
+  * `id` - The ID of the L7 policy.
 
 * `provisioning_status` - The provisioning status of the Listener.
 

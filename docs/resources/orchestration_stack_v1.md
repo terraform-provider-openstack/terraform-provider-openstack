@@ -78,6 +78,9 @@ The following attributes are exported:
 * `status_reason` - The reason for the current status of the stack.
 * `template_description` - The description of the stack template.
 * `outputs` - A list of stack outputs.
+  * `output_key` - The name of the output.
+  * `output_value` - The value of the output.
+  * `description` - The description of the output.
 * `creation_time` - The date and time when the resource was created. The date
     and time stamp format is ISO 8601: CCYY-MM-DDThh:mm:ss±hh:mm
     For example, 2015-08-27T09:49:58-05:00. The ±hh:mm value, if included,

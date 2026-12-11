@@ -87,9 +87,11 @@ attributes are exported:
 
 * `tags` - A set of tags applied to the loadbalancer.
 
-* `listeners` - A list of listener IDs (UUIDs) associated with the loadbalancer.
+* `listeners` - The listeners of the load balancer.
+  * `id` - The ID of the listener.
 
-* `pools` - A list of pool IDs (UUIDs) associated with the loadbalancer.
+* `pools` - The pools of the load balancer.
+  * `id` - The ID of the pool.
 
 * `additional_vips` - A list of additional VIPs of the loadbalancer. Each
   entry has a `subnet_id` and an `ip_address`.
