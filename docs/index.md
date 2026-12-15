@@ -23,7 +23,7 @@ terraform {
   required_providers {
     openstack = {
       source  = "terraform-provider-openstack/openstack"
-      version = "~> 3.5.0"
+      version = "~> 3.6.0"
     }
   }
 }

@@ -1,3 +1,53 @@
+## 3.6.0 (15 December 2026)
+
+FEATURES
+
+* Add `openstack_identity_mapping_v3` resource and data source for Keystone federation mappings ([#2060](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2060))
+
+IMPROVEMENTS
+
+* Add `encryption` to `openstack_blockstorage_volume_type_v3` ([#2096](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2096))
+* Add `additional_vips` to `openstack_lb_loadbalancer_v2`. The data source now exports them too; before, they were always empty ([#2168](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2168))
+* Add `vip_sg_ids` to `openstack_lb_loadbalancer_v2` ([#2120](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2120))
+* Add `metadata` to `openstack_sharedfilesystem_share_access_v2` ([#2064](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2064))
+* Document that changing `mac_address` replaces `openstack_networking_port_v2`, and how to keep the instance with `openstack_compute_interface_attach_v2` ([#2171](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2171))
+* Explain external networks with `access_as_external` RBAC policies ([#2117](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2117))
+* Fix field names and descriptions in the documentation ([#2119](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2119))
+* Remove unsupported and duplicated fields from the documentation ([#2118](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2118))
+
+BUG FIXES
+
+* Store the ID before waiting for the resource to become ready, so a failed or timed out create taints the resource instead of orphaning it, for:
+  * compute volume and interface attachments ([#2124](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2124))
+  * networking resources ([#2125](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2125))
+  * database resources ([#2126](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2126))
+  * `openstack_fw_group_v2` ([#2127](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2127))
+  * key manager resources ([#2128](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2128))
+  * load balancer resources ([#2129](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2129))
+  * `openstack_orchestration_stack_v1` ([#2130](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2130))
+  * `openstack_sharedfilesystem_share_access_v2` ([#2131](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2131))
+  * VPNaaS resources ([#2132](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2132))
+* Fix `flavor_id` never being refreshed in `openstack_db_instance_v1`, and stop setting `datastore` from the API ([#2170](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2170))
+* Fix the `openstack_lb_pool_v2` data source showing only one member ([#2147](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2147))
+* Keep `backup_id` when reading `openstack_blockstorage_volume_v3`. Before, a volume created from a backup was replaced on every plan ([#2138](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2138))
+* Apply `advertise_extra_routes` when creating `openstack_bgpvpn_router_associate_v2` ([#2136](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2136))
+* Retry `openstack_lb_monitor_v2` creation on a transient Octavia type error ([#2122](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2122))
+
+NOTES
+
+* Bump `github.com/ulikunitz/xz` ([#2173](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2173))
+* Add contributing and release guides, and trim the README ([#2162](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2162))
+* Replace the bug template with issue forms and add a PR template ([#2114](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2114))
+* Clean up the Makefile and remove stale scripts ([#2115](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2115))
+* Lint: move from `wsl` to `wsl_v5` ([#2164](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2164))
+* CI: Add a Trove workflow ([#2169](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2169)), a TaaS workflow ([#2144](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2144)), and run VPNaaS, BGPVPN and TaaS tests in one workflow ([#2150](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2150))
+* CI: Run the provider TLS tests against devstack's TLS proxy ([#2143](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2143)) with a short hostname ([#2163](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2163))
+* CI: Use the neutron devstack plugin in all neutron workflows ([#2116](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2116)), and drop the rootwrap workaround ([#2165](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2165))
+* CI: Tidy up the functional workflows and scripts ([#2145](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2145)) and define acceptance test suites in one place ([#2121](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2121))
+* Tests: Run env-gated and previously skipped acceptance tests again ([#2133](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2133), [#2134](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2134), [#2135](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2135), [#2139](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2139), [#2140](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2140)), and gate the Magnum cluster tests behind an env var ([#2141](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2141))
+* Tests: Fold import and data source tests into the basic tests ([#2146](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2146), [#2148](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2148), [#2153](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2153), [#2154](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2154), [#2155](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2155), [#2158](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2158))
+* Tests: Run acceptance tests in parallel ([#2152](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2152), [#2156](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2156), [#2157](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2157), [#2159](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2159), [#2160](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2160), [#2161](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2161)), and align the database tests with the test conventions ([#2172](https://github.com/terraform-provider-openstack/terraform-provider-openstack/pull/2172))
+
 ## 3.5.1 (1 December 2026)
 
 NOTES
