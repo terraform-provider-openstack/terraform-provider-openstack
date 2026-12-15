@@ -114,6 +114,9 @@ The following arguments are supported:
 
 * `etag` - (Optional) Used to trigger updates. The only meaningful value is ${md5(file("path/to/file"))}.
 
+* `metadata` - (Optional) Custom key/value pairs to associate with the
+    object.
+
 * `name` - (Required) A unique name for the object.
 
 * `object_manifest` - (Optional) A string set to specify that this is a dynamic large

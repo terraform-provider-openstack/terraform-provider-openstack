@@ -37,5 +37,7 @@ following attributes are exported:
 * `project_id` - Project ID of the server group.
 * `policies` - Policy name associated with the server group.
 * `rules` - Rules which are applied to specified policy.
+  * `max_server_per_host` - The maximum number of instances of the group on a
+    single compute node.
 * `members` - The instances that are part of this server group.
 * `metadata` - Metadata of the server group.

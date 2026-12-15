@@ -69,4 +69,6 @@ data "openstack_networking_subnet_ids_v2" "subnets" {
 
 ## Attributes Reference
 
-`ids` is set to the list of Openstack Subnet IDs.
+The following attributes are exported:
+
+* `ids` - The list of OpenStack subnet IDs.

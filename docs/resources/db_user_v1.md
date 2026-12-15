@@ -41,6 +41,9 @@ The following arguments are supported:
 
 * `password` - (Required) User's password.
 
+* `host` - (Optional) An IP address or `%` sign indicating what IP addresses
+  can connect with this user's credentials. Changing this creates a new user.
+
 * `databases` - (Optional) A list of database user should have access to.
 
 ## Attributes Reference
@@ -51,4 +54,5 @@ The following attributes are exported:
 * `name` - See Argument Reference above.
 * `instance_id` - See Argument Reference above.
 * `password` - See Argument Reference above.
+* `host` - See Argument Reference above.
 * `databases` - See Argument Reference above.

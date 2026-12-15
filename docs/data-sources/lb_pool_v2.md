@@ -59,19 +59,41 @@ are exported:
 * `lb_method` - The load-balancer algorithm, which is round-robin,
   least-connections, and so on.
 
-* `listeners` - A list of listeners objects IDs.
+* `listeners` - The listeners of the pool.
+  * `id` - The ID of the listener.
 
-* `members` - A list of member objects IDs.
+* `members` - The members of the pool.
+  * `id` - The ID of the member.
+  * `name` - The name of the member.
+  * `address` - The IP address of the member.
+  * `protocol_port` - The port on which the member listens.
+  * `subnet_id` - The subnet in which to access the member.
+  * `weight` - The weight of the member, used for weighted load balancing.
+  * `admin_state_up` - The administrative state of the member.
+  * `backup` - Whether the member is a backup. A backup member receives traffic
+    only if all non-backup members are unavailable.
+  * `monitor_address` - An alternate IP address used for health monitoring a
+    backend member.
+  * `monitor_port` - An alternate protocol port used for health monitoring a
+    backend member.
+  * `pool_id` - The ID of the pool the member belongs to.
+  * `project_id` - The owner (project/tenant) ID of the member.
+  * `provisioning_status` - The provisioning status of the member.
+  * `operating_status` - The operating status of the member.
+  * `tags` - The list of tags of the member.
 
 * `healthmonitor_id` - The ID of associated health monitor.
 
 * `admin_state_up` - The administrative state of the Pool, which is up (true)
   or down (false).
 
-* `loadbalancers` - A list of load balancer objects IDs.
+* `loadbalancers` - The load balancers of the pool.
+  * `id` - The ID of the load balancer.
 
 * `session_persistence` - Indicates whether connections in the same session
   will be processed by the same Pool member or not.
+  * `type` - The type of persistence: `SOURCE_IP`, `HTTP_COOKIE` or `APP_COOKIE`.
+  * `cookie_name` - The name of the cookie, for `APP_COOKIE` persistence.
 
 * `alpn_protocols` - A list of ALPN protocols.
 

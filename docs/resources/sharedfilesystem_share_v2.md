@@ -99,6 +99,8 @@ The following arguments are supported:
 * `availability_zone` - See Argument Reference above.
 * `export_locations` - A list of export locations. For example, when a share server
     has more than one network interface, it can have multiple export locations.
+  * `path` - The export location path, used to mount the share.
+  * `preferred` - Whether the export location is preferred.
 * `has_replicas` - Indicates whether a share has replicas or not.
 * `host` - The share host name.
 * `replication_type` - The share replication type.

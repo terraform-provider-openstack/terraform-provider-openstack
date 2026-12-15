@@ -44,6 +44,7 @@ are exported:
 * `size` - The size of the volume in GBs.
 * `source_volume_id` - The ID of the volume from which the current volume was created.
 * `host` - The OpenStack host on which the volume is located.
-* `attachment` - If a volume is attached to an instance, this attribute will
-    display the Attachment ID, Instance ID, and the Device as the Instance
-    sees it.
+* `attachment` - The attachments of the volume, if it is attached to instances.
+  * `id` - The ID of the volume.
+  * `instance_id` - The ID of the instance the volume is attached to.
+  * `device` - The device name of the volume, as the instance sees it.

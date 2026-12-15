@@ -43,5 +43,6 @@ are exported:
 * `networks` - A list of network IDs to which the BGP Speaker is associated.
 * `peers` - A list of BGP peer IDs to which the BGP speaker is associated.
 * `dragents` - A list of dynamic routing agent IDs to which the BGP speaker is associated.
-* `advertised_routes` - A list of dictionaries containing the `destination` and
-  `next_hop` for each route advertised by the BGP speaker.
+* `advertised_routes` - The routes advertised by the BGP speaker.
+  * `destination` - The destination CIDR of the route.
+  * `next_hop` - The next hop IP address of the route.
