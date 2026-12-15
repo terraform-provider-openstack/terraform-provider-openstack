@@ -742,6 +742,11 @@ information provided at creation time for later retrieval.
 Network interface attachment order, and number and sizes of ephemeral
 disks are examples of this.
 
+If Nova reports an attached config drive, the importer sets `config_drive`
+to `true`. A cloud or image can require a config drive even if you did not
+request one. In that case, set `config_drive = true` in your configuration
+to avoid a replacement plan for this attribute.
+
 ### Importing basic instance
 
 Assume you want to import an instance with one ephemeral root disk,

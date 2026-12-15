@@ -239,6 +239,7 @@ func TestAccComputeV2Instance_bootFromVolumeImage(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckComputeV2InstanceExists(t.Context(), "openstack_compute_instance_v2.instance_1", &instance),
 					testAccCheckComputeV2InstanceBootVolumeAttachment(t.Context(), &instance),
+					resource.TestCheckResourceAttr("openstack_compute_instance_v2.instance_1", "config_drive", "true"),
 				),
 			},
 			{
@@ -1126,6 +1127,7 @@ func testAccComputeV2InstanceBootFromVolumeImage() string {
 	return fmt.Sprintf(`
 resource "openstack_compute_instance_v2" "instance_1" {
   name = "instance_1"
+  config_drive = true
   security_groups = ["default"]
   block_device {
     uuid = "%s"
