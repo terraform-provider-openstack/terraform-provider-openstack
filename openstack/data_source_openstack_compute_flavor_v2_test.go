@@ -3,12 +3,82 @@ package openstack
 import (
 	"errors"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
+	"github.com/gophercloud/gophercloud/v2"
+	sdkterraform "github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/stretchr/testify/require"
 )
+
+func TestUnitComputeV2FlavorDataSourceVisibility(t *testing.T) {
+	// Simulate Nova returning all accessible flavors regardless of is_public.
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+
+		switch r.URL.Path {
+		case "/flavors/detail":
+			_, _ = fmt.Fprint(w, `{"flavors":[
+				{"id":"1","name":"public","os-flavor-access:is_public":true},
+				{"id":"2","name":"private","os-flavor-access:is_public":false}
+			]}`)
+		case "/flavors/1":
+			_, _ = fmt.Fprint(w, `{"flavor":{"id":"1","name":"public","os-flavor-access:is_public":true}}`)
+		case "/flavors/1/os-extra_specs", "/flavors/2/os-extra_specs":
+			_, _ = fmt.Fprint(w, `{"extra_specs":{}}`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	config := &Config{}
+	config.OsClient = &gophercloud.ProviderClient{
+		EndpointLocator: func(gophercloud.EndpointOpts) (string, error) {
+			return server.URL + "/", nil
+		},
+	}
+
+	tests := []struct {
+		name    string
+		attrs   map[string]string
+		wantID  string
+		wantErr string
+	}{
+		{"public", map[string]string{"is_public": "true"}, "1", ""},
+		{"private", map[string]string{"is_public": "false"}, "2", ""},
+		{"omitted", map[string]string{}, "", "more than one result"},
+		{"name mismatch", map[string]string{"name": "public", "is_public": "false"}, "", "no results"},
+		{"ID mismatch", map[string]string{"flavor_id": "1", "is_public": "false"}, "", "no results"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := dataSourceComputeFlavorV2()
+			state := &sdkterraform.InstanceState{Attributes: tt.attrs}
+			raw, err := state.AttrsAsObjectValue(source.CoreConfigSchema().ImpliedType())
+			require.NoError(t, err)
+
+			state.RawConfig = raw
+			d := source.Data(state)
+			diags := source.ReadContext(t.Context(), d, config)
+
+			if tt.wantErr != "" {
+				require.True(t, diags.HasError())
+				require.Contains(t, diags[0].Summary, tt.wantErr)
+
+				return
+			}
+
+			require.Empty(t, diags)
+			require.Equal(t, tt.wantID, d.Id())
+		})
+	}
+}
 
 func TestAccComputeV2FlavorDataSource_basic(t *testing.T) {
 	resource.ParallelTest(t, resource.TestCase{

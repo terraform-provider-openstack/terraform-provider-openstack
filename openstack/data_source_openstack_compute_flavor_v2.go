@@ -111,6 +111,8 @@ func dataSourceComputeFlavorV2Read(ctx context.Context, d *schema.ResourceData, 
 		return diag.Errorf("Error creating OpenStack compute client: %s", err)
 	}
 
+	isPublic, filterByVisibility := getOkExists(d, "is_public")
+
 	var allFlavors []flavors.Flavor
 
 	if v := d.Get("flavor_id").(string); v != "" {
@@ -137,13 +139,11 @@ func dataSourceComputeFlavorV2Read(ctx context.Context, d *schema.ResourceData, 
 	} else {
 		accessType := flavors.AllAccess
 
-		if v, ok := getOkExists(d, "is_public"); ok {
-			if v, ok := v.(bool); ok {
-				if v {
-					accessType = flavors.PublicAccess
-				} else {
-					accessType = flavors.PrivateAccess
-				}
+		if filterByVisibility {
+			if isPublic.(bool) {
+				accessType = flavors.PublicAccess
+			} else {
+				accessType = flavors.PrivateAccess
 			}
 		}
 
@@ -181,6 +181,12 @@ func dataSourceComputeFlavorV2Read(ctx context.Context, d *schema.ResourceData, 
 		var filteredFlavors []flavors.Flavor
 
 		for _, flavor := range allFlavors {
+			// Nova ignores the is_public query parameter for non-admin users.
+			// So filter flavors provider-side
+			if filterByVisibility && flavor.IsPublic != isPublic.(bool) {
+				continue
+			}
+
 			if v := d.Get("name").(string); v != "" {
 				if flavor.Name != v {
 					continue
