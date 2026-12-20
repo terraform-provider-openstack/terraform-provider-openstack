@@ -73,7 +73,7 @@ The following arguments are supported:
   user or project.
 
 * `fixed_ip` - Fixed IP of the port to associate with this floating IP. Required if
-  the port has multiple fixed IPs.
+  the port has multiple fixed IPv4 addresses.
 
 * `subnet_id` - (Optional) The subnet ID of the floating IP pool. Specify this if
   the floating IP network has multiple subnets.

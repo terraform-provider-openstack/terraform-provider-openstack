@@ -43,6 +43,9 @@ The following arguments are supported:
 * `enabled` - (Optional) Whether the project is enabled or disabled. Valid
   values are `true` and `false`. Default is `true`.
 
+* `is_domain` - (Optional) Whether to list projects that are domains. Valid
+  values are `true` and `false`. Default is `false`.
+
 * `name` - (Optional) The name of the project.
 
 * `parent_id` - (Optional) The parent of the project.
@@ -51,4 +54,6 @@ The following arguments are supported:
 
 ## Attributes Reference
 
-`ids` is set to the list of Openstack Project IDs.
+The following attributes are exported:
+
+* `ids` - The list of OpenStack project IDs.

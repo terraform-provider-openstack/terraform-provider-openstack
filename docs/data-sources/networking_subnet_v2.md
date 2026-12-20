@@ -64,9 +64,13 @@ data "openstack_networking_subnet_v2" "subnet_1" {
 are exported:
 
 * `allocation_pools` - Allocation pools of the subnet.
+  * `start` - The starting address of the pool.
+  * `end` - The ending address of the pool.
 * `enable_dhcp` - Whether the subnet has DHCP enabled or not.
 * `dns_nameservers` - DNS Nameservers of the subnet.
 * `service_types` - Service types of the subnet.
 * `host_routes` - Host Routes of the subnet.
+  * `destination_cidr` - The destination CIDR of the route.
+  * `next_hop` - The next hop IP address of the route.
 * `region` - See Argument Reference above.
 * `all_tags` - A set of string tags applied on the subnet.

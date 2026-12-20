@@ -118,9 +118,10 @@ The following attributes are exported:
 * `backup_id` - See Argument Reference above.
 * `metadata` - See Argument Reference above.
 * `volume_type` - See Argument Reference above.
-* `attachment` - If a volume is attached to an instance, this attribute will
-    display the Attachment ID, Instance ID, and the Device as the Instance
-    sees it.
+* `attachment` - The attachments of the volume, if it is attached to instances.
+  * `id` - The ID of the volume.
+  * `instance_id` - The ID of the instance the volume is attached to.
+  * `device` - The device name of the volume, as the instance sees it.
 
 ## Import
 

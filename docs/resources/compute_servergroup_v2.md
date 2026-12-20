@@ -81,6 +81,9 @@ The following arguments are supported:
 
 * `rules` - (Optional) The rules which are applied to specified `policy`. Currently,
   only the `max_server_per_host` rule is supported for the `anti-affinity` policy.
+  Changing this creates a new server group.
+  * `max_server_per_host` - (Optional) The maximum number of instances of the group
+    on a single compute node. Changing this creates a new server group.
 
 ## Policies
 

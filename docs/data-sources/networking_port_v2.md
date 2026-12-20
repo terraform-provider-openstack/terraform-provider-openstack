@@ -27,6 +27,8 @@ data "openstack_networking_port_v2" "port_1" {
 
 * `project_id` - (Optional) The owner of the port.
 
+* `tenant_id` - (Optional) The owner of the port. Older name of `project_id`.
+
 * `port_id` - (Optional) The ID of the port.
 
 * `name` - (Optional) The name of the port.
@@ -62,6 +64,8 @@ are exported:
 * `region` - See Argument Reference above.
 
 * `project_id` - See Argument Reference above.
+
+* `tenant_id` - See Argument Reference above.
 
 * `port_id` - See Argument Reference above.
 
