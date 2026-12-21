@@ -88,21 +88,21 @@ func TestAccDatabaseV1Instance_resizeVolume(t *testing.T) {
 		),
 		Steps: []resource.TestStep{
 			{
+				Config: testAccDatabaseV1InstanceBasicWithSize(name, 9),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckDatabaseV1InstanceExists(t.Context(),
+						"openstack_db_instance_v1.basic", &instance),
+					testAccCheckDatabaseV1InstanceID("openstack_db_instance_v1.basic", &instanceID),
+					resource.TestCheckResourceAttr("openstack_db_instance_v1.basic", "size", "9"),
+				),
+			},
+			{
 				Config: testAccDatabaseV1InstanceBasicWithSize(name, 10),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckDatabaseV1InstanceExists(t.Context(),
 						"openstack_db_instance_v1.basic", &instance),
 					testAccCheckDatabaseV1InstanceID("openstack_db_instance_v1.basic", &instanceID),
 					resource.TestCheckResourceAttr("openstack_db_instance_v1.basic", "size", "10"),
-				),
-			},
-			{
-				Config: testAccDatabaseV1InstanceBasicWithSize(name, 11),
-				Check: resource.ComposeTestCheckFunc(
-					testAccCheckDatabaseV1InstanceExists(t.Context(),
-						"openstack_db_instance_v1.basic", &instance),
-					testAccCheckDatabaseV1InstanceID("openstack_db_instance_v1.basic", &instanceID),
-					resource.TestCheckResourceAttr("openstack_db_instance_v1.basic", "size", "11"),
 				),
 			},
 		},
