@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/gophercloud/gophercloud/v2"
 	"github.com/gophercloud/gophercloud/v2/openstack/db/v1/databases"
@@ -113,15 +114,21 @@ func TestUnitDatabaseInstanceV1UpdateState(t *testing.T) {
 		name              string
 		resizeCode        int
 		instanceStatus    string
+		apiSize           int
+		readCode          int
 		configurationCode int
 		failAttach        bool
 		wantError         bool
+		wantSize          string
 	}{
-		{name: "resize rejected", resizeCode: http.StatusBadRequest, wantError: true},
-		{name: "resize failed", instanceStatus: "ERROR", wantError: true},
-		{name: "detach failed after resize", configurationCode: http.StatusBadRequest, wantError: true},
-		{name: "attach failed after resize", failAttach: true, wantError: true},
-		{name: "success"},
+		{name: "resize rejected", resizeCode: http.StatusBadRequest, wantError: true, wantSize: "10"},
+		{name: "resize failed", instanceStatus: "ERROR", apiSize: 10, wantError: true, wantSize: "10"},
+		{name: "resize timed out after volume grew", instanceStatus: "RESIZE", apiSize: 11, wantError: true, wantSize: "11"},
+		{name: "resize timed out with old size", instanceStatus: "RESIZE", apiSize: 10, wantError: true, wantSize: "10"},
+		{name: "size unavailable after resize", readCode: http.StatusBadRequest, wantError: true, wantSize: "10"},
+		{name: "detach failed after resize", apiSize: 11, configurationCode: http.StatusBadRequest, wantError: true, wantSize: "11"},
+		{name: "attach failed after resize", apiSize: 11, failAttach: true, wantError: true, wantSize: "11"},
+		{name: "success", apiSize: 11, wantSize: "11"},
 	}
 
 	for _, tt := range tests {
@@ -165,13 +172,19 @@ func TestUnitDatabaseInstanceV1UpdateState(t *testing.T) {
 
 				th.TestMethod(t, r, http.MethodGet)
 
+				if tt.readCode != 0 {
+					w.WriteHeader(tt.readCode)
+
+					return
+				}
+
 				status := tt.instanceStatus
 				if status == "" {
 					status = "ACTIVE"
 				}
 
 				w.Header().Set("Content-Type", "application/json")
-				_, err := fmt.Fprintf(w, `{"instance":{"id":"instance-1","name":"basic","status":%q,"volume":{"size":11}}}`, status)
+				_, err := fmt.Fprintf(w, `{"instance":{"id":"instance-1","name":"basic","status":%q,"volume":{"size":%d}}}`, status, tt.apiSize)
 				assert.NoError(t, err)
 			})
 
@@ -193,29 +206,33 @@ func TestUnitDatabaseInstanceV1UpdateState(t *testing.T) {
 				"configuration_id": {Old: "old-config", New: "new-config"},
 			}}
 
+			if tt.instanceStatus == "RESIZE" {
+				resource.Timeouts.Update = schema.DefaultTimeout(time.Second)
+				require.NoError(t, resource.Timeouts.DiffEncode(diff))
+			}
+
 			state, diags := resource.Apply(t.Context(), data.State(), diff, config)
 			require.NotNil(t, state)
 			assert.Equal(t, tt.wantError, diags.HasError(), "%v", diags)
 
+			assert.Equal(t, tt.wantSize, state.Attributes["size"])
+
 			if !tt.wantError {
-				assert.Equal(t, "11", state.Attributes["size"])
 				assert.Equal(t, "new-config", state.Attributes["configuration_id"])
 				assert.EqualValues(t, 2, configurationCalls.Load())
 
 				return
 			}
 
-			assert.Equal(t, "10", state.Attributes["size"])
 			assert.Equal(t, "old-config", state.Attributes["configuration_id"])
 
-			if tt.resizeCode != 0 || tt.instanceStatus == "ERROR" {
+			if tt.resizeCode != 0 || tt.instanceStatus != "" || tt.readCode != 0 {
 				assert.Zero(t, configurationCalls.Load())
 
 				return
 			}
 
-			// After a successful resize and a failed configuration update, refresh
-			// recovers the actual size while retaining the configuration change.
+			// A refresh must also preserve the pending configuration change.
 			refreshed := resource.Data(state)
 			diags = resourceDatabaseInstanceV1Read(t.Context(), refreshed, config)
 			require.False(t, diags.HasError(), "%v", diags)

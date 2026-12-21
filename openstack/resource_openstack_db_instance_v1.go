@@ -343,8 +343,24 @@ func resourceDatabaseInstanceUpdate(ctx context.Context, d *schema.ResourceData,
 
 		_, err = stateConf.WaitForStateContext(ctx)
 		if err != nil {
+			// The resize may have completed even if the update deadline expired.
+			// Allow one bounded read to recover the actual size.
+			readCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+			defer cancel()
+
+			instance, readErr := instances.Get(readCtx, databaseV1Client, d.Id()).Extract()
+			if readErr != nil {
+				return diag.Errorf("error waiting for openstack_db_instance_v1 %s volume resize: %s (could not refresh size: %s)", d.Id(), err, readErr)
+			}
+
+			if instance.Volume.Size > 0 {
+				recordDatabaseInstanceV1VolumeSize(d, instance.Volume.Size)
+			}
+
 			return diag.Errorf("error waiting for openstack_db_instance_v1 %s volume resize: %s", d.Id(), err)
 		}
+
+		recordDatabaseInstanceV1VolumeSize(d, newSize.(int))
 	}
 
 	if d.HasChange("configuration_id") {
@@ -365,11 +381,25 @@ func resourceDatabaseInstanceUpdate(ctx context.Context, d *schema.ResourceData,
 
 			log.Printf("Attaching configuration to openstack_db_instance_v1 %s", d.Id())
 		}
+
+		d.Set("configuration_id", n)
 	}
 
 	d.Partial(false)
 
 	return resourceDatabaseInstanceV1Read(ctx, d, meta)
+}
+
+// Partial mode discards even explicit writes. Once Trove reports a volume
+// size, save it while keeping any pending configuration change out of state.
+func recordDatabaseInstanceV1VolumeSize(d *schema.ResourceData, size int) {
+	d.Partial(false)
+	d.Set("size", size)
+
+	if d.HasChange("configuration_id") {
+		previous, _ := d.GetChange("configuration_id")
+		d.Set("configuration_id", previous)
+	}
 }
 
 func resourceDatabaseInstanceV1Delete(ctx context.Context, d *schema.ResourceData, meta any) diag.Diagnostics {
