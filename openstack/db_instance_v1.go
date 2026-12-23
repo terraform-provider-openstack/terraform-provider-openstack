@@ -129,6 +129,10 @@ func databaseInstanceV1ResizeStateRefreshFunc(ctx context.Context, client *gophe
 	return func() (any, string, error) {
 		i, err := instances.Get(ctx, client, instanceID).Extract()
 		if err != nil {
+			if gophercloud.ResponseCodeIs(err, http.StatusNotFound) {
+				return nil, "", fmt.Errorf("database instance %s was deleted during the resize", instanceID)
+			}
+
 			return nil, "", err
 		}
 

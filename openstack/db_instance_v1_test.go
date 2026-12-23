@@ -204,6 +204,7 @@ func TestUnitDatabaseInstanceV1ResizeStateRefreshFunc(t *testing.T) {
 		status string
 		flavor string
 		fault  string
+		code   int
 	}
 
 	testCases := []struct {
@@ -215,32 +216,39 @@ func TestUnitDatabaseInstanceV1ResizeStateRefreshFunc(t *testing.T) {
 	}{
 		{
 			name:         "resized",
-			responses:    []response{{"RESIZE", "flavor-1", ""}, {"RESIZE", "flavor-2", ""}, {"ACTIVE", "flavor-2", ""}},
+			responses:    []response{{"RESIZE", "flavor-1", "", 0}, {"RESIZE", "flavor-2", "", 0}, {"ACTIVE", "flavor-2", "", 0}},
 			expectStates: []string{"RESIZE", "RESIZE", "ACTIVE"},
 		},
 		{
 			name:         "resized and healthy",
-			responses:    []response{{"RESIZE", "flavor-1", ""}, {"HEALTHY", "flavor-2", ""}},
+			responses:    []response{{"RESIZE", "flavor-1", "", 0}, {"HEALTHY", "flavor-2", "", 0}},
 			expectStates: []string{"RESIZE", "HEALTHY"},
 		},
 		{
 			name:         "not started yet",
-			responses:    []response{{"ACTIVE", "flavor-1", ""}, {"RESIZE", "flavor-1", ""}, {"ACTIVE", "flavor-2", ""}},
+			responses:    []response{{"ACTIVE", "flavor-1", "", 0}, {"RESIZE", "flavor-1", "", 0}, {"ACTIVE", "flavor-2", "", 0}},
 			expectStates: []string{"RESIZE", "RESIZE", "ACTIVE"},
 		},
 		{
 			name:          "rolled back",
-			responses:     []response{{"RESIZE", "flavor-1", ""}, {"ACTIVE", "flavor-1", ""}},
+			responses:     []response{{"RESIZE", "flavor-1", "", 0}, {"ACTIVE", "flavor-1", "", 0}},
 			expectStates:  []string{"RESIZE", "ACTIVE"},
 			expectErrorOn: 2,
 			expectError:   "the resize was not applied",
 		},
 		{
 			name:          "error",
-			responses:     []response{{"RESIZE", "flavor-1", ""}, {"ERROR", "flavor-1", "No valid host was found"}},
+			responses:     []response{{"RESIZE", "flavor-1", "", 0}, {"ERROR", "flavor-1", "No valid host was found", 0}},
 			expectStates:  []string{"RESIZE", "ERROR"},
 			expectErrorOn: 2,
 			expectError:   "the instance is in ERROR state: No valid host was found",
+		},
+		{
+			name:          "deleted",
+			responses:     []response{{code: http.StatusNotFound}},
+			expectStates:  []string{""},
+			expectErrorOn: 1,
+			expectError:   "was deleted during the resize",
 		},
 	}
 
@@ -256,6 +264,12 @@ func TestUnitDatabaseInstanceV1ResizeStateRefreshFunc(t *testing.T) {
 
 				resp := tc.responses[calls]
 				calls++
+
+				if resp.code != 0 {
+					w.WriteHeader(resp.code)
+
+					return
+				}
 
 				fault := ""
 				if resp.fault != "" {
