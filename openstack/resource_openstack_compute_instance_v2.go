@@ -1265,10 +1265,6 @@ func resourceComputeInstanceV2Delete(ctx context.Context, d *schema.ResourceData
 }
 
 func resourceOpenStackComputeInstanceV2ImportState(ctx context.Context, d *schema.ResourceData, meta any) ([]*schema.ResourceData, error) {
-	var serverWithAttachments struct {
-		VolumesAttached []map[string]any `json:"os-extended-volumes:volumes_attached"`
-	}
-
 	config := meta.(*Config)
 
 	computeClient, err := config.ComputeV2Client(ctx, GetRegion(d, config))
@@ -1283,21 +1279,21 @@ func resourceOpenStackComputeInstanceV2ImportState(ctx context.Context, d *schem
 		return nil, fmt.Errorf("Error reading openstack_compute_instance_v2 %s: %v", d.Id(), diagErr)
 	}
 
-	raw := servers.Get(ctx, computeClient, d.Id())
-	if raw.Err != nil {
-		return nil, CheckDeleted(d, raw.Err, "openstack_compute_instance_v2")
+	server, err := servers.Get(ctx, computeClient, d.Id()).Extract()
+	if err != nil {
+		return nil, CheckDeleted(d, err, "openstack_compute_instance_v2")
 	}
 
-	if err := raw.ExtractInto(&serverWithAttachments); err != nil {
-		log.Printf("[DEBUG] unable to unmarshal raw struct to serverWithAttachments: %s", err)
+	if server.ConfigDrive {
+		d.Set("config_drive", true)
 	}
 
 	log.Printf("[DEBUG] Retrieved openstack_compute_instance_v2 %s volume attachments: %#v",
-		d.Id(), serverWithAttachments)
+		d.Id(), server.AttachedVolumes)
 
 	bds := []map[string]any{}
 
-	if len(serverWithAttachments.VolumesAttached) > 0 {
+	if len(server.AttachedVolumes) > 0 {
 		blockStorageClient, err := config.BlockStorageV3Client(ctx, GetRegion(d, config))
 		if err == nil {
 			volMetaData := struct {
@@ -1307,8 +1303,8 @@ func resourceOpenStackComputeInstanceV2ImportState(ctx context.Context, d *schem
 				Bootable            string         `json:"bootable"`
 			}{}
 
-			for i, b := range serverWithAttachments.VolumesAttached {
-				rawVolume := volumes.Get(ctx, blockStorageClient, b["id"].(string))
+			for i, b := range server.AttachedVolumes {
+				rawVolume := volumes.Get(ctx, blockStorageClient, b.ID)
 				if err := rawVolume.ExtractInto(&volMetaData); err != nil {
 					log.Printf("[DEBUG] unable to unmarshal raw struct to volume metadata: %s", err)
 				}
@@ -1345,8 +1341,8 @@ func resourceOpenStackComputeInstanceV2ImportState(ctx context.Context, d *schem
 				Bootable            string         `json:"bootable"`
 			}{}
 
-			for i, b := range serverWithAttachments.VolumesAttached {
-				rawVolume := volumes.Get(ctx, blockStorageClient, b["id"].(string))
+			for i, b := range server.AttachedVolumes {
+				rawVolume := volumes.Get(ctx, blockStorageClient, b.ID)
 				if err := rawVolume.ExtractInto(&volMetaData); err != nil {
 					log.Printf("[DEBUG] unable to unmarshal raw struct to volume metadata: %s", err)
 				}
