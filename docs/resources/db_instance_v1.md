@@ -47,7 +47,8 @@ The following arguments are supported:
 * `name` - (Required) A unique name for the resource.
 
 * `flavor_id` - (Required) The flavor ID of the desired flavor for the instance.
-    Changing this creates new instance.
+    Changing this resizes the instance flavor in place. Trove restarts the
+    datastore process during the resize.
 
 * `configuration_id` - (Optional) Configuration ID to be attached to the instance. Database instance
    will be rebooted when configuration is detached.
@@ -115,6 +116,15 @@ The `database` block supports:
 
 * `charset` - (Optional) Database character set. Changing this creates a
     new instance.
+
+## Timeouts
+
+The `timeouts` block allows you to specify timeouts for certain actions:
+
+* `create` - (Defaults to 30 minutes) Used when creating the instance.
+* `update` - (Defaults to 30 minutes) Used when updating the instance,
+  including waiting for a flavor resize to complete.
+* `delete` - (Defaults to 30 minutes) Used when deleting the instance.
 
 ## Attributes Reference
 

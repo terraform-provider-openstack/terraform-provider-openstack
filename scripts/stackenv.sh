@@ -37,6 +37,8 @@ if [[ ! -f ${TPO_ENV_FILE} ]]; then
   if [[ -n ${OS_DB_ENVIRONMENT} ]]; then
     # The Trove guest runs the database in a container, 512 MB isn't enough.
     openstack flavor create db.acctest --id 97 --ram 2048 --disk 20 --vcpu 1
+    # Second flavor to resize the database instance flavor in place.
+    openstack flavor create db.acctest.resize --id 96 --ram 2048 --disk 20 --vcpu 2
   fi
 
   _IMAGE=$(openstack image list | grep -i cirros | head -n 1)
@@ -70,6 +72,7 @@ ENV
   if [[ -n ${OS_DB_ENVIRONMENT} ]]; then
     cat >> "${TPO_ENV_FILE}" << ENV
 export OS_DB_FLAVOR_ID=97
+export OS_DB_FLAVOR_ID_RESIZE=96
 export OS_DB_DATASTORE_TYPE=mysql
 export OS_DB_DATASTORE_VERSION=8.4
 ENV
