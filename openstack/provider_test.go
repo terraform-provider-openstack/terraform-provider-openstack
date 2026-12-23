@@ -21,6 +21,7 @@ var (
 	osDBDatastoreVersion         = os.Getenv("OS_DB_DATASTORE_VERSION")
 	osDBDatastoreType            = os.Getenv("OS_DB_DATASTORE_TYPE")
 	osDBFlavorID                 = os.Getenv("OS_DB_FLAVOR_ID")
+	osDBFlavorIDResize           = os.Getenv("OS_DB_FLAVOR_ID_RESIZE")
 	osDNSEnvironment             = os.Getenv("OS_DNS_ENVIRONMENT")
 	osExtGwID                    = os.Getenv("OS_EXTGW_ID")
 	osNetworkFlavorID            = os.Getenv("OS_NETWORK_FLAVOR_ID")
