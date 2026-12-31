@@ -119,11 +119,10 @@ func resourceObjectstorageTempurlV1Create(ctx context.Context, d *schema.Resourc
 	}
 
 	turlOptions := objects.CreateTempURLOpts{
-		Method:     method,
-		TTL:        d.Get("ttl").(int),
-		Split:      d.Get("split").(string),
-		TempURLKey: d.Get("key").(string),
-		Digest:     d.Get("digest").(string),
+		Method: method,
+		TTL:    d.Get("ttl").(int),
+		Split:  d.Get("split").(string),
+		Digest: d.Get("digest").(string),
 	}
 
 	containerName := d.Get("container").(string)
@@ -131,13 +130,14 @@ func resourceObjectstorageTempurlV1Create(ctx context.Context, d *schema.Resourc
 
 	log.Printf("[DEBUG] Create temporary url Options: %#v", turlOptions)
 
+	// Add the key here so it wouldn't go in the above log entry
+	turlOptions.TempURLKey = d.Get("key").(string)
+
 	url, err := objects.CreateTempURL(ctx, objectStorageClient, containerName, objectName, turlOptions)
 	if err != nil {
 		return diag.Errorf("Unable to generate a temporary url for the object %s in container %s: %s",
 			objectName, containerName, err)
 	}
-
-	log.Printf("[DEBUG] URL Generated: %s", url)
 
 	// Set the URL and Id fields.
 	hasher := md5.New()
