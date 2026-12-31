@@ -3,6 +3,7 @@ package openstack
 import (
 	"context"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/gophercloud/gophercloud/v2/openstack/db/v1/databases"
@@ -22,6 +23,7 @@ func resourceDatabaseInstanceV1() *schema.Resource {
 
 		Timeouts: &schema.ResourceTimeout{
 			Create: schema.DefaultTimeout(30 * time.Minute),
+			Update: schema.DefaultTimeout(30 * time.Minute),
 			Delete: schema.DefaultTimeout(30 * time.Minute),
 		},
 
@@ -41,7 +43,6 @@ func resourceDatabaseInstanceV1() *schema.Resource {
 			"flavor_id": {
 				Type:        schema.TypeString,
 				Optional:    true,
-				ForceNew:    true,
 				Computed:    true,
 				DefaultFunc: schema.EnvDefaultFunc("OS_FLAVOR_ID", nil),
 			},
@@ -309,6 +310,42 @@ func resourceDatabaseInstanceUpdate(ctx context.Context, d *schema.ResourceData,
 		return diag.Errorf("Error creating OpenStack database client: %s", err)
 	}
 
+	// Keep the previous state if a step fails: the next refresh reads the
+	// flavor that was actually applied.
+	d.Partial(true)
+
+	if d.HasChange("flavor_id") {
+		flavorID := d.Get("flavor_id").(string)
+
+		instance, err := instances.Get(ctx, databaseV1Client, d.Id()).Extract()
+		if err != nil {
+			return diag.Errorf("Error retrieving openstack_db_instance_v1 %s: %s", d.Id(), err)
+		}
+
+		// The instance may already have the target flavor after a partially
+		// applied update.
+		if !strings.EqualFold(instance.Flavor.ID, flavorID) {
+			if !strings.EqualFold(instance.Status, "ACTIVE") && !strings.EqualFold(instance.Status, "HEALTHY") {
+				return diag.Errorf("Cannot resize openstack_db_instance_v1 %s flavor while the instance is %s", d.Id(), instance.Status)
+			}
+
+			log.Printf("[DEBUG] Resizing openstack_db_instance_v1 %s flavor from %s to %s", d.Id(), instance.Flavor.ID, flavorID)
+
+			err = instances.Resize(ctx, databaseV1Client, d.Id(), flavorID).ExtractErr()
+			if err != nil {
+				return diag.Errorf("Error resizing openstack_db_instance_v1 %s flavor: %s", d.Id(), err)
+			}
+
+			_, err = databaseInstanceV1WaitForResize(ctx, databaseV1Client, d.Id(), d.Timeout(schema.TimeoutUpdate),
+				func(i *instances.Instance) bool {
+					return strings.EqualFold(i.Flavor.ID, flavorID)
+				})
+			if err != nil {
+				return diag.Errorf("Error waiting for openstack_db_instance_v1 %s flavor resize: %s", d.Id(), err)
+			}
+		}
+	}
+
 	if d.HasChange("configuration_id") {
 		o, n := d.GetChange("configuration_id")
 
@@ -328,6 +365,8 @@ func resourceDatabaseInstanceUpdate(ctx context.Context, d *schema.ResourceData,
 			log.Printf("Attaching configuration to openstack_db_instance_v1 %s", d.Id())
 		}
 	}
+
+	d.Partial(false)
 
 	return resourceDatabaseInstanceV1Read(ctx, d, meta)
 }
