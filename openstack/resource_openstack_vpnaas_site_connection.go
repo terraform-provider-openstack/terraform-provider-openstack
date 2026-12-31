@@ -151,8 +151,6 @@ func resourceSiteConnectionV2Create(ctx context.Context, d *schema.ResourceData,
 		return diag.Errorf("Error creating OpenStack networking client: %s", err)
 	}
 
-	var createOpts siteconnections.CreateOptsBuilder
-
 	dpd := resourceSiteConnectionV2DPDCreateOpts(d.Get("dpd").(*schema.Set))
 
 	v := d.Get("peer_cidrs").([]any)
@@ -165,7 +163,7 @@ func resourceSiteConnectionV2Create(ctx context.Context, d *schema.ResourceData,
 	adminStateUp := d.Get("admin_state_up").(bool)
 	initiator := resourceSiteConnectionV2Initiator(d.Get("initiator").(string))
 
-	createOpts = SiteConnectionCreateOpts{
+	createOpts := SiteConnectionCreateOpts{
 		siteconnections.CreateOpts{
 			Name:           d.Get("name").(string),
 			Description:    d.Get("description").(string),
@@ -180,7 +178,6 @@ func resourceSiteConnectionV2Create(ctx context.Context, d *schema.ResourceData,
 			VPNServiceID:   d.Get("vpnservice_id").(string),
 			LocalEPGroupID: d.Get("local_ep_group_id").(string),
 			IPSecPolicyID:  d.Get("ipsecpolicy_id").(string),
-			PSK:            d.Get("psk").(string),
 			MTU:            d.Get("mtu").(int),
 			PeerCIDRs:      peerCidrs,
 			DPD:            &dpd,
@@ -189,6 +186,9 @@ func resourceSiteConnectionV2Create(ctx context.Context, d *schema.ResourceData,
 	}
 
 	log.Printf("[DEBUG] Create site connection: %#v", createOpts)
+
+	// Add the PSK here so it wouldn't go in the above log entry
+	createOpts.PSK = d.Get("psk").(string)
 
 	conn, err := siteconnections.Create(ctx, networkingClient, createOpts).Extract()
 	if err != nil {
@@ -212,7 +212,7 @@ func resourceSiteConnectionV2Create(ctx context.Context, d *schema.ResourceData,
 		return diag.FromErr(err)
 	}
 
-	log.Printf("[DEBUG] SiteConnection created: %#v", conn)
+	log.Printf("[DEBUG] SiteConnection created: %s", conn.ID)
 
 	return resourceSiteConnectionV2Read(ctx, d, meta)
 }
@@ -231,8 +231,6 @@ func resourceSiteConnectionV2Read(ctx context.Context, d *schema.ResourceData, m
 	if err != nil {
 		return diag.FromErr(CheckDeleted(d, err, "site_connection"))
 	}
-
-	log.Printf("[DEBUG] Read OpenStack SiteConnection %s: %#v", d.Id(), conn)
 
 	d.Set("name", conn.Name)
 	d.Set("description", conn.Description)
@@ -321,11 +319,6 @@ func resourceSiteConnectionV2Update(ctx context.Context, d *schema.ResourceData,
 		hasChange = true
 	}
 
-	if d.HasChange("psk") {
-		opts.PSK = d.Get("psk").(string)
-		hasChange = true
-	}
-
 	if d.HasChange("mtu") {
 		opts.MTU = d.Get("mtu").(int)
 		hasChange = true
@@ -348,9 +341,15 @@ func resourceSiteConnectionV2Update(ctx context.Context, d *schema.ResourceData,
 		hasChange = true
 	}
 
-	var updateOpts siteconnections.UpdateOptsBuilder = opts
+	log.Printf("[DEBUG] Updating site connection with id %s: %#v", d.Id(), opts)
 
-	log.Printf("[DEBUG] Updating site connection with id %s: %#v", d.Id(), updateOpts)
+	// Add the PSK here so it wouldn't go in the above log entry
+	if d.HasChange("psk") {
+		opts.PSK = d.Get("psk").(string)
+		hasChange = true
+	}
+
+	var updateOpts siteconnections.UpdateOptsBuilder = opts
 
 	if hasChange {
 		conn, err := siteconnections.Update(ctx, networkingClient, d.Id(), updateOpts).Extract()
@@ -410,8 +409,6 @@ func resourceSiteConnectionV2Delete(ctx context.Context, d *schema.ResourceData,
 func waitForSiteConnectionDeletion(ctx context.Context, networkingClient *gophercloud.ServiceClient, id string) retry.StateRefreshFunc {
 	return func() (any, string, error) {
 		conn, err := siteconnections.Get(ctx, networkingClient, id).Extract()
-		log.Printf("[DEBUG] Got site connection %s => %#v", id, conn)
-
 		if err != nil {
 			if gophercloud.ResponseCodeIs(err, http.StatusNotFound) {
 				log.Printf("[DEBUG] SiteConnection %s is actually deleted", id)
