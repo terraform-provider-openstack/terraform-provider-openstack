@@ -567,8 +567,6 @@ func resourceComputeInstanceV2Create(ctx context.Context, d *schema.ResourceData
 		HypervisorHostname: hypervisorHostname,
 		Metadata:           resourceInstanceMetadataV2(d),
 		ConfigDrive:        &configDrive,
-		AdminPass:          d.Get("admin_pass").(string),
-		UserData:           userData,
 		Personality:        resourceInstancePersonalityV2(d),
 		Tags:               instanceTags,
 	}
@@ -615,6 +613,10 @@ func resourceComputeInstanceV2Create(ctx context.Context, d *schema.ResourceData
 	}
 
 	log.Printf("[DEBUG] Create Options: %#v", createOpts)
+
+	// Add the password and the user data here so they wouldn't go in the above log entry
+	createOpts.AdminPass = d.Get("admin_pass").(string)
+	createOpts.UserData = userData
 
 	// If a block_device is used, use the bootfromvolume.Create function as it allows an empty ImageRef.
 	// Otherwise, use the normal servers.Create function.
