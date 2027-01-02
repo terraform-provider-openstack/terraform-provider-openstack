@@ -155,8 +155,6 @@ func resourceIdentityEc2CredentialV3Read(ctx context.Context, d *schema.Resource
 		return diag.FromErr(CheckDeleted(d, err, "Error retrieving openstack_identity_ec2_credential_v3"))
 	}
 
-	log.Printf("[DEBUG] Retrieved openstack_identity_ec2_credential_v3 %s: %#v", d.Id(), ec2Credential)
-
 	d.Set("secret", ec2Credential.Secret)
 	d.Set("user_id", ec2Credential.UserID)
 	d.Set("project_id", ec2Credential.TenantID)
