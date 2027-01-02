@@ -236,9 +236,10 @@ func resourceDatabaseInstanceV1Create(ctx context.Context, d *schema.ResourceDat
 		userList = expandDatabaseInstanceV1Users(v.([]any))
 	}
 
-	createOpts.Users = userList
-
 	log.Printf("[DEBUG] openstack_db_instance_v1 create options: %#v", createOpts)
+
+	// Add the users here so their passwords wouldn't go in the above log entry
+	createOpts.Users = userList
 
 	instance, err := instances.Create(ctx, databaseV1Client, createOpts).Extract()
 	if err != nil {
